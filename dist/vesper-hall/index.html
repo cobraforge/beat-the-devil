@@ -558,11 +558,11 @@ function lobby(){
   if(host)qr();
 }
 async function qr(){
-  try{await lib('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','qrcode');
+  try{await lib('qrcode.js','qrcode').catch(()=>lib('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','qrcode'));
     const q=qrcode(0,'M');q.addData(joinURL());q.make();const e=$('.qr');if(e)e.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch{}
 }
 const libs={};
-function lib(u,g){return self[g]?Promise.resolve():libs[u]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(new Error('load'))};document.head.append(s)})}
+function lib(u,g){return self[g]?Promise.resolve():libs[u]??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=()=>self[g]?ok():no(new Error('load'));s.onerror=()=>{delete libs[u];no(new Error('load'))};document.head.append(s)})}
 
 // ---------- Running the game (host phone, or solo) ----------
 let autoT=0,autoK='',botT=0;
@@ -594,7 +594,7 @@ let peer=null,conn=null,heard=0,tried=0,gone=true,everIn=false,wantNew=false;
 const tx=(c,m)=>{try{if(c&&c.open)c.send(JSON.stringify(m))}catch{}};
 const rx=d=>{try{const m=JSON.parse(d);return m&&typeof m==='object'?m:{}}catch{return{}}};
 const opts=()=>self.VESPER_PEER||{};
-const getPeer=()=>lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','Peer').catch(()=>lib('https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js','Peer'));
+const getPeer=()=>lib('peerjs.min.js','Peer').catch(()=>lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','Peer')).catch(()=>lib('https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js','Peer'));
 function closeNet(){gone=true;for(const c of conns.values())try{c.close()}catch{}conns.clear();try{peer?.destroy()}catch{}peer=conn=null}
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
 async function openRoom(){
