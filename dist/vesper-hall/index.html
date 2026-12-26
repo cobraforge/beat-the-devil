@@ -371,7 +371,7 @@ if(typeof module!=='undefined')module.exports=E;
 
 <script id="relay">
 // ---------- Backup route: encrypted messages through public relays ----------
-// The PeerJS service (standard web port) and two MQTT brokers all carry every message;
+// This site's own relay and two public MQTT brokers all carry every message;
 // duplicates are ignored, so any one of them is enough.
 // Used when two phones cannot reach each other directly (guest wifi, mobile data).
 // Every player has their own key with the host, so nobody else can read a role.
@@ -404,26 +404,20 @@ function link(url,topic,onmsg,onup){
   open();
   return{get up(){return up},pub(to,o){if(up&&ws.readyState===1)ws.send(frame(0x30,[...str(to),...te.encode(JSON.stringify(o))]))},close(){dead=true;clearInterval(t);clearTimeout(re);try{ws.close()}catch{}}};
 }
-// the PeerJS service passes small messages between ids; same interface as link()
-const pid=t=>t.replace(/\//g,'-');
-function plink(topic,onmsg,onup){
-  const o=self.VESPER_PEER||{},root=o.host?`ws://${o.host}:${o.port}/`:'wss://0.peerjs.com/';
-  let ws,dead=false,up=false,t=0,re=0,token;
-  try{token=sessionStorage['vesper.rt']??=Math.random().toString(36).slice(2)}catch{token=Math.random().toString(36).slice(2)}
-  const down=()=>{if(up){up=false;onup()}clearInterval(t);clearTimeout(re);if(!dead)re=setTimeout(open,2500)};
-  function open(){
-    let w;try{w=ws=new WebSocket(`${root}peerjs?key=peerjs&id=${pid(topic)}&token=${token}&version=1.5.5`)}catch{return down()}
-    const giveUp=setTimeout(()=>{if(w===ws&&!up)w.close()},9000);
-    w.onclose=()=>{clearTimeout(giveUp);if(w===ws)down()};w.onerror=()=>{};
-    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
-      if(m.type==='OPEN'){up=true;clearTimeout(giveUp);clearInterval(t);t=setInterval(()=>{try{w.send('{"type":"HEARTBEAT"}')}catch{}},5000);onup()}
-      else if(m.type==='ID-TAKEN'||m.type==='ERROR')w.close();
-      else if(m.type==='CANDIDATE'&&m.payload&&typeof m.payload==='object')onmsg(m.payload)};
-  }
-  open();
-  return{get up(){return up},pub(to,p){if(up&&ws.readyState===1)ws.send(JSON.stringify({type:'CANDIDATE',dst:pid(to),payload:p}))},close(){dead=true;clearInterval(t);clearTimeout(re);try{ws.close()}catch{}}};
+// this site's own relay (functions/vesper-hall/relay.js), if it is set up: same interface as link()
+function hlink(topic,onmsg,onup){
+  const url=new URL('relay',location.href.split('#')[0]).href,ab=new AbortController();let dead=false,up=false,last=null;
+  const set=u=>{if(u!==up&&!dead){up=u;onup()}};
+  (async()=>{while(!dead){
+    try{
+      const r=await fetch(`${url}?t=${encodeURIComponent(topic)}${last==null?'':'&after='+last}`,{signal:ab.signal,cache:'no-store'});
+      if(!/json/.test(r.headers.get('content-type')||'')||r.status===503)return set(false);
+      if(!r.ok)throw 0;const j=await r.json();last=j.last;set(true);for(const m of j.m)onmsg(m);
+    }catch{if(dead)return;set(false);await new Promise(k=>setTimeout(k,2000))}
+  }})();
+  return{get up(){return up},pub(t,m){if(up)fetch(url,{method:'POST',body:JSON.stringify({t,m}),keepalive:m.d?.length<50000}).catch(()=>{})},close(){dead=true;ab.abort()}};
 }
-const links=(topic,on,up)=>[plink(topic,on,up),...URLS().map(u=>link(u,topic,on,up))];
+const links=(topic,on,up)=>[hlink(topic,on,up),...URLS().map(u=>link(u,topic,on,up))];
 const keys=()=>crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
 const pubOf=async k=>b64(await crypto.subtle.exportKey('raw',k.publicKey));
 const shared=async(mine,theirs)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',un(theirs),{name:'ECDH',namedCurve:'P-256'},false,[])},mine.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -935,14 +929,15 @@ function knock(){
 }
 function fail(why){stopAll();err=why;ui.joining=true;home()}
 function join(c){stopAll();seenN=0;err='';mode='join';code=c;everIn=false;save();render();knock()}
+let beat=0;
 setInterval(()=>{
-  const t=now();
+  const t=now(),slow=conn?.relay;beat++;
   if(mode==='join'&&!gone){
-    tx(conn,{t:'ping',n:seenN});
-    if(everIn&&t-heard>9000){if(netUp){netUp=false;render()}if(t-tried>8000)knock()}
+    if(!slow||beat%3===0)tx(conn,{t:'ping',n:seenN});
+    if(everIn&&t-heard>(slow?22000:9000)){if(netUp){netUp=false;render()}if(t-tried>8000)knock()}
     if(!everIn&&t-tried>(noRoom?6500:24000))fail(noRoom?`No open room called ${code}. Check the code, and that the game is on screen on the host’s phone.`:'The host’s phone did not answer. Make sure the game is on screen on that phone, then try again.');
   }
-  if(mode==='host'&&!gone)for(const c of[...conns.values()])if(t-(c.seen||t)>14000){drop(c);try{c.close()}catch{}}
+  if(mode==='host'&&!gone)for(const c of[...conns.values()])if(t-(c.seen||t)>(c.relay?30000:14000)){drop(c);try{c.close()}catch{}}
 },3000);
 document.addEventListener('visibilitychange',()=>{
   Snd.hide(document.hidden);if(document.hidden)return;wake();
