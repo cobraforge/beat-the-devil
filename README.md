@@ -593,4 +593,5 @@ hidden-role murder mystery for eight phones, served at `/vesper-hall/`. It has
 no build step, and `build.py` leaves it alone. Beside it sit PeerJS 1.5.5 and
 qrcode-generator 1.4.4 (both MIT), so it does not depend on a CDN.
 The host's phone runs the game; the others connect to it over WebRTC, using
-the public PeerJS service to find it. It uses none of this game's code or API.
+the public PeerJS service to find it. Where phones cannot reach each other
+directly, messages go encrypted through public MQTT relays instead. It uses none of this game's code or API.

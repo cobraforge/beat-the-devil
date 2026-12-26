@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vesper Hall</title>
-<meta name="claude:search" content="Vesper Hall is a hidden-role murder mystery party game for eight players, each on their own phone. Players elect an Inspector and Deputy, file genuine or forged evidence, read private clues and accuse a murderer. It has a solo practice game against bots. Looks like a snowbound manor at night in oxblood, ice blue and coral. Similar to social deduction games such as Secret Hitler, Mafia, Werewolf and Avalon.">
+<meta name="claude:search" content="Vesper Hall is a hidden-role murder mystery party game for eight players, each on their own phone. Players elect an Inspector and Deputy, file genuine or forged evidence, read private clues and accuse a murderer. It has a solo practice game against bots. Looks like a snowbound manor at night in oxblood, ice blue and coral, with music and sound effects. Similar to social deduction games such as Secret Hitler, Mafia, Werewolf and Avalon.">
 <meta name="theme-color" content="#2e0613">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Figtree:wght@400;600;800&display=swap">
@@ -101,6 +101,34 @@ dialog{border:0;padding:0;background:var(--wine);color:var(--ink);width:min(560p
 dialog::backdrop{background:#18020acc}
 dialog>div{padding:22px 20px;display:grid;gap:12px}
 dialog li{margin-bottom:6px}dialog ul,dialog ol{margin:0;padding-left:20px}
+
+/* atmosphere */
+main,#off~main{background:radial-gradient(130% 420px at 50% -60px,#6b1a30 0,#6b1a3000 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23461022' stroke-width='1.5'%3E%3Cpath d='M0 56a28 28 0 0 1 56 0M9 56a19 19 0 0 1 38 0M18 56a10 10 0 0 1 20 0M-28 28a28 28 0 0 1 56 0a28 28 0 0 1 56 0M-19 28a19 19 0 0 1 38 0M37 28a19 19 0 0 1 38 0M-10 28a10 10 0 0 1 20 0M46 28a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 50% 0}
+#scene{margin:-18px 0 16px}#scene:empty{display:none}#scene svg{width:100%;height:clamp(96px,19vh,170px)}#scene .end{height:clamp(170px,31vh,270px)}
+button.b,.seg button,.top button,nav button{transition:transform .1s}button.b:active,.seg button:active,.top button:active{transform:scale(.97)}
+.card{position:relative}.card::after{content:"";position:absolute;inset:5px;border:1.5px solid #2e061355;border-radius:6px;pointer-events:none}
+.card.back{background:#7d1530;color:#ffd2ab}.card.back::after{border-color:#ffd2ab88}
+.p.lit{box-shadow:0 0 0 3px #ffd2ab}button.p.lit:not(:disabled){box-shadow:0 0 0 2px var(--ice)}
+.bars{position:absolute;left:0;right:0;top:0;width:100%}
+.top button.ic{padding:0;width:44px;display:grid;place-items:center}.top button.ic svg{width:22px;height:22px}
+.poster .ic{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:8px;background:#2e0613aa;display:grid;place-items:center}.poster .ic svg{position:static;width:22px;height:22px}
+.poster canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.unmask{display:flex;align-items:center;gap:14px;background:var(--wine);border-radius:12px;overflow:hidden;padding-right:14px}.unmask .face{width:112px;height:auto;flex:none}.unmask h3{font-size:25px}
+@media(prefers-reduced-motion:no-preference){
+.enter>*{animation:rise .5s backwards cubic-bezier(.2,.8,.3,1)}.enter>:nth-child(2){animation-delay:.08s}.enter>:nth-child(3){animation-delay:.16s}.enter>:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{transform:translateY(16px);opacity:0}}
+.enter .cards .card{animation:deal .5s backwards cubic-bezier(.2,.9,.3,1.1)}.enter .cards .card:nth-child(2){animation-delay:.14s}.enter .cards .card:nth-child(3){animation-delay:.28s}
+@keyframes deal{from{transform:translate(60px,-150px) rotate(24deg);opacity:0}}
+.card.burn{animation:burn .55s forwards}@keyframes burn{40%{background:#ffd2ab;transform:translateY(-10px) rotate(-3deg)}to{background:#18020a;transform:translateY(-90px) rotate(12deg) scale(.4);opacity:0}}
+.card.keep{animation:keep .55s forwards}@keyframes keep{to{transform:translateY(-24px) scale(1.08)}}
+.card.back.big{animation:shiver .24s infinite alternate}@keyframes shiver{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg) scale(1.03)}}
+.pop{animation:flip .5s cubic-bezier(.2,1.3,.4,1)}@keyframes flip{from{transform:scaleX(.02) scale(1.15)}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl .5s infinite alternate ease-in-out}.fl.b2{animation-duration:.37s;animation-delay:-.2s}@keyframes fl{from{transform:scale(1,.86) skewX(-4deg)}to{transform:scale(.93,1.1) skewX(5deg)}}
+.sw{transform-box:fill-box;transform-origin:50% 0;animation:sw 2.4s infinite alternate ease-in-out}@keyframes sw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.wk{animation:wk 14s infinite alternate linear}@keyframes wk{from{transform:translateX(-46px)}to{transform:translateX(60px)}}
+.gl{animation:gl 3.1s infinite alternate}@keyframes gl{40%{opacity:.75}55%{opacity:1}70%{opacity:.6}to{opacity:.95}}
+.sun{animation:sun 3s backwards ease-out}@keyframes sun{from{transform:translateY(70px)}}
+.track i.on{animation:slot .5s}@keyframes slot{from{transform:scale(.3)}}}
 </style></head><body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
@@ -125,7 +153,7 @@ const CH=[
  {n:'Lady Voss',w:'the widow',t:[1,1,1],s:'You owe the victim more than your title is worth.'}];
 const BOTS=['Ash','Birdie','Cleo','Dex','Edie','Fitz','Gus','Hattie'];
 const POWER={2:'search',3:'lamp',4:'accuse',5:'accuse'};
-const AUTO={tally:5500,filed:8000,accused:6000};
+const AUTO={tally:6800,filed:10000,accused:8000};
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const fresh=()=>({phase:'lobby',seats:[],log:[],rec:[],round:0,gid:0});
@@ -341,6 +369,179 @@ return{TRAITS,CLUES,CH,AUTO,POWER,fresh,addSeat,start,act,tick,view,bot,living};
 if(typeof module!=='undefined')module.exports=E;
 </script>
 
+<script id="relay">
+// ---------- Backup route: encrypted messages through public MQTT relays ----------
+// Used when two phones cannot reach each other directly (guest wifi, mobile data).
+// Every player has their own key with the host, so nobody else can read a role.
+const Relay=(()=>{
+const URLS=()=>self.VESPER_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>btoa(Array.from(new Uint8Array(u),x=>String.fromCharCode(x)).join('')),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+const frame=(h,body)=>{const L=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);L.push(n?d|128:d)}while(n);return new Uint8Array([h,...L,...body])};
+// a very small MQTT 3.1.1 client: connect, subscribe to one topic, publish
+function link(url,topic,onmsg,onup){
+  let ws,dead=false,up=false,buf=new Uint8Array(0),t=0,re=0;
+  const down=()=>{if(up){up=false;onup()}clearInterval(t);clearTimeout(re);if(!dead)re=setTimeout(open,2500)};
+  function open(){
+    buf=new Uint8Array(0);let w;try{w=ws=new WebSocket(url,'mqtt')}catch{return down()}
+    w.binaryType='arraybuffer';const giveUp=setTimeout(()=>{if(w===ws&&!up)w.close()},9000);
+    w.onopen=()=>w.send(frame(0x10,[...str('MQTT'),4,2,0,40,...str('vh'+Math.random().toString(36).slice(2,14))]));
+    w.onclose=()=>{clearTimeout(giveUp);if(w===ws)down()};w.onerror=()=>{};
+    w.onmessage=e=>{
+      const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;
+      for(;;){
+        if(buf.length<2)return;let n=0,m=1,p=1,d;do{if(p>=buf.length)return;d=buf[p++];n+=(d&127)*m;m*=128}while(d&128);
+        if(buf.length<p+n)return;const k=buf[0]>>4,b=buf.subarray(p,p+n);buf=buf.slice(p+n);
+        if(k===2)w.send(frame(0x82,[0,1,...str(topic),0]));
+        if(k===9){up=true;clearTimeout(giveUp);clearInterval(t);t=setInterval(()=>{try{w.send(new Uint8Array([0xc0,0]))}catch{}},25000);onup()}
+        if(k===3){const l=b[0]<<8|b[1];try{onmsg(JSON.parse(td.decode(b.subarray(2+l))))}catch{}}
+      }
+    };
+  }
+  open();
+  return{get up(){return up},pub(to,o){if(up&&ws.readyState===1)ws.send(frame(0x30,[...str(to),...te.encode(JSON.stringify(o))]))},close(){dead=true;clearInterval(t);clearTimeout(re);try{ws.close()}catch{}}};
+}
+const keys=()=>crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+const pubOf=async k=>b64(await crypto.subtle.exportKey('raw',k.publicKey));
+const shared=async(mine,theirs)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',un(theirs),{name:'ECDH',namedCurve:'P-256'},false,[])},mine.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+// something that behaves like a PeerJS connection: open, send(text), close(), seen
+function pipe(key,out,tag){
+  const seen=new Set();let n=Date.now();
+  const c={open:true,relay:true,onclose:null,
+    async send(s){if(!c.open)return;const iv=crypto.getRandomValues(new Uint8Array(12)),k=++n;const d=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(tag+k)},key,te.encode(s));out({n:k,i:b64(iv),d:b64(d)})},
+    async take(m,got){if(!c.open||seen.has(m.n))return;seen.add(m.n);if(seen.size>400)seen.delete(seen.values().next().value);
+      try{got(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(m.i),additionalData:te.encode((tag==='h'?'c':'h')+m.n)},key,un(m.d))),m.n)}catch{}},
+    close(){c.open=false}};
+  return c;
+}
+const base=code=>'vesperhall1/'+code;
+return{
+  async host(code,{conn,data,up}){
+    const k=await keys(),pub=await pubOf(k),P=new Map();
+    const L=URLS().map(u=>link(u,base(code)+'/h',on,()=>up(L.some(l=>l.up))));
+    const send=(id,o)=>{for(const l of L)l.pub(base(code)+'/c/'+id,o)};
+    async function on(m){
+      const id=String(m.id||'');if(!/^[a-f0-9]{16}$/.test(id))return;
+      if(m.k){
+        if(!P.has(id)){if(P.size>60)return;P.set(id,shared(k,m.k).then(key=>{const c=pipe(key,o=>send(id,o),'h');conn(c);return c}).catch(()=>null))}
+        await P.get(id);return send(id,{k:pub});
+      }
+      const c=await P.get(id);if(!c)return send(id,{x:1});
+      if(!c.open)return send(id,{x:1});c.take(m,s=>data(c,s));
+    }
+    return{close(){for(const l of L)l.close()}};
+  },
+  async join(code,{open,data,lost}){
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''),k=await keys(),pub=await pubOf(k);
+    let c=null,made=false,t=0,dead=false;const all=o=>{for(const l of L)l.pub(base(code)+'/h',{id,...o})};
+    const ask=()=>{if(!made&&!dead)all({k:pub})};
+    const L=URLS().map(u=>link(u,base(code)+'/c/'+id,on,ask));
+    t=setInterval(ask,1500);
+    async function on(m){
+      if(dead)return;
+      if(m.k&&!made){made=true;clearInterval(t);try{c=pipe(await shared(k,m.k),all,'c')}catch{return}
+        const z=c.close;c.close=()=>{z();api.close()};open(c)}
+      else if(m.x&&c)lost();
+      else if(m.d&&c)c.take(m,data);
+    }
+    const api={close(){dead=true;clearInterval(t);setTimeout(()=>{for(const l of L)l.close()},300)}};return api;
+  }
+};
+})();
+</script>
+
+<script id="sound">
+// ---------- Sound: everything is synthesised, there are no audio files ----------
+const Snd=(()=>{
+let ctx=null,g={},on=false,next=0,bar=0,theme='title',lvl=0,timer=0;
+const hz=m=>440*2**((m-69)/12);
+// a waltz in D minor: chord roots, chord notes, and a melody of [note, beat, length]
+const CH=[[38,62,65,69],[41,62,65,69],[43,62,67,70],[45,61,64,67],[38,62,65,69],[46,62,65,70],[39,63,67,70],[45,61,64,67],[41,60,65,69],[36,60,64,67],[43,62,67,70],[46,62,65,70],[43,62,67,70],[39,63,67,70],[45,61,64,67],[38,62,65,69]];
+const ME=[[[69,0,1.5],[74,1.5,.5],[77,2,1]],[[76,0,1],[74,1,1],[69,2,1]],[[70,0,1.5],[74,1.5,.5],[79,2,1]],[[77,0,.5],[76,.5,1.5],[73,2,1]],
+ [[74,0,1],[77,1,1],[81,2,1]],[[82,0,1.5],[81,1.5,.5],[77,2,1]],[[79,0,1],[75,1,1],[70,2,1]],[[73,0,2],[76,2,1]],
+ [[81,0,2],[79,2,.5],[77,2.5,.5]],[[76,0,2],[72,2,1]],[[74,0,1],[79,1,1],[82,2,1]],[[81,0,1],[77,1,1],[74,2,1]],
+ [[79,0,1.5],[77,1.5,.5],[74,2,1]],[[75,0,1],[67,1,1],[70,2,1]],[[69,0,1],[73,1,1],[76,2,1]],[[74,0,3]]];
+function noise(c,s){const b=c.createBuffer(1,c.sampleRate*s,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function build(c){
+  const o={c},G=(v,to)=>{const n=c.createGain();n.gain.value=v;n.connect(to);return n};
+  const lim=c.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=8;lim.connect(c.destination);
+  o.master=G(.85,lim);o.mus=G(.55,o.master);o.fx=G(.9,o.master);
+  const len=2.6,ir=c.createBuffer(2,c.sampleRate*len,c.sampleRate);
+  for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3.2}
+  const cv=c.createConvolver();cv.buffer=ir;cv.connect(G(.5,o.master));o.rev=cv;o.nz=noise(c,2);
+  // wind round the house
+  const w=c.createBufferSource(),f=c.createBiquadFilter(),wg=G(.05,o.mus),l=c.createOscillator(),lg=c.createGain();
+  w.buffer=noise(c,5);w.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=2.5;l.frequency.value=.09;lg.gain.value=190;l.connect(lg);lg.connect(f.frequency);w.connect(f);f.connect(wg);w.start();l.start();
+  return o;
+}
+// one note: waveform, frequency, start, length, loudness, attack, filter cutoff, reverb send, bus
+function n(o,ty,f,t,d,v,{a=.005,lp=0,send=.3,bus=o.mus,det=0,hold=false,to=0}={}){
+  const c=o.c,s=c.createOscillator(),e=c.createGain();s.type=ty;s.frequency.setValueAtTime(f,t);if(to)s.frequency.exponentialRampToValueAtTime(to,t+d);s.detune.value=det;
+  e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+a);
+  if(hold){e.gain.setValueAtTime(v,t+Math.max(a,d*.6));e.gain.linearRampToValueAtTime(.0001,t+d)}else e.gain.exponentialRampToValueAtTime(.0001,t+d);
+  let x=s;if(lp){const q=c.createBiquadFilter();q.type='lowpass';q.frequency.value=lp;s.connect(q);x=q}
+  x.connect(e);e.connect(bus);if(send){const r=c.createGain();r.gain.value=send;e.connect(r);r.connect(o.rev)}
+  s.start(t);s.stop(t+d+.05);
+}
+function hiss(o,t,d,v,fr,{q=1,to=0,ty='bandpass',a=.005,send=.25}={}){
+  const c=o.c,s=c.createBufferSource(),f=c.createBiquadFilter(),e=c.createGain();s.buffer=o.nz;s.loop=true;f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(fr,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+d);
+  e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+a);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(e);e.connect(o.fx);
+  if(send){const r=c.createGain();r.gain.value=send;e.connect(r);r.connect(o.rev)}s.start(t,Math.random());s.stop(t+d+.05);
+}
+const box=(o,m,t,v)=>{n(o,'sine',hz(m+12),t,1.7,v,{send:.6});n(o,'sine',hz(m+12)*3.01,t,.5,v*.22,{send:.5});n(o,'triangle',hz(m),t,.9,v*.35)};
+const bow=(o,m,t,d,v,lp=900)=>{for(const x of[-7,6])n(o,'sawtooth',hz(m),t,d,v,{a:Math.min(.35,d*.35),lp,det:x,hold:true,send:.5})};
+// one bar of music at tension L (0 calm to 6)
+function play(o,t,i,L){
+  const b=60/(92+L*4),k=CH[i%16],pass=Math.floor(i/16)%3,at=x=>t+x*b;
+  n(o,'triangle',hz(k[0]),t,1.5*b,.34,{lp:500});n(o,'sine',hz(k[0]),t,1.8*b,.2);
+  for(const x of[1,2])for(const m of k.slice(1))n(o,'sawtooth',hz(m-12),at(x)+Math.random()*.012,.24,.045,{lp:1100});
+  if(pass!==1||L<1)for(const[m,x,d]of ME[i%16])box(o,m,at(x),.13);
+  if(pass===1)for(const[m,x,d]of ME[i%16])bow(o,m-12,at(x),d*b*1.1,.05,1300);
+  if(L>=1)bow(o,k[1+i%3]-12,t,3*b,.03);
+  if(L>=2)for(let x=0;x<6;x++)n(o,'sawtooth',hz(k[1+x%3]-12),at(x/2),.16,.05,{lp:800+L*120});
+  if(L>=3)for(const x of[0,.42])n(o,'sine',88,at(x),.32,x?.32:.5,{to:42,send:.1});
+  if(L>=5)for(let x=0;x<12;x++)n(o,'sawtooth',hz(k[3]+12+(x%2)),at(x/4),.14,.018,{lp:2600});
+  return 3*b;
+}
+const FX={
+  lamp(o,t){hiss(o,t,.5,.35,3000,{to:900,q:.8});n(o,'sine',hz(74),t+.18,1.3,.2,{bus:o.fx,send:.7});n(o,'sine',hz(81),t+.3,1.5,.16,{bus:o.fx,send:.7})},
+  vote(o,t){for(let i=0;i<4;i++)hiss(o,t+i*.32,.05,i%2?.3:.45,i%2?1900:2600,{q:9})},
+  paper(o,t){for(let i=0;i<3;i++)hiss(o,t+i*.13,.13,.28,2600+i*600,{q:.7,a:.03})},
+  drum(o,t){for(let i=0;i<15;i++)n(o,'sine',95,t+i*.085,.16,.1+i*.018,{bus:o.fx,to:62,send:.15})},
+  yes(o,t){[62,69,74,78].forEach((m,i)=>n(o,'triangle',hz(m),t+i*.07,1.1,.2,{bus:o.fx,send:.5}))},
+  no(o,t){[62,57,50].forEach((m,i)=>n(o,'triangle',hz(m),t+i*.13,.8,.26,{bus:o.fx,send:.4}))},
+  G(o,t){[74,78,81,86,90].forEach((m,i)=>{n(o,'sine',hz(m),t+i*.09,2,.17,{bus:o.fx,send:.8});n(o,'sine',hz(m)*2.76,t+i*.09,.7,.03,{bus:o.fx})})},
+  F(o,t){for(const[m,v]of[[38,.45],[44,.28],[50,.2],[56,.11]])n(o,'triangle',hz(m),t,2.8,v,{bus:o.fx,send:.8});n(o,'sine',hz(38)*2.41,t,2,.12,{bus:o.fx,send:.8});hiss(o,t,.35,.4,240,{ty:'lowpass'})},
+  door(o,t){for(let i=0;i<9;i++)n(o,'sawtooth',150+i*11+Math.random()*40,t+i*.07,.09,.05,{bus:o.fx,lp:900});hiss(o,t+.75,.14,.5,1500,{q:3})},
+  slam(o,t){hiss(o,t,.5,1,190,{ty:'lowpass',send:.8});n(o,'sine',90,t,.7,.8,{bus:o.fx,to:32,send:.5});for(let i=0;i<6;i++)n(o,'square',1500+Math.random()*1700,t+.35+i*.075,.07,.03,{bus:o.fx,send:.6})},
+  burn(o,t){hiss(o,t,.7,.4,700,{to:3200,q:.6,a:.12})},
+  good(o,t){[[62,66,69],[67,71,74],[69,73,76],[74,78,81,86]].forEach((c,i)=>c.forEach(m=>{const d=i===3?3.6:.55,s=t+i*.48;n(o,'triangle',hz(m),s,d,.16,{bus:o.fx,send:.6});n(o,'sawtooth',hz(m-12),s,d,.05,{bus:o.fx,lp:1500,hold:true,a:.04})}))},
+  bad(o,t){[[62,65,69],[61,65,68],[60,63,68],[50,56,62,65]].forEach((c,i)=>c.forEach(m=>{const d=i===3?4:.75,s=t+i*.66;n(o,'sawtooth',hz(m-12),s,d,.09,{bus:o.fx,lp:800,hold:true,a:.06});n(o,'triangle',hz(m),s,d,.12,{bus:o.fx,send:.7})}));FX.slam(o,t+1.98)}
+};
+const LONG={good:5,bad:6.2};
+function pump(){
+  if(!ctx||ctx.state!=='running')return;
+  if(next<ctx.currentTime)next=ctx.currentTime+.1;
+  while(next<ctx.currentTime+.6)next+=play(g,next,bar++,theme==='title'?0:lvl);
+}
+return{
+  // call from a tap: browsers only start sound from one
+  set(want){
+    on=want;
+    if(!on){ctx?.suspend();return}
+    if(!ctx){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ctx=new C();g=build(ctx);timer=setInterval(pump,140)}
+    if(ctx.state!=='running')ctx.resume().then(pump).catch(()=>{});
+  },
+  hide(h){if(ctx)h?ctx.suspend():on&&ctx.resume()},
+  mood(t,L){theme=t;lvl=L},
+  fx(k){if(!on||!ctx||ctx.state!=='running'||!FX[k])return;const t=ctx.currentTime+.02,q=g.mus.gain,d=LONG[k]||1.1;
+    q.cancelScheduledValues(t);q.setTargetAtTime(LONG[k]?.02:.25,t,.05);q.setTargetAtTime(.55,t+d,.5);FX[k](g,t)},
+  build,play,FX,get running(){return ctx?.state}
+};
+})();
+</script>
+
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
@@ -357,6 +558,8 @@ const ic={
  key:'<circle cx="7" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11 12h11M17 12v5M21 12v4" stroke="currentColor" stroke-width="2.6"/>',
  skull:'<path fill-rule="evenodd" d="M12 1.5a9 9 0 0 0-5.5 16V22h11v-4.500a9 9 0 0 0-5.500-16zM8.500 9a2.300 2.300 0 1 0 .01 0zM15.500 9a2.300 2.300 0 1 0 .01 0zM12 14l-1.500 3h3z" fill="currentColor"/>',
  tick:'<path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3.4"/>'};
+ic.on='<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+ic.off='<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[n]||''}</svg>`;
 const art={
  G:`<svg viewBox="0 0 100 110" aria-hidden="true"><g fill="none" stroke="#2e0613" stroke-width="4.5" stroke-linecap="round"><path d="M22 72V50a28 28 0 0 1 56 0v14"/><path d="M32 82V51a18 18 0 0 1 36 0v26"/><path d="M42 88V52a8 8 0 0 1 16 0v36"/><path d="M50 56v36M78 74v6M22 82v2"/><path d="M27 30a36 36 0 0 1 46 0"/></g></svg>`,
@@ -382,27 +585,45 @@ function face(c){
   ${L[7]}${t[1]?'<g fill="#fff" fill-opacity=".35" stroke="#1d0c10" stroke-width="2.6"><circle cx="40" cy="49" r="8"/><circle cx="60" cy="49" r="8"/></g><path d="M48 48h4M32 47l-5-2M68 47l5-2" stroke="#1d0c10" stroke-width="2.6"/>':''}
   ${t[2]?'<path d="M31 76q19 12 38 0l5 10q-24 15-48 0z" fill="#d3122f"/><path d="M58 86l13-3l3 20H60z" fill="#a80c23"/>':''}${L[6]}</svg>`;
 }
+const BACK='<svg viewBox="0 0 100 140" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M50 18l32 52l-32 52l-32-52z"/><path d="M50 32l23 38l-23 38l-23-38z"/><path d="M8 8l18 24M92 8L74 32M8 132l18-24M92 132l-18-24"/></g><path d="M37 56h8l6 22l7-22h6l-11 32h-6z" fill="currentColor"/></svg>';
+const BARS='<svg class="bars" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 0v100M38 0v100M62 0v100M86 0v100M0 16h100" stroke="#18020a" stroke-width="7"/><path d="M12 0v100M36 0v100M60 0v100M84 0v100" stroke="#8a5563" stroke-width="1.5"/></svg>';
+// Scenes shown above the table while someone else is busy
+const who=(x,y,k,c='#1b030b')=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><circle cx="0" cy="-46" r="11"/><path d="M-5-38h10v8q15 3 18 20l3 34h-52l3-34q3-17 18-20z"/></g>`;
+const flame=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="fl" d="M-20 0q-10-24 4-36q0 12 8 14q-4-24 10-38q-1 20 11 28q3-6 2-13q14 20 5 45z" fill="#ff6f52"/><path class="fl b2" d="M-11 0q-6-15 4-23q2 7 6 8q-1-13 6-20q0 12 6 18q5 8 0 17z" fill="#ffd2ab"/></g>`;
+const SC={
+study:()=>`<rect width="400" height="130" fill="#5a1427"/><path d="M0 0h400v84H0z" fill="#6b1a30"/><path d="M0 84h400v4H0z" fill="#3a0818"/><g transform="translate(46 10)"><rect width="62" height="62" fill="#24304d"/><circle cx="44" cy="18" r="8" fill="#ffd9cf"/><path d="M0 50q30-12 62-2v14H0z" fill="#bfe6f2"/><path d="M31 0v62M0 30h62" stroke="#25040f" stroke-width="3"/><path d="M-5-4h72v5H-5zM-5 62h72v5H-5z" fill="#25040f"/><path d="M-14-4h14q2 40-12 72h-8z M76-4H62q-2 40 12 72h8z" fill="#a02c45"/></g>
+ <path class="gl" d="M140 130L176 40h108l40 90z" fill="#ff6f52" opacity=".22"/><path d="M168 22h124v10H168zM176 32h108v98H176z" fill="#25040f"/><path d="M196 118V72q34-24 68 0v46z" fill="#7a1c34"/>${flame(230,119,.95)}<path d="M200 119l60 5M202 124l58-6" stroke="#4d2413" stroke-width="6" stroke-linecap="round"/><path d="M180 14h8v8h-8zM272 8q8 0 6 14h-12q-2-14 6-14z" fill="#bfe6f2"/>
+ ${who(140,130,1.15)}${who(322,130,1.15)}<path d="M150 104l22-7l5 12l-20 7z" fill="#ffece6"/><path d="M310 104l-20-8l-6 12l20 8z" fill="#ffece6"/><path d="M356 34h34v96h-34z" fill="#25040f"/><g>${[40,58,76,94].map((y,i)=>`<path d="M360 ${y+13}V${y}h5v13zM367 ${y+13}V${y+2}h4v11zM373 ${y+13}V${y-1}h6v14zM381 ${y+13}V${y+1}h4v12z" fill="${['#a02c45','#96cbdc','#ffd2ab','#a02c45'][i]}"/>`).join('')}</g>`,
+hall:()=>`<rect width="400" height="130" fill="#4b0d20"/><path d="M0 0h400v96H0z" fill="#5a1427"/><path d="M0 60h400v36H0z" fill="#3f0b1b"/><path d="M0 96h400v4H0z" fill="#25040f"/><path d="M0 108h400v14H0z" fill="#a02c45"/>${[30,130,230,330].map((x,i)=>`<path d="M${x} 97V34q22-20 44 0v63z" fill="#25040f"/><path d="M${x+7} 54h12v14h-12zM${x+25} 54h12v14h-12zM${x+7} 74h12v16h-12zM${x+25} 74h12v16h-12z" fill="#3a0818"/><circle cx="${x+39}" cy="72" r="1.8" fill="#ffd2ab"/>`).join('')}
+ <g class="wk"><path class="gl" d="M226 62l-70 62h150z" fill="#ffd2ab" opacity=".3"/><circle class="gl" cx="226" cy="70" r="30" fill="#ffd2ab" opacity=".28"/>${who(196,124,1.25)}<path d="M206 84l20-20l4 5l-18 24z" fill="#1b030b"/><g class="sw"><path d="M226 62v8M218 72h16l3 18h-22z" fill="none" stroke="#1b030b" stroke-width="3"/><path d="M226 74q6 7 0 13q-6-6 0-13z" fill="#ffd2ab"/></g></g>`,
+votes:()=>`<rect width="400" height="130" fill="#7a1c34"/><path class="gl" d="M200 150L60-20h280z" fill="#ffd2ab" opacity=".2"/>${[0,1,2,3,4,5,6,7].map(i=>{const x=28+i*49,h=[56,34,64,46,60,30,54,42][i];return `<path d="M${x-8} 134V${130-h+14}h16V134z" fill="${i%2?'#25040f':'#3a0818'}"/><path d="M${x-10} ${130-h+16}v-15q0-5 4-5v-9q0-4 4-4t4 4q4-3 6 1q5-1 5 5v23z" fill="${['#f0c9a8','#7d4e34','#f3d3bd','#c98a5e','#e9b795','#5f3a26','#dba27c','#f6d6c4'][i]}"/>`}).join('')}`,
+door:()=>`<rect width="400" height="130" fill="#3a0818"/><path d="M110 130V-4h180v134z" fill="#6b1a30"/><path d="M122 130V6h156v124z" fill="#25040f"/><path d="M136 18h56v46h-56zM208 18h56v46h-56zM136 78h56v60h-56zM208 78h56v60h-56z" fill="#3f0b1b"/><path class="gl" d="M200 72L150 134h100z" fill="#ffd2ab" opacity=".45"/><circle cx="200" cy="66" r="13" fill="#a88a5a"/><path d="M200 58a5 5 0 0 1 3 9l3 9h-12l3-9a5 5 0 0 1 3-9z" fill="#ffece6"/>${who(66,134,1.5)}<path d="M82 88l72-20l3 8l-68 26z" fill="#1b030b"/><g transform="translate(156 71)" fill="none" stroke="#ffd2ab" stroke-width="4"><circle r="7"/><path d="M7 0h26M26 0v8M33 0v7"/></g>`,
+cellar:()=>`<rect width="400" height="130" fill="#1b030b"/><path class="gl" d="M20-6h70l190 140H120z" fill="#ffd2ab" opacity=".25"/>${[0,1,2,3,4,5].map(i=>`<path d="M${20+i*30} ${22+i*19}h34v112h-34z" fill="${i%2?'#4b0d20':'#5a1427'}"/><path d="M${20+i*30} ${22+i*19}h34v4h-34z" fill="#a02c45"/>`).join('')}<path d="M262 134V36q44-40 88 0v98z" fill="#4b0d20"/><path d="M272 134V42q34-30 68 0v92z" fill="#0d0105"/>${who(306,136,1.15,'#6b1a30')}<g stroke="#96808a" stroke-width="5">${[280,293,306,319,332].map(x=>`<path d="M${x} 24v110"/>`).join('')}<path d="M272 62h68M272 102h68"/></g>${who(120,84,.95)}`,
+good:()=>`<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#7fc0d4"/><stop offset="1" stop-color="#ffd9b8"/></linearGradient></defs><rect width="400" height="220" fill="url(#dawn)"/><g class="sun"><circle cx="200" cy="124" r="58" fill="#fff1dc"/>${Array.from({length:14},(_,i)=>`<path d="M200 124L${200+260*Math.cos(i*.449)} ${124+260*Math.sin(i*.449)}L${200+260*Math.cos(i*.449+.13)} ${124+260*Math.sin(i*.449+.13)}z" fill="#fff1dc" opacity=".45"/>`).join('')}</g>`,
+bad:()=>`<rect width="400" height="220" fill="#1b030b"/><circle class="gl" cx="200" cy="96" r="92" fill="#a02c45"/><circle cx="200" cy="96" r="66" fill="#ff6f52"/>`
+};
+const manor=(dark)=>{const c='#25040f',w=dark?'#ff6f52':'#8a5563';return `<g transform="translate(200 196) scale(.62) translate(-200 -400)"><g fill="${c}"><path d="M92 400V268h216v132zM80 270l46-52l46 52zM228 270l46-52l46 52zM172 400V206h56v194zM164 208l36-70l36 70zM106 214h12v40h-12zM284 214h12v40h-12z"/></g><g fill="#dff3f9"><path d="M80 270l46-52l46 52h-8l-38-40l-38 40zM228 270l46-52l46 52h-8l-38-40l-38 40zM164 208l36-70l36 70h-8l-28-52l-28 52z"/></g><g fill="${w}"><path d="M180 256v-26a20 20 0 0 1 40 0v26z"/>${[104,144,240,280].map(x=>`<path d="M${x} 300h12v18h-12zM${x} 340h12v18h-12z"/>`).join('')}</g></g><path d="M0 190q100-16 200 2t200-6v40H0z" fill="${dark?'#7d5563':'#ffffff'}"/>`};
+const drawScene=k=>k?`<svg class="${k==='good'||k==='bad'?'end':''}" viewBox="0 0 400 ${k==='good'||k==='bad'?220:130}" preserveAspectRatio="xMidY${k==='good'||k==='bad'?'Max':'Mid'} slice" aria-hidden="true">${SC[k]()}${k==='good'?manor(0):k==='bad'?manor(1):''}</svg>`:'';
 const scene=()=>{
   const win=(x,y,w=9,h=14)=>`<path d="M${x} ${y+h}v${-h+w/2}a${w/2} ${w/2} 0 0 1 ${w} 0v${h-w/2}z" fill="#ffd2ab"/><path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" stroke="#25040f" stroke-width="1.2"/>`;
-  let s='';for(let i=0;i<70;i++)s+=`<circle cx="${(i*137.5)%400}" cy="${(i*83.7)%410}" r="${.8+i%4*.5}"/>`;
   const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-90l16 34h-8l14 30h-9l16 34h-58l16-34h-9l14-30h-8z" fill="#25040f"/><path d="M0-90l16 34q-10-8-16 0zM8-56l14 30q-10-7-15 0zM13-26l16 34q-14-9-22 0z" fill="#bfe6f2"/></g>`;
   return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A snowbound manor at night with one figure in a lit window"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3a0818"/><stop offset="1" stop-color="#a02c45"/></linearGradient></defs>
   <rect width="400" height="460" fill="url(#sky)"/><circle cx="326" cy="272" r="38" fill="#ffd9cf"/><circle cx="316" cy="264" r="6" fill="#f3bdb4"/><circle cx="337" cy="282" r="9" fill="#f3bdb4"/>
   <path d="M0 340q70-60 150-26t130-20t120 20v146H0z" fill="#7a1c34"/>
   <g transform="translate(200 402) scale(.66) translate(-200 -400)"><g fill="#25040f"><path d="M92 400V268h216v132z"/><path d="M80 270l46-52l46 52zM228 270l46-52l46 52z"/><path d="M172 400V206h56v194z"/><path d="M164 208l36-70l36 70z"/><path d="M106 214h12v40h-12zM284 214h12v40h-12zM199 118h2v24h-2z"/></g>
   <g fill="#bfe6f2"><path d="M80 270l46-52l46 52l-8 0l-38-40l-38 40zM228 270l46-52l46 52h-8l-38-40l-38 40z"/><path d="M164 208l36-70l36 70h-8l-28-52l-28 52z"/><path d="M104 211h16v5h-16zM282 211h16v5h-16z"/></g>
-  <path d="M180 256v-26a20 20 0 0 1 40 0v26z" fill="#ffd2ab"/><path d="M193 256q-1-14 5-16q-4-9 3-10q7 1 3 10q3 1 4 5l5-13l2 1l-5 18l-6-2l1 7z" fill="#25040f"/>
+  <path class="gl" d="M180 256v-26a20 20 0 0 1 40 0v26z" fill="#ffd2ab"/><path d="M193 256q-1-14 5-16q-4-9 3-10q7 1 3 10q3 1 4 5l5-13l2 1l-5 18l-6-2l1 7z" fill="#25040f"/>
   ${[104,124,144,240,260,280].map(x=>win(x,292)).join('')}${[104,144,240,280].map(x=>win(x,336,10,18)).join('')}${win(121,242,10,14)}${win(269,242,10,14)}
   <path d="M187 400v-34a13 13 0 0 1 26 0v34z" fill="#ff6f52"/><circle cx="207" cy="384" r="1.8" fill="#25040f"/></g>
   ${tree(52,406,.8)}${tree(352,412,.95)}${tree(16,424,1.1)}
   <path d="M0 396q100-18 200 2t200-6v68H0z" fill="#dff3f9"/><path d="M0 422q120-22 230 4t170-8v42H0z" fill="#bfe6f2"/>
-  <g fill="#7fb4c6">${[[198,404],[205,411],[196,419],[206,428],[194,437],[207,447]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="3" ry="4"/>`).join('')}</g><g fill="#ffece6" opacity=".85">${s}</g></svg>`;
+  <g fill="#7fb4c6">${[[198,404],[205,411],[196,419],[206,428],[194,437],[207,447]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="3" ry="4"/>`).join('')}</g></svg>`;
 };
 
 // ---------- App state ----------
 let mode=null,S=null,v=null,code='',tok='',myName=store.get('name')||'',err='';
 let ui={tab:'table',sel:null,peek:false,peeked:false,joining:false};
-let lastKey='',netUp=true;
+let lastKey='',netUp=true,holdT=0;
 const notes=()=>store.get('notes.'+v.gid)||{};
 
 function say(h){dlg.innerHTML=`<div>${h}<button class="b" data-a="close">Close</button></div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -414,18 +635,30 @@ const RULES=`<h2>How to play</h2>
 <h3>When forgeries pile up</h3><ul><li><b>2nd forgery:</b> the Inspector searches one player and learns their side.</li><li><b>3rd:</b> the Inspector picks who holds the lamp next.</li><li><b>4th and 5th:</b> the Inspector must accuse someone. They are locked in the cellar and out of the game.</li><li><b>After the 5th:</b> a Deputy may ask to burn both cards. If the Inspector agrees, it counts as a failed round.</li></ul>
 <p class="dim">The deck holds 6 genuine cards and 11 forged ones, so honest pairs sometimes have no choice.</p>`;
 
+let flakes=null;
+function snow(){
+  const c=$('.poster canvas');if(!c||matchMedia('(prefers-reduced-motion:reduce)').matches&&flakes)return;
+  const w=c.clientWidth,h=c.clientHeight,k=Math.min(devicePixelRatio||1,2),x=c.getContext('2d');if(c.width!==Math.round(w*k)){c.width=w*k;c.height=h*k}
+  flakes??=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:.7+Math.random()*2.1,p:Math.random()*6}));
+  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.fillStyle='#ffece6';const t=performance.now()/1000;
+  for(const f of flakes){f.y+=.0006+f.r*.0007;if(f.y>1.02){f.y=-.02;f.x=Math.random()}x.globalAlpha=.35+f.r*.2;x.beginPath();x.arc(((f.x+Math.sin(t*.5+f.p)*.012+1)%1)*w,f.y*h,f.r,0,7);x.fill()}
+  requestAnimationFrame(snow);
+}
+const poster=t=>`<div class="poster">${scene()}<canvas></canvas><div><h1>Vesper Hall</h1><p role="status">${t}</p></div><button class="ic" data-a="sound" aria-label="Sound ${sndOn()?'on':'off'}">${icon(sndOn()?'on':'off')}</button></div>`;
+const sndOn=()=>store.get('sound')??(mode==='host'||mode==='solo');
+let snowing=0;const letSnow=()=>{cancelAnimationFrame(snowing);snowing=requestAnimationFrame(snow)};
 function home(){
   const c=/^#[a-z]{4}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():'';
   const j=ui.joining||c;
-  app.innerHTML=`<div id="home"><div class="poster">${scene()}<div><h1>Vesper Hall</h1><p>A murder mystery for eight phones</p></div></div>
+  app.innerHTML=`<div id="home">${poster('A murder mystery for eight phones')}
   <div class="snow"><div class="col">${err?`<p class="err" role="alert">${esc(err)}</p>`:''}
   <label for="name">Your name<input id="name" maxlength="12" autocomplete="off" value="${esc(myName)}"></label>
   ${inClaude?`<button class="b red" data-a="solo">Play against seven bots</button><p class="small">Playing across eight phones needs this file on an ordinary web address. This preview runs the solo game only.</p>`
   :j?`<label for="code">Room code<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(c)}"></label><button class="b red" data-a="join">Join the game</button><button class="b low" data-a="back">Back</button>`
   :`<button class="b red" data-a="host">Host a game</button><button class="b" data-a="showjoin">Join with a code</button>`}
-  <div class="two">${inClaude||j?'':'<button class="b low" data-a="solo">Practise solo</button>'}<button class="b low" data-a="rules" ${inClaude||j?'style="grid-column:1/-1"':''}>How to play</button></div></div></div></div>`;
+  <div class="two">${inClaude||j?'':'<button class="b low" data-a="solo">Practise solo</button>'}<button class="b low" data-a="rules" ${inClaude||j?'style="grid-column:1/-1"':''}>How to play</button></div></div></div></div>`;letSnow();
 }
-function wait(t){app.innerHTML=`<div id="home"><div class="poster">${scene()}<div><h1>Vesper Hall</h1><p role="status">${esc(t)}</p></div></div><div class="snow"><div class="col"><button class="b" data-a="leave">Cancel</button></div></div></div>`}
+function wait(t){app.innerHTML=`<div id="home">${poster(esc(t))}<div class="snow"><div class="col"><button class="b" data-a="leave">Cancel</button></div></div></div>`;letSnow()}
 
 function render(){
   if(!mode)return home();
@@ -434,16 +667,26 @@ function render(){
   const k=v.gid+v.phase+v.round+v.insp+v.dep;
   if(k!==lastKey){lastKey=k;ui.sel=null;if(v.phase==='reveal'){ui.tab='table';ui.peeked=false}
     if(myTurn()){if(ui.tab!=='table')ui.tab='table';try{navigator.vibrate?.(120)}catch{}}
-    if(v.phase==='over')ui.tab='table';ui.top=true}
+    if(v.phase==='over')ui.tab='table';ui.top=true;ui.enter=true;
+    // hold back the result for a moment, then show it with its sound
+    clearTimeout(holdT);const hold={tally:1500,filed:1700,accused:2300}[v.phase]||0;ui.hold=!!hold;
+    const f=v.filed,cue={tally:v.passed?'yes':'no',filed:f?.card,accused:'slam'}[v.phase];
+    if(hold){Snd.fx('drum');holdT=setTimeout(()=>{if(!v)return;ui.hold=false;ui.enter=true;Snd.fx(cue);render()},hold*(self.VESPER_SPEED||1))}
+    else Snd.fx({nominate:'lamp',vote:'vote',inspect:'paper',deputy:'paper',veto:'burn',search:'door',lamp:'lamp',accuse:'F',over:v.win}[v.phase]);
+    Snd.mood(v.phase==='over'?'title':'game',v.forged)}
   const shell=$('#game');
-  if(!shell)app.innerHTML='<div id="off"></div><header id="game"></header><main><div class="col"></div></main><div class="act"><div class="col"></div></div><nav></nav>';
+  if(!shell)app.innerHTML='<div id="off"></div><header id="game"></header><main><div id="scene"></div><div class="col"></div></main><div class="act"><div class="col"></div></div><nav></nav>';
   put('#off',netUp?'':`<div class="offline" role="status">${mode==='join'?'Reconnecting. Is the host’s screen on?':'Reconnecting to the other phones…'}</div>`);
+  const hid=ui.hold&&v.phase==='filed'?v.filed.card:'',gN=v.genuine-(hid==='G'),fN=v.forged-(hid==='F');
   const slot=(n,on,i)=>`<i class="${on?'on':''}">${on&&!i?icon('tick'):i?icon(i):''}</i>`,F=['','eye','lamp','key','key','skull'];
-  put('header',`<div class="col"><div class="top"><b>Round ${v.round||1}</b><span>${v.fails?`${v.fails} of 3 failed`:''}</span><button data-a="rules">Rules</button><button data-a="menu">Menu</button></div>
-  <div class="track g"><span>Genuine</span><div>${[0,1,2,3,4].map(n=>slot(n,n<v.genuine)).join('')}</div></div>
-  <div class="track f"><span>Forged</span><div>${F.map((i,n)=>slot(n,n<v.forged,i)).join('')}</div></div></div>`);
+  put('header',`<div class="col"><div class="top"><b>Round ${v.round||1}</b><span>${v.fails?`${v.fails} of 3 failed`:''}</span><button class="ic" data-a="sound" aria-label="Sound ${sndOn()?'on':'off'}">${icon(sndOn()?'on':'off')}</button><button data-a="rules">Rules</button><button data-a="menu">Menu</button></div>
+  <div class="track g"><span>Genuine</span><div>${[0,1,2,3,4].map(n=>slot(n,n<gN)).join('')}</div></div>
+  <div class="track f"><span>Forged</span><div>${F.map((i,n)=>slot(n,n<fN,i)).join('')}</div></div></div>`);
   const t=ui.tab==='table'?stage():ui.tab==='suspects'?[suspects(),'']:ui.tab==='record'?[record(),'']:[role(),''];
-  put('main .col',t[0]);put('.act .col',t[1]);
+  const busy={nominate:'hall',lamp:'hall',inspect:'study',deputy:'study',veto:'study',search:'door',searched:'door',accuse:'cellar'}[v.phase];
+  put('#scene',ui.tab!=='table'?'':v.phase==='over'?drawScene(v.win):v.phase==='tally'?drawScene('votes'):v.phase==='accused'?drawScene('cellar'):busy&&!myTurn()?drawScene(busy):'');
+  put('main .col',t[0]);if(ui.enter){ui.enter=false;const c=$('main .col');c.classList.remove('enter');void c.offsetWidth;c.classList.add('enter');setTimeout(()=>c.classList.remove('enter'),950)}
+put('.act .col',t[1]);
   put('nav',[['table','Table'],['suspects','Suspects'],['record','Record'],['role','My role']].map(x=>`<button data-a="tab" data-n="${x[0]}" aria-current="${ui.tab===x[0]}">${x[1]}</button>`).join(''));
   if(ui.top){$('main').scrollTop=0;ui.top=false}
 }
@@ -456,10 +699,10 @@ const RN={M:'The murderer',A:'Accomplice',G:'Guest'};
 function grid(targets){
   return `<div class="grid">${v.seats.map((s,i)=>{
     const can=targets&&targets.includes(i),tagL=!s.alive?'Out':i===v.insp&&v.phase!=='over'?'Insp.':i===v.dep&&v.phase!=='over'?'Dep.':'';
-    let tagR='';if(s.vote!=null)tagR=`<b class="tag r ${s.vote?'':'x'}">${s.vote?'Yes':'No'}</b>`;else if(s.on===false)tagR='<b class="tag r x">Away</b>';else if(s.done&&s.alive)tagR='<b class="tag r">Done</b>';
+    let tagR='';if(s.vote!=null&&!ui.hold)tagR=`<b class="tag r ${s.vote?'':'x'}">${s.vote?'Yes':'No'}</b>`;else if(s.on===false)tagR='<b class="tag r x">Away</b>';else if(s.done&&s.alive)tagR='<b class="tag r">Done</b>';
     const sub=v.phase==='over'?RN[s.role].replace('The m','M'):E.CH[s.ch].n;
-    const cls=`p ${my(i)?'me':''} ${s.alive?'':'out'} ${targets&&!can?'no':''} ${ui.sel===i&&can?'sel':''}`;
-    const h=`${face(s.ch)}${tagL?`<b class="tag">${tagL}</b>`:''}${tagR}<span>${my(i)?'You':esc(s.name)}</span><small>${sub}</small>`;
+    const cls=`p ${i===v.insp&&v.phase!=='over'&&v.phase!=='reveal'?'lit':''} ${my(i)?'me':''} ${s.alive?'':'out'} ${targets&&!can?'no':''} ${ui.sel===i&&can?'sel':''}`;
+    const h=`${face(s.ch)}${s.alive?'':BARS}${tagL?`<b class="tag">${tagL}</b>`:''}${tagR}<span>${my(i)?'You':esc(s.name)}</span><small>${sub}</small>`;
     return targets?`<button class="${cls}" data-a="sel" data-n="${i}" ${can?'':'disabled'} aria-pressed="${ui.sel===i}">${h}</button>`:`<div class="${cls}">${h}</div>`}).join('')}</div>`;
 }
 const T=(h,p)=>`<div><h2>${h}</h2>${p?`<p class="dim">${p}</p>`:''}</div>`;
@@ -475,7 +718,7 @@ function stage(){
   const p=v.phase,I=v.insp,D=v.dep,me=v.me,sel=ui.sel;
   if(p==='reveal'){
     const d=v.seats[me].done,w=v.seats.filter(s=>!s.done).map(s=>esc(s.name));
-    return[T(d?'Waiting for the others':'Read your secret role',d?'Still reading: '+w.join(', '):'Make sure nobody can see your screen.')+(d?grid():role()),
+    return[T(d?'Waiting for the others':'Read your secret role',d?'Still reading: '+w.join(', '):'Lord Vesper was found dead at eleven, and the road is snowed in. Make sure nobody can see your screen.')+(d?grid():role()),
       d?'':`<button class="b" data-a="ready" ${ui.peeked?'':'disabled'}>${ui.peeked?'I know my role':'Hold the card to look first'}</button>`];
   }
   const out=alive()?'':'<p class="note red">You are locked in the cellar. Watch, but say nothing.</p>';
@@ -489,6 +732,7 @@ function stage(){
       v.mine!=null||!alive()?`Still to vote: ${left.join(', ')}`:v.forged>=3?`Careful. If ${my(D)?'you are':N(D)+' is'} the murderer, a yes ends the game.`:'Would you trust these two with the evidence?')+out+clueNote()+said()+grid(),
       v.mine==null&&alive()?'<div class="two"><button class="b" data-a="vote" data-n="1">Yes, trust them</button><button class="b red" data-a="vote" data-n="0">No, refuse</button></div>':''];
   }
+  if(p==='tally'&&ui.hold)return[T('The votes are in',`${N(I)} and ${N(D)} wait outside the study.`)+grid(),''];
   if(p==='tally')return[T(v.passed?'The vote passes':'The vote fails',v.passed?`${N(I)} and ${N(D)} go into the study.`:v.fails===2?'Third failure in a row. The top evidence card will be filed blind.':'The lamp moves on.')+grid(),''];
   if(p==='inspect'){
     if(my(I))return[T('Burn one card',`The other two go to ${N(D)}. Nobody else sees what you drew.`)+hand()+grid(),conf('Burn this card','red')];
@@ -504,6 +748,7 @@ function stage(){
   }
   if(p==='filed'){
     const f=v.filed,g=f.card==='G';
+    if(ui.hold)return[T(f.auto?'The top card is turned over':`${N(D)} files the evidence`,'Is it genuine?')+`<div class="cards"><div class="card big back">${BACK}</div></div>`,''];
     return[T(g?'Genuine evidence filed':'Forged evidence filed',f.auto?'Filed blind, straight from the top of the deck.':g&&v.genuine<5?`${my(D)?'You now hold':N(D)+' now holds'} a private clue about the murderer.`:`Filed by ${N(D)}, from cards passed by ${N(I)}.`)
       +clueNote()+`<div class="cards"><div class="card big pop ${f.card}">${cardH(f.card)}</div></div>`+said(),''];
   }
@@ -515,10 +760,10 @@ function stage(){
   }
   if(p==='lamp')return my(I)?[T('Hand over the lamp','Choose who is Inspector next round.')+grid(v.targets),conf(sel==null?'Choose a player':`Give the lamp to ${N(sel)}`)]:[T(`${N(I)} is handing over the lamp`,'They choose the next Inspector.')+out+grid(),''];
   if(p==='accuse')return my(I)?[T('Accuse someone','They are locked in the cellar for good. If they are the murderer, the guests win.')+clueNote()+grid(v.targets),conf(sel==null?'Choose a player':`Accuse ${N(sel)}`,'red')]:[T(`${N(I)} must accuse someone`,'Make your case now.')+out+said()+grid(),''];
-  if(p==='accused'){const x=v.accused;return[T(`${my(x)?'You are':N(x)+' is'} dragged to the cellar`,`Accused by ${N(I)}. ${v.log.at(-1).x.includes('The murderer!')?'It was the murderer!':'It was not the murderer. Their side stays secret.'}`)+grid(),'']}
+  if(p==='accused'){const x=v.accused;if(ui.hold)return[T(`${N(I)} accuses ${my(x)?'you':N(x)}`,'The cellar door swings open.')+grid(),''];return[T(`${my(x)?'You are':N(x)+' is'} dragged to the cellar`,`Accused by ${N(I)}. ${v.log.at(-1).x.includes('The murderer!')?'It was the murderer!':'It was not the murderer. Their side stays secret.'}`)+grid(),'']}
   if(p==='over'){
     const good=v.win==='good',won=(v.role==='G')===good;
-    return[T(good?'The guests win':'The conspirators win',esc(v.why))+`<p class="note ${good?'':'red'}"><b>${won?'You won':'You lost'}.</b> You were ${v.role==='M'?'the murderer':v.role==='A'?'an accomplice':'a guest'}.</p>`+grid(),
+    return[T(good?'The guests win':'The conspirators win',esc(v.why))+`<p class="note ${good?'':'red'}"><b>${won?'You won':'You lost'}.</b> You were ${v.role==='M'?'the murderer':v.role==='A'?'an accomplice':'a guest'}.</p>`+(()=>{const m=v.seats.findIndex(s=>s.role==='M');return `<div class="unmask">${face(v.seats[m].ch)}<div><p class="dim">The murderer was</p><h3>${N(m)}</h3><p>${E.CH[v.seats[m].ch].n}, ${E.CH[v.seats[m].ch].w}</p></div></div>`})()+grid(),
       mode==='join'?'':'<button class="b" data-a="again">Play again</button>'];
   }
   return['',''];
@@ -553,7 +798,7 @@ function lobby(){
   ${location.protocol==='file:'?'<p class="err">This page is open as a file, so other phones cannot reach it. Put it on a web host first.</p>':''}`:''}
   <h3>${n} of 8 seated</h3><p class="dim small">The lamp passes in this order, so join in the order you are sitting.</p>
   ${v.seats.map((s,i)=>`<div class="li"><span>${esc(s.name)}${i===v.me?' (you)':''}${s.on?'':', away'}</span>${host&&i!==v.me?`<button data-a="kick" data-n="${i}">Remove</button>`:''}</div>`).join('')}
-  <div class="two"><button class="b low" data-a="rules">How to play</button><button class="b low" data-a="leave">Leave</button></div></div></main><div class="act"><div class="col">${host?`<p class="small dim">Keep this phone awake and this page open. It runs the game.</p><button class="b" data-a="start">${n===8?'Start the game':`Start with ${8-n} bot${n===7?'':'s'}`}</button>`:''}</div></div>`;
+  <div class="two"><button class="b low" data-a="rules">How to play</button><button class="b low" data-a="leave">Leave</button></div></div></main><div class="act"><div class="col">${host?`<p class="small dim">Keep this phone awake and this page open. It runs the game and plays the music, so turn it up.</p><button class="b" data-a="start">${n===8?'Start the game':`Start with ${8-n} bot${n===7?'':'s'}`}</button>`:''}</div></div>`;
   for(const k in was)delete was[k];
   if(host)qr();
 }
@@ -577,42 +822,51 @@ function changed(){
     if(S.seats.some((_,i)=>E.bot(S,i)))botT=setTimeout(()=>{botT=0;if(!S)return;for(let i=0;i<8;i++){const a=E.bot(S,i);if(a&&E.act(S,i,a))break}changed()},slow*(self.VESPER_SPEED||1));
   }
 }
+let pushN=Date.now();
+function tell(t,c){const i=S.seats.findIndex(s=>s.tok===t);if(i>0)tx(c,{t:'view',code,n:pushN,v:E.view(S,i,isOn)})}
 function push(){
   v=E.view(S,0,mode==='host'?isOn:null);
-  for(const[t,c]of conns){const i=S.seats.findIndex(s=>s.tok===t);if(i>0)tx(c,{t:'view',code,v:E.view(S,i,isOn)})}
+  pushN++;for(const[t,c]of conns)tell(t,c)
   render();
 }
 const snap=()=>mode==='join'?{mode,code,at:Date.now()}:S?{mode,code,S,at:Date.now()}:null;
 const save=()=>store.set('save',snap());
-function stopAll(){clearTimeout(autoT);clearTimeout(botT);autoK='';botT=0;closeNet();mode=S=v=null;netUp=true;code='';ui={tab:'table',sel:null,peek:false,peeked:false,joining:false};lastKey='';for(const k in was)delete was[k];store.set('save',null)}
+function stopAll(){clearTimeout(holdT);Snd.mood('title',0);clearTimeout(autoT);clearTimeout(botT);autoK='';botT=0;closeNet();mode=S=v=null;netUp=true;code='';ui={tab:'table',sel:null,peek:false,peeked:false,joining:false};lastKey='';for(const k in was)delete was[k];store.set('save',null)}
 function solo(){stopAll();mode='solo';S=E.fresh();E.addSeat(S,myName||'You',{tok:'me'});E.start(S);changed()}
 
 // ---------- Phone-to-phone networking (PeerJS / WebRTC) ----------
 const PRE='vesper-hall-v1-';
 const now=()=>Date.now();
+let rl=null,rlUp=false,rlN=0,peerUp=false,seenN=0,noRoom=false; // rl: the relay route
 let peer=null,conn=null,heard=0,tried=0,gone=true,everIn=false,wantNew=false;
 const tx=(c,m)=>{try{if(c&&c.open)c.send(JSON.stringify(m))}catch{}};
 const rx=d=>{try{const m=JSON.parse(d);return m&&typeof m==='object'?m:{}}catch{return{}}};
 const opts=()=>self.VESPER_PEER||{};
 const getPeer=()=>lib('peerjs.min.js','Peer').catch(()=>lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','Peer')).catch(()=>lib('https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js','Peer'));
-function closeNet(){gone=true;for(const c of conns.values())try{c.close()}catch{}conns.clear();try{peer?.destroy()}catch{}peer=conn=null}
+function closeNet(){gone=true;for(const c of conns.values())try{c.close()}catch{}conns.clear();try{peer?.destroy()}catch{}try{rl?.close()}catch{}peer=conn=rl=null;rlUp=peerUp=false;rlN++}
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+const hostUp=()=>{const u=peerUp||rlUp||conns.size>0;if(u!==netUp){netUp=u;render()}};
+function hostData(c,d){const m=rx(d);c.seen=now();if(m.t==='ping'){tx(c,{t:'pong'});if(c.tok&&m.n!==pushN&&S)tell(c.tok,c);return}hostMsg(c,m)}
+async function openRelay(){
+  const k=++rlN;try{rl?.close()}catch{}rl=null;
+  try{const x=await Relay.host(code,{conn(){},data:hostData,up(u){if(k===rlN){rlUp=u;hostUp()}}});if(k!==rlN||mode!=='host')x.close();else rl=x}catch{}
+}
 async function openRoom(){
-  gone=false;netUp=false;render();tried=Date.now();
+  gone=false;peerUp=false;netUp=rlUp;render();tried=Date.now();if(!rl)openRelay();
   try{await getPeer()}catch{setTimeout(()=>{if(!gone&&mode==='host'&&!peer)openRoom()},4000);return}
   if(gone||mode!=='host')return;
   try{peer?.destroy()}catch{}
   const p=peer=new Peer(PRE+code,opts());
-  p.on('open',()=>{if(p===peer){wantNew=false;netUp=true;render()}});
+  p.on('open',()=>{if(p===peer){wantNew=false;peerUp=true;hostUp()}});
   p.on('connection',c=>{
-    c.on('data',d=>{const m=rx(d);c.seen=Date.now();if(m.t==='ping')return tx(c,{t:'pong'});hostMsg(c,m)});
+    c.on('data',d=>hostData(c,d));
     c.on('close',()=>drop(c));c.on('error',()=>drop(c));
   });
-  p.on('disconnected',()=>{if(p===peer&&!gone&&!p.destroyed){netUp=conns.size>0;setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch{}},1500)}});
+  p.on('disconnected',()=>{if(p===peer&&!gone&&!p.destroyed){peerUp=false;hostUp();setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch{}},1500)}});
   p.on('error',e=>{
     if(p!==peer||gone)return;
-    if(e.type==='unavailable-id'&&wantNew){code=newCode();save();return openRoom()}
-    if(p.destroyed||p.disconnected){netUp=conns.size>0;setTimeout(()=>{if(p===peer&&!gone&&(p.destroyed||p.disconnected))openRoom()},3000);render()}
+    if(e.type==='unavailable-id'&&wantNew){code=newCode();save();try{rl?.close()}catch{}rl=null;return openRoom()}
+    if(p.destroyed||p.disconnected){peerUp=false;hostUp();setTimeout(()=>{if(p===peer&&!gone&&(p.destroyed||p.disconnected))openRoom()},3000)}
   });
 }
 function drop(c){if(c.tok&&conns.get(c.tok)===c){conns.delete(c.tok);if(S&&!gone)push()}}
@@ -634,40 +888,44 @@ function hostMsg(c,m){
   if(m.t==='bye'){conns.delete(c.tok);if(S.phase==='lobby')S.seats.splice(i,1);return changed()}
   if(m.t==='act'&&E.act(S,i,m.a))changed();
 }
-async function knock(){
-  gone=false;tried=Date.now();
-  try{await getPeer()}catch{return everIn?0:fail('Could not reach the internet. Check your connection and try again.')}
-  if(gone||mode!=='join')return;
-  try{peer?.destroy()}catch{}conn=null;
-  const p=peer=new Peer(opts());
-  p.on('open',()=>{
-    if(p!==peer)return;
-    const c=conn=p.connect(PRE+code,{reliable:true});
-    c.on('open',()=>tx(c,{t:'hello',tok,name:myName}));
-    c.on('data',d=>{
-      if(c!==conn)return;const m=rx(d);heard=Date.now();
-      if(m.t==='no')return fail(String(m.why));
-      if(m.t==='view'&&m.v){everIn=true;netUp=true;v=m.v;render()}else if(!netUp){netUp=true;render()}
-    });
-    c.on('close',()=>{if(c===conn&&!gone&&everIn){heard=0;setTimeout(()=>{if(c===conn&&!gone)knock()},now()-tried>4000?500:3000);setTimeout(()=>{if(!gone&&!heard&&netUp){netUp=false;render()}},2500)}});
-  });
-  p.on('error',e=>{if(p===peer&&!gone&&!everIn)fail(e.type==='peer-unavailable'?`No open room called ${code}. Check the code, and that the host’s page is open.`:'Could not connect. Check that this phone is online and try again.')});
+// Try the direct route and, if it is slow or has failed before, the relay. First to answer wins.
+function knock(){
+  gone=false;tried=now();noRoom=false;const k=++rlN;
+  try{conn?.close()}catch{}conn=null;try{rl?.close()}catch{}rl=null;try{peer?.destroy()}catch{}peer=null;
+  const viaRelay=store.get('via')==='relay';
+  const live=()=>k===rlN&&!gone&&mode==='join';
+  const got=(c,d)=>{
+    if(!live()||c!==conn&&conn)return;const m=rx(d);heard=now();
+    if(m.t==='no')return fail(String(m.why));
+    if(m.t==='view'&&m.v){if(seenN>m.n&&m.v.gid===v?.gid&&everIn)return;seenN=m.n;everIn=true;netUp=true;v=m.v;render()}else if(!netUp){netUp=true;render()}
+  };
+  const opened=c=>{if(!live()||conn){try{c.close()}catch{}return}conn=c;heard=now();store.set('via',c.relay?'relay':'direct');tx(c,{t:'hello',tok,name:myName})};
+  const lost=c=>{if(live()&&c===conn&&everIn){heard=0;setTimeout(()=>{if(live()&&c===conn)knock()},now()-tried>4000?500:3000);setTimeout(()=>{if(!gone&&!heard&&netUp){netUp=false;render()}},2500)}};
+  const relay=async()=>{if(!live()||conn||rl)return;try{const x=await Relay.join(code,{open:opened,data:d=>got(conn,d),lost:()=>lost(conn)});if(live()&&!(conn&&!conn.relay))rl=x;else x.close()}catch{}};
+  const direct=async()=>{
+    try{await getPeer()}catch{return relay()}
+    if(!live()||conn)return;const p=peer=new Peer(opts());
+    p.on('open',()=>{if(!live()||p!==peer||conn)return;const c=p.connect(PRE+code,{reliable:true});
+      c.on('open',()=>opened(c));c.on('data',d=>got(c,d));c.on('close',()=>lost(c))});
+    p.on('error',e=>{if(p!==peer||!live()||conn)return;if(e.type==='peer-unavailable')noRoom=true;relay()});
+  };
+  if(viaRelay){relay();setTimeout(direct,5000)}else{direct();setTimeout(relay,2500)}
 }
 function fail(why){stopAll();err=why;ui.joining=true;home()}
-function join(c){stopAll();err='';mode='join';code=c;everIn=false;save();render();knock()}
+function join(c){stopAll();seenN=0;err='';mode='join';code=c;everIn=false;save();render();knock()}
 setInterval(()=>{
   const t=now();
   if(mode==='join'&&!gone){
-    tx(conn,{t:'ping'});
+    tx(conn,{t:'ping',n:seenN});
     if(everIn&&t-heard>9000){if(netUp){netUp=false;render()}if(t-tried>8000)knock()}
-    if(!everIn&&t-tried>20000)fail('The host’s phone did not answer. Put both phones on the same wifi and try again.');
+    if(!everIn&&t-tried>(noRoom?6500:24000))fail(noRoom?`No open room called ${code}. Check the code, and that the game is on screen on the host’s phone.`:'The host’s phone did not answer. Make sure the game is on screen on that phone, then try again.');
   }
   if(mode==='host'&&!gone)for(const c of[...conns.values()])if(t-(c.seen||t)>14000){drop(c);try{c.close()}catch{}}
 },3000);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)return;wake();
-  if(mode==='join'&&!gone&&everIn&&Date.now()-heard>5000)knock();
-  if(mode==='host'&&!gone){for(const c of conns.values())c.seen=Date.now();if(peer&&(peer.destroyed||peer.disconnected))openRoom()}
+  Snd.hide(document.hidden);if(document.hidden)return;wake();
+  if(mode==='join'&&!gone&&(everIn?now()-heard>5000:now()-tried>4000))knock();
+  if(mode==='host'&&!gone){for(const c of conns.values())c.seen=Date.now();if(!rlUp)openRelay();if(!peer||peer.destroyed||peer.disconnected)openRoom()}
 });
 let lock=null;async function wake(){try{if(mode&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}}
 
@@ -690,7 +948,11 @@ const A={
   async copy(d,b){try{await navigator.clipboard.writeText(joinURL());b.textContent='Copied'}catch{b.textContent=joinURL()}},
   tab(d){ui.tab=d.n;ui.top=true;ui.peek=false;render()},
   sel(d){ui.sel=ui.sel===+d.n?null:+d.n;render()},
-  ok(){if(ui.sel==null)return;const c=v.phase==='inspect'||v.phase==='deputy',n=ui.sel;ui.sel=null;send({t:c?'card':'pick',n})},
+  ok(){if(ui.sel==null)return;const c=v.phase==='inspect'||v.phase==='deputy',n=ui.sel;
+    if(!c){ui.sel=null;return send({t:'pick',n})}
+    const el=document.querySelectorAll('main .card')[n],b=$('.act .b');if(b)b.disabled=true;el?.classList.remove('sel');el?.classList.add(v.phase==='inspect'?'burn':'keep');if(v.phase==='inspect')Snd.fx('burn');
+    const k=lastKey;setTimeout(()=>{if(!v||lastKey!==k)return;ui.sel=null;send({t:'card',n});if(b)b.disabled=false},480*(self.VESPER_SPEED||1))},
+  sound(){store.set('sound',!sndOn());for(const k in was)delete was[k];Snd.set(sndOn());mode?render():(name(),home())},
   vote:d=>send({t:'vote',yes:d.n==='1'}),answer:d=>send({t:'answer',yes:d.n==='1'}),veto:()=>send({t:'veto'}),done:()=>send({t:'done'}),ready:()=>send({t:'ready'}),
   claim:d=>send({t:'claim',k:d.k,n:+d.n,v:+d.v}),
   note(d){const n=notes(),k=+d.v;n[d.n]===k?delete n[d.n]:n[d.n]=k;store.set('notes.'+v.gid,n);render()},
@@ -701,7 +963,8 @@ const A={
     <button class="b red" data-a="leave">${mode==='host'?'End the game for everyone':'Leave the game'}</button>`)},
   sub(d){S.seats[+d.n].bot=true;dlg.close();changed()}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset,b);else if(e.target===dlg)dlg.close()});
+document.addEventListener('click',()=>setTimeout(()=>{if(!sndOn())Snd.set(false)},0));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset,b);else if(e.target===dlg)dlg.close();if(sndOn()&&!(b&&b.dataset.a==='sound'))Snd.set(true)});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='code')A.join();
   if((e.key===' '||e.key==='Enter')&&e.target.closest?.('[data-hold]')){e.preventDefault();if(!e.repeat)peek(!ui.peek)}
