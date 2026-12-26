@@ -370,11 +370,13 @@ if(typeof module!=='undefined')module.exports=E;
 </script>
 
 <script id="relay">
-// ---------- Backup route: encrypted messages through public MQTT relays ----------
+// ---------- Backup route: encrypted messages through public relays ----------
+// The PeerJS service (standard web port) and two MQTT brokers all carry every message;
+// duplicates are ignored, so any one of them is enough.
 // Used when two phones cannot reach each other directly (guest wifi, mobile data).
 // Every player has their own key with the host, so nobody else can read a role.
 const Relay=(()=>{
-const URLS=()=>self.VESPER_RELAYS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const URLS=()=>self.VESPER_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const te=new TextEncoder(),td=new TextDecoder();
 const b64=u=>btoa(Array.from(new Uint8Array(u),x=>String.fromCharCode(x)).join('')),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
@@ -402,6 +404,26 @@ function link(url,topic,onmsg,onup){
   open();
   return{get up(){return up},pub(to,o){if(up&&ws.readyState===1)ws.send(frame(0x30,[...str(to),...te.encode(JSON.stringify(o))]))},close(){dead=true;clearInterval(t);clearTimeout(re);try{ws.close()}catch{}}};
 }
+// the PeerJS service passes small messages between ids; same interface as link()
+const pid=t=>t.replace(/\//g,'-');
+function plink(topic,onmsg,onup){
+  const o=self.VESPER_PEER||{},root=o.host?`ws://${o.host}:${o.port}/`:'wss://0.peerjs.com/';
+  let ws,dead=false,up=false,t=0,re=0,token;
+  try{token=sessionStorage['vesper.rt']??=Math.random().toString(36).slice(2)}catch{token=Math.random().toString(36).slice(2)}
+  const down=()=>{if(up){up=false;onup()}clearInterval(t);clearTimeout(re);if(!dead)re=setTimeout(open,2500)};
+  function open(){
+    let w;try{w=ws=new WebSocket(`${root}peerjs?key=peerjs&id=${pid(topic)}&token=${token}&version=1.5.5`)}catch{return down()}
+    const giveUp=setTimeout(()=>{if(w===ws&&!up)w.close()},9000);
+    w.onclose=()=>{clearTimeout(giveUp);if(w===ws)down()};w.onerror=()=>{};
+    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+      if(m.type==='OPEN'){up=true;clearTimeout(giveUp);clearInterval(t);t=setInterval(()=>{try{w.send('{"type":"HEARTBEAT"}')}catch{}},5000);onup()}
+      else if(m.type==='ID-TAKEN'||m.type==='ERROR')w.close();
+      else if(m.type==='CANDIDATE'&&m.payload&&typeof m.payload==='object')onmsg(m.payload)};
+  }
+  open();
+  return{get up(){return up},pub(to,p){if(up&&ws.readyState===1)ws.send(JSON.stringify({type:'CANDIDATE',dst:pid(to),payload:p}))},close(){dead=true;clearInterval(t);clearTimeout(re);try{ws.close()}catch{}}};
+}
+const links=(topic,on,up)=>[plink(topic,on,up),...URLS().map(u=>link(u,topic,on,up))];
 const keys=()=>crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
 const pubOf=async k=>b64(await crypto.subtle.exportKey('raw',k.publicKey));
 const shared=async(mine,theirs)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',un(theirs),{name:'ECDH',namedCurve:'P-256'},false,[])},mine.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -419,7 +441,7 @@ const base=code=>'vesperhall1/'+code;
 return{
   async host(code,{conn,data,up}){
     const k=await keys(),pub=await pubOf(k),P=new Map();
-    const L=URLS().map(u=>link(u,base(code)+'/h',on,()=>up(L.some(l=>l.up))));
+    const L=links(base(code)+'/h',on,()=>up(L.some(l=>l.up)));
     const send=(id,o)=>{for(const l of L)l.pub(base(code)+'/c/'+id,o)};
     async function on(m){
       const id=String(m.id||'');if(!/^[a-f0-9]{16}$/.test(id))return;
@@ -436,7 +458,7 @@ return{
     const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''),k=await keys(),pub=await pubOf(k);
     let c=null,made=false,t=0,dead=false;const all=o=>{for(const l of L)l.pub(base(code)+'/h',{id,...o})};
     const ask=()=>{if(!made&&!dead)all({k:pub})};
-    const L=URLS().map(u=>link(u,base(code)+'/c/'+id,on,ask));
+    const L=links(base(code)+'/c/'+id,on,ask);
     t=setInterval(ask,1500);
     async function on(m){
       if(dead)return;
