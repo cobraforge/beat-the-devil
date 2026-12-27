@@ -418,6 +418,34 @@ python -m http.server 8080 --bind 127.0.0.1
 
 Then open http://localhost:8080/.
 
+## The art
+
+The scenery, the characters and the fire are sprites in `art/`, made by the
+scripts in `dev/forge/` and drawn by `art.js` and the *sculpted art* section of
+`game.js`. If a sheet is missing the game falls back to shapes it draws itself;
+`?noart` in the address shows that version.
+
+- **Characters and scenery** are sculpted from distance fields in numpy
+  (`sculpt.py`), meshed with OpenVDB, given their skin or steel as geometry,
+  and path-traced in Blender's Cycles under one lighting rig. His jaw has seven
+  positions and his hand closes in sixteen, all from one skeleton. Light that
+  moves in the game (the fire in his mouth, the glow of a flame on his hands,
+  the cracks as he burns, the lake's heat) is rendered by itself and added.
+- **Fire** is a simulation of burning fuel (Blender's fluid solver): the flame
+  is summed along the line of sight and coloured by its heat (`sim.py`,
+  `flame.py`). The column and the wall's lance loop; his breath and the blast
+  play once.
+- `pack.py` grades all of it and writes the WebP sheets.
+
+To re-make a piece you need Blender 5.3 (set `BLENDER` if it is elsewhere), a
+GPU, and `pip install numpy opencv-python pillow`:
+
+```
+bash dev/forge/bake.sh devil
+```
+
+then bump `V` in `art.js`. Groups: `fire devil bust hand point pit l2`.
+
 ## Playtesting
 
 `dev/bot.js` is a deliberately imperfect player for the survive phase (150 ms

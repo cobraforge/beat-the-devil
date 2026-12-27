@@ -14,3 +14,6 @@ desktop.ini
 
 # Claude Code personal settings (per-machine permissions), never the shared config
 .claude/settings.local.json
+
+# renders and simulations on their way to art/
+dev/forge/out/
