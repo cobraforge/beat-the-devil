@@ -6527,12 +6527,12 @@ function artColumn(x, h, w, seed, flare){
 // half is deadly, and has landed as it is.
 function artBreath(fl){
   var d = G.devil, tb = fl.t - fl.warn;
-  if (tb < -0.16 || !d) return;
-  var k = tb < 0.06 ? 13 * (tb + 0.16) / 0.22 : 13 + 16 * (tb - 0.06) / (fl.burn - 0.06);
+  if (tb < -0.32 || !d) return;
+  var k = tb < 0 ? 15 * (tb + 0.32) / 0.32 : 15 + 14 * tb / fl.burn;
   var s = fl.side, my = d.y + 82, top = 0.062, H = (LH + 6 - my) / (1 - top), W = 232, i = clamp(Math.floor(k), 0, 29);
   var throat = LW / 2 + s * (-12 + W * 0.233), shift = d.x + devilLook(d) - throat;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  drawGlow(LW / 2 + s * 105, LH * 0.72, 80, [255, 96, 22], 0.9 * clamp((tb + 0.16) / 0.2, 0, 1), 420, 520);
+  drawGlow(LW / 2 + s * 105, LH * 0.72, 80, [255, 96, 22], 0.9 * clamp((tb + 0.32) / 0.32, 0, 1) * clamp((fl.burn - tb) / 0.22, 0, 1), 420, 520);
   ctx.globalCompositeOperation = 'screen';
   ctx.globalAlpha = tb > fl.burn - 0.14 ? clamp((fl.burn - tb) / 0.14, 0, 1) : 1;
   ctx.transform(1, 0, -shift / (H * (1 - top)), 1, LW / 2 - s * 12 + shift + shift * my / (H * (1 - top)), 0);
@@ -6540,7 +6540,7 @@ function artBreath(fl){
   ART.cell(ctx, 'breath', i, 0, my - H * top, W, H);
   ctx.restore();
   // where it lands it climbs the wall, up to where the heart can fly: the whole half is fire, and looks it
-  var up = smooth((tb - 0.02) / 0.16) * (tb > fl.burn - 0.2 ? clamp((fl.burn - tb) / 0.2, 0, 1) : 1);
+  var up = smooth((tb + 0.07) / 0.14) * (tb > fl.burn - 0.2 ? clamp((fl.burn - tb) / 0.2, 0, 1) : 1);
   if (up > 0.02) [[190, 1, 0.1], [146, 0.82, 0.53], [96, 0.55, 0.77]].forEach(function(q){ artFlame(LW / 2 + s * q[0], LH + 4, 74, (LH - ceilingY() + 18) * q[1] * up, q[2], 0.85 * up); });
 }
 // the wall's lance: the same sheet the whole length, thrust out as the lance is
@@ -7123,6 +7123,7 @@ function frame(now){
     PERF.errors++;
     console.error(err);
   }
+  if (G.mode !== 'play') ART.warm(ctx);           // one sheet a frame, on the menu and through the story
   if (isTouch) drawControls();
   pauseUI();
   if (brief) briefTick();
