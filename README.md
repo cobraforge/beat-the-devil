@@ -590,7 +590,8 @@ host (Cloudflare Pages, etc.) at `dist/` and that one file is the whole site.
 
 `dist/vesper-hall/index.html` is a separate game that shares this site: a
 hidden-role murder mystery for eight phones, served at `/vesper-hall/`. It has
-no build step, and `build.py` leaves it alone. Beside it sit PeerJS 1.5.5 and
+no build step, and `build.py` leaves it alone. Its pictures are in `art/`, music
+and sound effects in `snd/`, and fonts in `f/`. Beside it sit PeerJS 1.5.5 and
 qrcode-generator 1.4.4 (both MIT), so it does not depend on a CDN.
 The host's phone runs the game; the others connect to it over WebRTC, using
 the public PeerJS service to find it. Where phones cannot reach each other
