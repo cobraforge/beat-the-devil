@@ -9,8 +9,8 @@ def hide_material(name="hide", bump=1.0, pscale=1.0):
 def horn_material(name="horn", light=1.0):
     mh = M(name); vh = mh.coord(); nh = mh.noise(vh, 5, 8, .6, .5)
     mh.set(Base_Color=mh.mix(1.0, mh.ramp(nh, [(0.3, (0.020*light, 0.012*light, 0.010*light)), (0.7, (0.13*light, 0.080*light, 0.055*light))]), mh.ramp(mh.point(), [(0.44, 0.12), (0.56, 1.0)]), 'MULTIPLY'), Roughness=0.34, Specular_IOR_Level=0.7, Normal=mh.bump(mh.noise(vh, 40, 4), 0.35, 0.01)); return mh
-def talon_material():
-    mh = M("talon"); vh = mh.coord(); nh = mh.noise(vh, 8, 6, .6, .3); mh.set(Base_Color=mh.ramp(nh, [(0.3, (0.006, 0.004, 0.004)), (0.75, (0.045, 0.026, 0.020))]), Roughness=0.16, Specular_IOR_Level=0.9, Coat_Weight=0.6, Coat_Roughness=0.08); return mh
+def talon_material(dark=(0.006, 0.004, 0.004), pale=(0.045, 0.026, 0.020)):
+    mh = M("talon"); vh = mh.coord(); nh = mh.noise(vh, 8, 6, .6, .3); mh.set(Base_Color=mh.ramp(nh, [(0.3, dark), (0.75, pale)]), Roughness=0.16, Specular_IOR_Level=0.9, Coat_Weight=0.6, Coat_Roughness=0.08); return mh
 def cracks(co):
     wx, wy, wz = co[:, 0] + 0.16*noise(co[:, 0]*3, co[:, 1]*3, co[:, 2]*3), co[:, 1] + 0.1*noise(co[:, 0]*3 + 5, co[:, 1]*3, co[:, 2]*3), co[:, 2] + 0.16*noise(co[:, 0]*3, co[:, 1]*3 + 8, co[:, 2]*3)
     return np.clip((ridged(wx*1.5, wy*1.5, wz*1.5, 5) - 0.70)/0.16, 0, 1)

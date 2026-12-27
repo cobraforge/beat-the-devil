@@ -5,7 +5,7 @@ X0, X1, Z0, Z1 = (-4.9, 1.5, -1.25, 1.15) if FULL else (-1.3, 1.5, -1.25, 1.15)
 S = scene(int((X1-X0)*100*PX), int((Z1-Z0)*100*PX), SPP); S.view_settings.view_transform = "Standard"
 rad = math.radians; mix = lambda a, b: a + (b-a)*C
 # local frame of the hand: f forward along the reach, u toward the thumb, p out of the palm. Rolled so the back faces up and at you.
-f = np.array([1, 0, 0.0]); cr, sr = math.cos(ROLL), math.sin(ROLL); u = np.array([0, -sr, cr]); p = np.array([0, cr, sr])*1.0; p = np.cross(f, u)*-1 if np.dot(np.cross(f, u), [0, 1, -1]) < 0 else np.cross(f, u)
+f = np.array([1, 0, 0.0]); cr, sr = math.cos(ROLL), math.sin(ROLL); u = np.array([0, sr, cr]); p = np.array([0, cr, -sr])      # the arm at the picture's left is his right: thumb up and on the far side, palm down and away
 tilt = rad(-14); ct, st = math.cos(tilt), math.sin(tilt); Rt = np.array([[ct, 0, -st], [0, 1, 0], [st, 0, ct]])        # the wrist drops a little
 f, u, p = Rt@f, Rt@u, Rt@p
 W = np.array([-0.52, 0.02, 0.05])                            # the wrist
@@ -80,7 +80,7 @@ paint(hd, "coat", coat); mk = hide_material(); mk.on(hd)
 ts = []
 for J, r, t in chains:
     q = [(*(t[0] - (t[1]-t[0])*0.4), r[-1]*0.80)] + [(*t[i], r[-1]*(0.88, .84, .70, .50, .27, .02)[i]) for i in range(6)]; ts.append(sweep("talon", q, 40, 20, lambda U, A: 1 + 0.05*np.cos(A*2) + 0.02*np.sin(U*30)))
-talon_material().on(*ts)
+(talon_material() if POINT else talon_material((0.16, 0.085, 0.040), (0.62, 0.40, 0.20))).on(*ts)      # old horn: they are what hurts, and must show against the dark
 if POINT:
     sp = []
     for i, q in enumerate((-.7, -1.15, -1.65, -2.2)):

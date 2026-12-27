@@ -457,7 +457,7 @@ is on fire**: the ball heats in its clamp through the aim and lock (a glow,
 then flames), and from the moment it is let go the ball burns — flames
 streaming back from its motion, embers shedding — and the chain glows and
 burns along its length; the fire dies down as it is hauled up, when it no
-longer hurts. His flail burns the same way. **One swinging
+longer hurts. His flail burns the same way (its own swing: below). **One swinging
 chain at a time.** It is let go on the far side of the heart when there is
 room (down through the bottom and up through the heart), or dropped beyond
 it on the heart's own side, whichever carries the swing past it.
@@ -512,10 +512,14 @@ rest was said flat at first, and sounded sorry more than spiteful: it is his
 loss, and he should hate you for it.)
 *"You have five bolts. Two are for his lantern."* is said once, on
 the level's briefing (rule 13), and never again; once play starts, a grace of
-`STOLEN.INTRO = 1.5` s passes before its hazards. His attacks cycle: his **flail** (the
-chain from his right fist, wound back along its arc through the aim and lock
-and let fly, 110–520 px long, swinging 2.6 s — he stands still while it is
-out); his **lantern beam** (the lantern gathers its light for 0.9 s while a
+`STOLEN.INTRO = 1.5` s passes before its hazards. His attacks cycle: his **flail** (his
+whole body swings it: through the aim and lock he steps in, coils, and whirls
+the ball round his raised right fist, faster and faster; let go, he heaves it
+down and across from left to right with his weight behind it, 110–400 px of
+chain paying out as it comes; it slows as it climbs, up to 83° from straight
+down, or rings off the wall; and he drags it back the way it came, a
+backhand, and takes it in: about 1.6–2.7 s out. **The line is the curve the
+ball will take**, both ways (`flailAt()`), through the heart at the lock); his **lantern beam** (the lantern gathers its light for 0.9 s while a
 pale line runs from its foot to the floor under the heart, tracking its x;
 the line locks and flashes for 0.22 s; then a beam of energy stands along it
 for 0.6 s, 10 px wide at the lantern and 40 px where it strikes — a burn); and
@@ -558,7 +562,12 @@ swing slows at its ends and is fastest at the bottom, as everyone knows), and
 it turns a hazard into a gate to time: the ground inside its arc is open
 between swings. Letting the ball smash cages makes the chain something to
 use as well as dodge — stand by a cage and step away at the last moment, and
-it opens the cage for you. The knights replaced a rising floor of lava that
+it opens the cage for you. The Warden's flail was that same pendulum hung from
+a fist that never moved, and he stood like a post while it swung; a weapon has
+someone behind it, so now the arm, the chain and the ball are one motion and
+his body starts before the ball does (`bodyStep()`). It always comes from his
+own side, so it can be learned; from the lock, a player who reacts in 0.3 s can
+get clear of it from anywhere. The knights replaced a rising floor of lava that
 did nothing but take half the arena away: a pike thrust is the jet's
 vertical cousin (a column locked on the heart, dodged sideways), and a
 crossbow is the fork's. They first rose out of the crust wherever the heart
@@ -578,7 +587,8 @@ section of `game.js`: `STOLEN`, `stolenReset()`, `lowerCage()`,
 `updateStolen()`; `CHAIN`, `spawnChain()`, `chainPlan()`, `stepChain()`,
 `ropeStep()`, `smashCage()`, `updateStrays()`; `KNIGHT`, `PATROL`,
 `knightEnter()`, `knightAttack()`, `updateKnights()`; `WARDEN`, `makeWarden()`,
-`wardenPose()`, `spawnFlail()`, `beamLine()`, `updateWarden()`, `wardenArmour()`,
+`wardenPose()`, `bodyStep()`, `FLAIL`, `flailAt()`, `flailPlan()`, `flailWind()`,
+`flailSwing()`, `spawnFlail()`, `beamLine()`, `updateWarden()`, `wardenArmour()`,
 `wardenBolt()`,
 `updateWreck()`; the `released` and `caged` endings (`RELEASE`, the gates in
 `G.gates`); and their drawing (`drawChain()`, `drawKnight()`, the Warden's
@@ -702,6 +712,9 @@ middle is `a.hx, a.hy`, a column's hot body is `w` wide and `h` high.
   `dev/forge/hide.py`, the lights at the foot of `armour.py`) or it will look
   pasted on. Because that light is central, his left hand may be the mirror of
   his right.
+- **His hands show their backs.** Palms down and away, knuckles to you, the thumb
+  on the far side: with the palm turned out they are the wrong hand on each arm.
+  His talons are pale old horn, like his teeth, because they are what hurts.
 - **Fire is the brightest thing there is.** The lakes are graded below it
   (`embers()` in `pack.py`), and flames are laid over each other with *screen*,
   not *lighter*: added, two orange flames make a lemon one.

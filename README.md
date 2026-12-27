@@ -213,7 +213,7 @@ starts again from the pit. The rules are DESIGN.md rule 11; in short:
   horned helm and a fire in its slit, his cloak in tatters. The cages are
   hoisted out of reach, and his lantern is the target: it hangs from his fist
   on a chain and swings as he moves, shuttered except in brief windows; two
-  hits break it. He swings his flail at you (the same pendulum, from his
+  hits break it. He swings his flail at you (arm, chain and ball in one swing of his whole body, from his
   fist), fires a beam of energy from the lantern to the floor where the heart
   was when it locked, and sends his knights at you (calling in more). Bolts on his armour are wasted; they pass
   through his cloak.
