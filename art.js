@@ -11,13 +11,19 @@ var SHEETS = {
   pit: [1, 1], pitnear: [1, 1], pitglow: [2, 2],
   flame: [9, 36], breath: [6, 30], jet: [4, 16], blast: [5, 20],
   devil: [1, 1], jaw: [4, 7], maw: [4, 7], eyes: [2, 2], devilburn: [1, 1], bust: [1, 1], bustburn: [1, 1],
+  dungeon: [1, 1], dungeonglow: [1, 1], fork: [1, 1], cage: [1, 1], point: [1, 1],
+  w_back: [1, 1], w_front: [1, 1], w_upper: [1, 1], w_fore: [1, 1], w_fist: [1, 1], w_lamp: [1, 1], w_shutter: [1, 1], w_ball: [1, 1],
+  k_body: [1, 1], k_helm: [1, 1], k_thigh: [1, 1], k_shin: [1, 1], k_boot: [1, 1], k_trident: [1, 1], k_xbow: [1, 1],
+  g_frame: [1, 1], g_leaf: [1, 1], g_clouds: [1, 1],
   hand: [4, 16], handfire: [4, 16], handburn: [1, 1], arm: [1, 1], armfire: [1, 1], armburn: [1, 1]
 };
 // what each part of the game needs, in the order it is fetched
 var GROUPS = {
   pit: ['pit', 'pitnear', 'pitglow'],
-  fire: ['flame', 'breath', 'jet', 'blast'],
-  devil: ['devil', 'jaw', 'maw', 'eyes', 'bust', 'devilburn', 'bustburn', 'hand', 'handfire', 'arm', 'armfire', 'handburn', 'armburn']
+  fire: ['flame', 'breath', 'jet', 'blast', 'fork'],
+  devil: ['devil', 'jaw', 'maw', 'eyes', 'bust', 'devilburn', 'bustburn', 'hand', 'handfire', 'arm', 'armfire', 'handburn', 'armburn', 'point'],
+  dungeon: ['dungeon', 'dungeonglow', 'cage', 'w_back', 'w_front', 'w_upper', 'w_fore', 'w_fist', 'w_lamp', 'w_shutter', 'w_ball',
+            'k_body', 'k_helm', 'k_thigh', 'k_shin', 'k_boot', 'k_trident', 'k_xbow', 'g_frame', 'g_leaf', 'g_clouds']
 };
 var img = {}, on = {}, off = /[?&]noart\b/.test(location.search), began = performance.now(), settled = false;
 function load(name){
