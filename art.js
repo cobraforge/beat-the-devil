@@ -5,7 +5,7 @@
 // starts, at what has loaded, and keeps to that.
 window.BTD_ART = (function(){
 "use strict";
-var V = 1;                                   // bump when a sheet is re-baked
+var V = 2;                                   // bump when a sheet is re-baked
 // name: [columns, cells]; the cell size is the picture's own, divided up
 var SHEETS = {
   pit: [1, 1], pitnear: [1, 1], pitglow: [2, 2],

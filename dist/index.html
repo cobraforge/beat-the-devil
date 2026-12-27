@@ -1678,7 +1678,7 @@ window.BTD_AUDIO = {
 // starts, at what has loaded, and keeps to that.
 window.BTD_ART = (function(){
 "use strict";
-var V = 1;                                   // bump when a sheet is re-baked
+var V = 2;                                   // bump when a sheet is re-baked
 // name: [columns, cells]; the cell size is the picture's own, divided up
 var SHEETS = {
   pit: [1, 1], pitnear: [1, 1], pitglow: [2, 2],
@@ -2283,7 +2283,7 @@ reset();
 // window.BTD_G is the state, window.BTD_STEP(dt) advances one frame by hand
 if (/debug/.test(location.hash)){
   window.BTD_G = G;
-  window.BTD_VERSION = 58;
+  window.BTD_VERSION = 59;
   window.BTD_STEP = function(dt){ update(dt); draw(); };
   window.BTD_START = function(level){ startGame(level || 1); };   // straight into a level, no menu or briefing
 }
@@ -2815,7 +2815,8 @@ function nearestHazard(){
       if (fl.state === 'fly') d = Math.hypot(p.x - fl.x, p.y - fl.y) + 30;
       else d = fl.t > fl.fuse * 0.5 ? Math.hypot(p.x - fl.tx, p.y - fl.ty) : 1e9;
     } else if (fl.type === 'chain'){
-      if (fl.state === 'aim' || fl.state === 'lock') d = Math.abs(Math.hypot(p.x - fl.ax, p.y - fl.ay) - fl.L) + 50;
+      if (fl.path && (fl.state === 'aim' || fl.state === 'lock')){ d = 1e9; fl.path.forEach(function(q){ d = Math.min(d, Math.hypot(p.x - q.x, p.y - q.y) + 50); }); }
+      else if (fl.state === 'aim' || fl.state === 'lock') d = Math.abs(Math.hypot(p.x - fl.ax, p.y - fl.ay) - fl.L) + 50;
       else d = Math.min(Math.hypot(p.x - fl.bx, p.y - fl.by) - fl.r, fl.state === 'swing' ? distToSeg(p.x, p.y, fl.ax, fl.ay, fl.bx, fl.by) - 4 : 1e9);
     } else if (fl.type === 'breath'){
       d = (p.x < LW/2 ? -1 : 1) === fl.side ? 40 : 1e9;
@@ -4271,6 +4272,7 @@ function ballFromAngle(fl){ fl.bx = fl.ax + Math.sin(fl.th) * fl.len; fl.by = fl
 function ballVelocity(fl){
   if (fl.state === 'drop') return { x: 0, y: fl.vy * fl.ts };
   if (fl.state !== 'swing') return { x: 0, y: 0 };
+  if (fl.from === 'fist') return { x: (fl.vx || 0) * fl.ts, y: (fl.vy || 0) * fl.ts };
   var v = fl.om * fl.len * fl.ts;
   return { x: Math.cos(fl.th) * v, y: -Math.sin(fl.th) * v };
 }
@@ -4315,21 +4317,95 @@ function chainTouches(fl, x, y, r){
   for (var i = 0; i < n.length - 1; i++) if (distToSeg(x, y, n[i].x, n[i].y, n[i + 1].x, n[i + 1].y) < r) return true;
   return false;
 }
+// ----- the Warden's flail (rule 11): his arm, the chain and the ball are one swing -----
+// Everything hangs on one number, th, the chain's angle (0 straight down, + to
+// the right). His fist goes round his shoulder with it and the chain pays out
+// as the ball comes down, so th alone says where the ball is: flailAt(). The
+// line drawn in the telegraph is that same curve, the forehand runs along it
+// from left to right, and the backhand comes back along it.
+var FLAIL = { G: 1700, CX: -66, CY: 16, R: 92, ARM: 1.15, START: -2.0, WHIRL: 46, OPEN: -0.1, LMIN: 110, LMAX: 400, WALL: 28, PAST: 0.2,
+              END_MIN: 0.7, END_MAX: 1.45, SPIN0: 4, SPIN1: 9.5, V0: 440, HEAVE: 0.6, MAX: 3.6, X: [240, 264] };
+function softMin(a, b, k){ var h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1); return lerp(b, a, h) - k * h * (1 - h); }
+function flailAt(fl, th){
+  var phi = th * FLAIL.ARM, fx = fl.ox + FLAIL.CX + FLAIL.R * Math.sin(phi), fy = fl.oy + FLAIL.CY + FLAIL.R * Math.cos(phi), s = Math.sin(th), c = Math.cos(th);
+  var len = lerp(FLAIL.WHIRL, fl.L, smooth((th - FLAIL.START) / (FLAIL.OPEN - FLAIL.START)));
+  if (s < -0.05) len = softMin(len, (fx - FLAIL.WALL) / -s, 80);            // down inside the wall
+  if (c > 0.05) len = softMin(len, (FLOOR - 10 - fy) / c, 30);              // and over the crust, not through it
+  return { fx: fx, fy: fy, len: len, x: fx + s * len, y: fy + c * len };
+}
+// the chain's length whose curve goes through the heart, and how far past it he swings
+function flailPlan(fl){
+  var p = G.player, best = null;
+  function near(L){
+    fl.L = L; var a = flailAt(fl, -1.3), d = 1e9, at = 0;
+    for (var i = 1; i <= 24; i++){ var th = -1.3 + i * 2.75 / 24, b = flailAt(fl, th), q = distToSeg(p.x, p.y, a.x, a.y, b.x, b.y); if (q < d){ d = q; at = th; } a = b; }
+    if (!best || d < best.d) best = { d: d, L: L, th: at };
+    return d;
+  }
+  var n = 9, step = (FLAIL.LMAX - FLAIL.LMIN) / n, i, lo, hi;
+  for (i = 0; i <= n; i++) near(FLAIL.LMIN + i * step);
+  lo = Math.max(FLAIL.LMIN, best.L - step); hi = Math.min(FLAIL.LMAX, best.L + step);
+  for (i = 0; i < 6; i++){ var m1 = lerp(lo, hi, 0.36), m2 = lerp(lo, hi, 0.64); if (near(m1) < near(m2)) hi = m2; else lo = m1; }
+  fl.L = best.L; fl.turn = clamp(best.th + 0.35, FLAIL.END_MIN, FLAIL.END_MAX); fl.end = fl.turn; fl.path = [];
+  for (i = 0; i <= 56; i++){
+    var t = lerp(-1.7, fl.turn, i / 56), q = flailAt(fl, t);
+    fl.path.push(q);
+    if (t > 0 && q.x > LW - fl.r - 2){ fl.end = t; break; }                 // the wall stops it here
+  }
+}
+function flailPut(fl, th){ var q = flailAt(fl, th); fl.th = th; fl.ax = q.fx; fl.ay = q.fy; fl.len = q.len; fl.bx = q.x; fl.by = q.y; }
+// winding up: his fist goes up beside his helm and the ball whirls round it,
+// faster and faster, so that it comes over the top just as he lets go
+function flailWind(fl, sdt){
+  var T = fl.aimT + fl.lockT, q = flailAt(fl, FLAIL.START), was = fl.th, k, e;
+  fl.wt = Math.min(T, fl.wt + sdt); k = fl.wt / T; e = smooth(fl.wt / 0.42);
+  var th = FLAIL.START - (T - fl.wt) * (lerp(FLAIL.SPIN0, FLAIL.SPIN1, k) + FLAIL.SPIN1) / 2, hand = 6 * e * (1 - smooth((k - 0.8) / 0.2));
+  fl.ax = lerp(fl.x0, q.fx, e) - Math.sin(th) * hand; fl.ay = lerp(fl.y0, q.fy, e) - Math.cos(th) * hand;
+  fl.bx = lerp(fl.bx0, fl.ax + Math.sin(th) * q.len, e); fl.by = lerp(fl.by0, fl.ay + Math.cos(th) * q.len, e);
+  fl.th = th; fl.len = Math.max(8, Math.hypot(fl.bx - fl.ax, fl.by - fl.ay)); fl.spin += sdt * 5 * k;
+  if (Math.floor(was / 6.2832) !== Math.floor(th / 6.2832) && fl.wt > 0.2) sfx.chainWhoosh(fl.bx, 260 + 340 * k);
+  ropeStep(fl, sdt, 1.0);
+}
+// let go: he heaves it down and across; past the bottom it is iron on a chain,
+// slowing as it climbs; then he drags it back the way it came. True when done.
+function flailSwing(fl, sdt, live){
+  var x = fl.bx, y = fl.by;
+  for (var k = 0, h = sdt / 4; k < 4; k++){
+    if (!fl.past){
+      var a = flailAt(fl, fl.th), b = flailAt(fl, fl.th + 0.02), z = flailAt(fl, FLAIL.PAST), z2 = flailAt(fl, FLAIL.PAST + 0.02);
+      var om = Math.sqrt(2 * FLAIL.G / fl.L * Math.max(0.02, Math.cos(FLAIL.PAST) - Math.cos(fl.turn)));    // what carries it just to the end of the line
+      var hv = (fl.th - FLAIL.START) / (FLAIL.PAST - FLAIL.START), v = lerp(FLAIL.V0, om * Math.hypot(z2.x - z.x, z2.y - z.y) / 0.02, smooth(hv)) * (1 + FLAIL.HEAVE * Math.sin(Math.PI * clamp(hv, 0, 1)));      // his weight behind it
+      fl.om = v / Math.max(40, Math.hypot(b.x - a.x, b.y - a.y) / 0.02); fl.th += fl.om * h;
+      if (fl.th >= FLAIL.PAST){ fl.past = true; fl.om = om; }
+    } else {
+      fl.om += (-(FLAIL.G / fl.L) * Math.sin(fl.th) - CHAIN.DAMP * fl.om) * h; fl.th += fl.om * h;
+      if (fl.om > 0 && fl.th > fl.end && fl.end < fl.turn){
+        fl.th = fl.end; fl.om *= -0.75; burst(LW - 6, fl.by, '#ffc070', 9, 220);
+        if (live){ sfx.ballClang(LW); G.shake = Math.max(G.shake, 0.35); }
+      }
+      if (fl.om < 0) fl.back = true; else if (fl.back) return true;                  // the backhand has spent itself
+    }
+  }
+  flailPut(fl, fl.th);
+  fl.vx = (fl.bx - x) / Math.max(1e-4, sdt); fl.vy = (fl.by - y) / Math.max(1e-4, sdt);
+  if ((fl.th > 0) !== (fl.lastTh > 0) && live){ sfx.chainWhoosh(fl.bx, Math.hypot(fl.vx, fl.vy)); G.shake = Math.max(G.shake, fl.back ? 0.15 : 0.3); }
+  if (fl.by > FLOOR - 26 && Math.random() < 0.7) addPart({ x: fl.bx, y: FLOOR - 6, vx: -fl.vx * 0.15 + rnd(-60, 60), vy: rnd(-260, -90), life: rnd(0.3, 0.6), t: 0, c: '#ffb050', r: rnd(1, 2.2), g: 600 });
+  fl.lastTh = fl.th; fl.spin += fl.om * sdt * 2.2;
+  ropeStep(fl, sdt, 1.015);
+  return fl.t >= FLAIL.MAX;
+}
 // one frame of a chain; true when it is gone
 function stepChain(fl, dt, live){
   if (fl.gone) return true;                            // hauled off before it was let go
   var p = G.player, sdt = dt * fl.ts;
   if (fl.state === 'aim'){
-    if (live) chainPlan(fl);                          // tracks, then freezes at lock: not led
-    if (fl.from === 'fist'){
-      var e = smooth(fl.t / fl.aimT);                 // he winds it back along its arc
-      fl.len = lerp(fl.len0, fl.L, e); fl.th = lerp(fl.thI, fl.th0, e); ballFromAngle(fl);
-      ropeStep(fl, dt, 1.02);
-    } else { fl.bx = fl.hx + Math.sin(fl.t * 47) * 0.9 * (fl.t / fl.aimT); fl.by = fl.ay + 6; }   // it trembles in its clamp
+    if (live){ if (fl.from === 'fist') flailPlan(fl); else chainPlan(fl); }      // tracks, then freezes at lock: not led
+    if (fl.from === 'fist') flailWind(fl, sdt);
+    else { fl.bx = fl.hx + Math.sin(fl.t * 47) * 0.9 * (fl.t / fl.aimT); fl.by = fl.ay + 6; }   // it trembles in its clamp
     if (fl.t >= fl.aimT){ fl.state = 'lock'; fl.t = 0; sfx.lock(); }
   } else if (fl.state === 'lock'){
     if (fl.from === 'roof'){ fl.bx = fl.hx + rnd(-1, 1) * 1.3; }
-    else ropeStep(fl, dt, 1.02);
+    else flailWind(fl, sdt);
     if (fl.t >= fl.lockT){
       fl.t = 0;
       if (fl.from === 'roof'){
@@ -4337,8 +4413,8 @@ function stepChain(fl, dt, live){
         ropeInit(fl, fl.ax, fl.ay, fl.hx, fl.ay + 6);
         sfx.chainDrop(fl.hx);
       } else {
-        fl.state = 'swing'; fl.om = 0; fl.th = fl.th0; fl.len = fl.L; fl.lastTh = fl.th;
-        sfx.chainLoose(fl.bx);
+        fl.state = 'swing'; fl.past = fl.back = false; flailPut(fl, FLAIL.START); fl.lastTh = fl.th;
+        sfx.chainLoose(fl.bx); if (live) G.shake = Math.max(G.shake, 0.25);
       }
     }
   } else if (fl.state === 'drop'){
@@ -4355,6 +4431,8 @@ function stepChain(fl, dt, live){
       burst(fl.ax, fl.ay + 5, '#ffb060', 6, 130);
     }
     ropeStep(fl, sdt, 1.0);
+  } else if (fl.state === 'swing' && fl.from === 'fist'){
+    if (flailSwing(fl, sdt, live)){ fl.state = 'reel'; fl.t = 0; fl.len0 = fl.len; sfx.chainReel(fl.ax); }
   } else if (fl.state === 'swing'){
     for (var k = 0, h = sdt / 4; k < 4; k++){
       fl.om += (-(CHAIN.G / fl.len) * Math.sin(fl.th) - CHAIN.DAMP * fl.om) * h;
@@ -4385,6 +4463,10 @@ function stepChain(fl, dt, live){
   } else {
     // hauled back up: into the roof, or into his fist
     var end = fl.from === 'fist' ? WARDEN.FLAIL_LEN : 0;
+    if (fl.owner){                                    // his arm comes down to rest with it
+      if (fl.rx == null){ fl.rx = fl.ax; fl.ry = fl.ay; fl.th = Math.atan2(fl.bx - fl.ax, fl.by - fl.ay); fl.om = 0; }
+      var home = wardenPose(fl.owner).restFist, u = smooth(fl.t / CHAIN.REEL); fl.ax = lerp(fl.rx, home.x, u); fl.ay = lerp(fl.ry, home.y + 6, u);
+    }
     fl.len = lerp(fl.len0, end, smooth(fl.t / CHAIN.REEL));
     fl.om *= Math.max(0, 1 - 5 * dt); fl.th += fl.om * dt; fl.th *= Math.max(0, 1 - 2.5 * dt);
     fl.wheel -= fl.len0 / CHAIN.REEL * dt / 6;
@@ -4404,7 +4486,7 @@ function stepChain(fl, dt, live){
   }
   if (out){
     // it smashes a cage it meets (the soul spills out)
-    var hard = fl.state === 'drop' ? fl.vy > 220 : Math.abs(fl.om * fl.len) > 220;     // only a ball moving hard breaks a cage
+    var hard = fl.state === 'drop' ? fl.vy > 220 : (fl.from === 'fist' ? Math.hypot(fl.vx || 0, fl.vy || 0) : Math.abs(fl.om * fl.len)) > 220;     // only a ball moving hard breaks a cage
     if (G.cages && hard) G.cages.forEach(function(c){ if (c.state === 'hang' && c.soul && Math.hypot(c.x - fl.bx, c.y - fl.by) < fl.r + 18) smashCage(c, fl); });
     // the ball hurts from the moment it is let go; the chain once it swings
     if (live){
@@ -4668,11 +4750,12 @@ function wardenComes(){
 // hanging from his left fist (the target: shuttered but for its windows); a
 // flail in his right. Both hang on chains, and both swing as he moves.
 var WARDEN = { Y: 158, LAMP_FIST: [80, 30], FLAIL_FIST: [-94, 58], SHOULDER: [90, 14], BONES: [40, 38],
-               LAMP_CHAIN: 20, LAMP_T: 22, LAMP_W: 17, FLAIL_LEN: 26, FLAIL_BALL: 13 };
+               HIP: 130, LAMP_CHAIN: 20, LAMP_T: 22, LAMP_W: 17, FLAIL_LEN: 26, FLAIL_BALL: 13 };
 function makeWarden(){
   return { x: LW/2, y: -290, targetY: WARDEN.Y, state: 'wait', st: 0, sway: 0, cycle: 0, attack: '', hits: 0,
            shutter: 0, beam: null, thrown: 0, summoned: false, knightsN: 0, dying: false, dieT: 0, dead: false, kick: 0, takeIn: null,
-           eyes: 0, flare: 0, lamp: { th: 0, om: 0 }, flail: { th: 0, om: 0, len: WARDEN.FLAIL_LEN }, flailOut: null,
+           eyes: 0, flare: 0, lamp: { th: 0, om: 0 }, flail: { th: 0, om: 0, len: WARDEN.FLAIL_LEN }, flailOut: null, armK: 0, stepTo: 0,
+           body: { lean: { v: 0, o: 0 }, turn: { v: 0, o: 0 }, dip: { v: 0, o: 0 }, step: { v: 0, o: 0 } },
            prevL: null, prevF: null, broken: false, wreck: [] };
 }
 // where everything is this frame: his centre, both fists, the lantern
@@ -4680,10 +4763,15 @@ function wardenPose(w){
   var dieK = w.dying ? clamp(w.dieT / RELEASE.dead, 0, 1) : 0;
   var x = w.x + (w.dying ? Math.sin(G.t * 40) * 4 * dieK : 0), y = w.y - w.kick * 18 + Math.sin(G.t * 1.7) * 1.2 + dieK * dieK * 90;
   var raise = w.state === 'open' ? 12 * w.shutter : 0;          // he holds it up when it is open
-  var lf = { x: x + WARDEN.LAMP_FIST[0], y: y + WARDEN.LAMP_FIST[1] - raise }, ff = { x: x + WARDEN.FLAIL_FIST[0], y: y + WARDEN.FLAIL_FIST[1] };
+  var B = w.body, tw = Math.abs(B.turn.v), cl = Math.cos(B.lean.v), sl = Math.sin(B.lean.v), sx = 1 - 0.07 * tw;
+  x += B.step.v + B.turn.v * 16; y += B.dip.v;
+  // a place on him, from his centre: he leans from the hips and turns at the waist
+  function at(dx, dy){ var u = dx * sx, v = dy - WARDEN.HIP; return { x: x + u * cl - v * sl, y: y + WARDEN.HIP + u * sl + v * cl }; }
+  var lf = at(WARDEN.LAMP_FIST[0] - 8 * B.turn.v, WARDEN.LAMP_FIST[1] - raise - 8 * tw), rest = at(WARDEN.FLAIL_FIST[0], WARDEN.FLAIL_FIST[1]);
+  var ff = w.flailOut ? { x: w.flailOut.ax, y: w.flailOut.ay - 6 } : rest;
   var sn = Math.sin(w.lamp.th), cs = Math.cos(w.lamp.th);
   var ring = { x: lf.x + sn * WARDEN.LAMP_CHAIN, y: lf.y + 6 + cs * WARDEN.LAMP_CHAIN };
-  return { x: x, y: y, lampFist: lf, flailFist: ff, ring: ring, lantern: { x: ring.x + sn * WARDEN.LAMP_T, y: ring.y + cs * WARDEN.LAMP_T }, rot: w.lamp.th };
+  return { x: x, y: y, at: at, lean: B.lean.v, sx: sx, armK: w.armK, lampFist: lf, flailFist: ff, restFist: rest, ring: ring, lantern: { x: ring.x + sn * WARDEN.LAMP_T, y: ring.y + cs * WARDEN.LAMP_T }, rot: w.lamp.th };
 }
 function wardenLantern(w){ return wardenPose(w).lantern; }
 // two bones from shoulder to fist, the elbow bent outward
@@ -4693,11 +4781,35 @@ function limb(S, F, a, b, out){
   var e1 = { x: S.x + Math.cos(ang + A) * a, y: S.y + Math.sin(ang + A) * a }, e2 = { x: S.x + Math.cos(ang - A) * a, y: S.y + Math.sin(ang - A) * a };
   return (e1.x - e2.x) * out > 0 ? e1 : e2;
 }
+// the elbow of the arm that swings: out and down from him, foreshortened as the arm goes through
+function swingElbow(P, S, rest){
+  var k = smooth(P.armK); if (k <= 0) return rest;
+  var F = P.flailFist, dx = F.x - S.x, dy = F.y - S.y, d = Math.max(1, Math.hypot(dx, dy)), h = Math.sqrt(Math.max(0, 80 * 80 - d * d / 4));
+  var along = (-0.8 * dx + 0.6 * dy) / d * smooth(d / 70);        // square to the arm, unless the fist is at the shoulder, where that has no meaning
+  return { x: lerp(rest.x, (S.x + F.x) / 2 + (-0.8 - along * dx / d) * h, k), y: lerp(rest.y, (S.y + F.y) / 2 + (0.6 - along * dy / d) * h, k) };
+}
+// his body: springs, so that it starts before the ball does and settles after it.
+// It coils to his right as he winds up, heaves through and down with the
+// forehand, and comes back with the backhand.
+function bodyStep(w, dt){
+  var fl = w.flailOut, lean = 0, turn = 0, dip = 0, step = 0;
+  if (fl && fl.state !== 'reel'){
+    step = w.stepTo || 0;
+    if (fl.state === 'aim' || fl.state === 'lock'){ var k = smooth(fl.wt / 0.5); lean = (-0.14 + 0.035 * Math.sin(fl.th)) * k; turn = -k; dip = (fl.state === 'lock' ? 6 : -6) * k; if (fl.state === 'lock') lean -= 0.04; }
+    else if (!fl.back){ var u = smooth((fl.th + 1.7) / 1.9); lean = lerp(-0.02, 0.23, u); turn = lerp(-0.2, 1.15, u); dip = fl.th < 0.45 ? 30 * u : 12; }
+    else { var v = smooth((0.75 - fl.th) / 1.1); lean = lerp(0.10, -0.17, v); turn = lerp(0.4, -0.85, v); dip = 16; }
+  }
+  w.armK = clamp(w.armK + (fl && fl.state !== 'reel' ? 5 : -3) * dt, 0, 1);
+  [['lean', lean], ['turn', turn], ['dip', dip], ['step', step]].forEach(function(q){
+    var s = w.body[q[0]], f = q[0] === 'step' ? 7 : 10 * (fl ? fl.ts : 1), n = 3, h = dt / n;
+    for (var i = 0; i < n; i++){ s.o += (f * f * (q[1] - s.v) - 1.5 * f * s.o) * h; s.v += s.o * h; }
+  });
+}
 function wardenArms(P){
-  var sl = { x: P.x + WARDEN.SHOULDER[0], y: P.y + WARDEN.SHOULDER[1] }, sf = { x: P.x - WARDEN.SHOULDER[0], y: P.y + WARDEN.SHOULDER[1] };
+  var sl = P.at(WARDEN.SHOULDER[0], WARDEN.SHOULDER[1]), sf = P.at(-WARDEN.SHOULDER[0], WARDEN.SHOULDER[1]);
   return [
     { s: 1, S: sl, E: limb(sl, P.lampFist, WARDEN.BONES[0], WARDEN.BONES[1], 1), F: P.lampFist },
-    { s: -1, S: sf, E: limb(sf, P.flailFist, WARDEN.BONES[0], WARDEN.BONES[1], -1), F: P.flailFist }
+    { s: -1, S: sf, E: swingElbow(P, sf, limb(sf, P.armK > 0 ? P.restFist : P.flailFist, WARDEN.BONES[0], WARDEN.BONES[1], -1)), F: P.flailFist }
   ];
 }
 // what hangs from a fist swings from the fist's own movement
@@ -4718,11 +4830,12 @@ function wardenOpen(w){ w.state = 'open'; w.st = 0; w.beam = null; sfx.shutter()
 // his flail: the ball on its chain, wound back from his fist and let fly
 function spawnFlail(w, speed){
   var P = wardenPose(w), F = P.flailFist, fl = w.flail;
-  var c = { type: 'chain', from: 'fist', owner: w, ax: F.x, ay: F.y + 6, lmin: 110, lmax: 520, r: WARDEN.FLAIL_BALL, ts: speed, swingT: 2.6,
-            state: 'aim', t: 0, aimT: CHAIN.AIM, lockT: CHAIN.LOCK, th: fl.th, om: 0, len: fl.len, len0: fl.len, thI: fl.th, L: 200, A: 1, th0: 0.8, side: 1,
-            bx: 0, by: 0, nodes: null, spin: 0, lastTh: 0, wheel: 0, seed: Math.random() };
-  ballFromAngle(c);
-  chainPlan(c);
+  var X = clamp(w.x, FLAIL.X[0], FLAIL.X[1]), bx = F.x + Math.sin(fl.th) * fl.len, by = F.y + 6 + Math.cos(fl.th) * fl.len + WARDEN.FLAIL_BALL * 0.5;
+  w.stepTo = X - w.x;                                     // he steps in to give his arm room
+  var c = { type: 'chain', from: 'fist', owner: w, ox: X, oy: w.y, x0: F.x, y0: F.y + 6, bx0: bx, by0: by, wt: 0, ax: F.x, ay: F.y + 6, r: WARDEN.FLAIL_BALL, ts: speed,
+            state: 'aim', t: 0, aimT: CHAIN.AIM, lockT: CHAIN.LOCK, th: fl.th, om: 0, len: fl.len, len0: fl.len, L: 200, turn: 1, end: 1, path: null,
+            bx: bx, by: by, nodes: null, spin: 0.3 + fl.th, lastTh: 0, wheel: 0, seed: Math.random() };
+  flailPlan(c);
   ropeInit(c, c.ax, c.ay, c.bx, c.by);
   G.flames.push(c);
   w.flailOut = c;
@@ -4735,7 +4848,8 @@ function updateWarden(dt){
     if (G.hold <= 0){ w.state = 'enter'; w.st = 0; G.shake = 1.2; G.herald = 2.0; sfx.wardenArrive(); music.play('warden'); }
     return;
   }
-  if (!w.flailOut) w.sway += dt;                         // he stands still to swing it
+  if (!w.flailOut) w.sway += dt;                         // he plants his feet to swing it
+  bodyStep(w, dt);
   w.x = LW/2 + Math.sin(w.sway * 0.5) * 50;
   var P = wardenPose(w);
   if (!w.prevL){ w.prevL = { x: P.lampFist.x, vx: 0 }; w.prevF = { x: P.flailFist.x, vx: 0 }; }
@@ -4838,7 +4952,7 @@ function beamTouches(w, x, y, r){
 }
 // is this point on his armour? (bolts go through his cloak)
 function wardenArmour(w, x, y){
-  var P = wardenPose(w), dx = x - P.x, dy = y - P.y, ax = Math.abs(dx);
+  var P = wardenPose(w), u0 = x - P.x, v0 = y - P.y - WARDEN.HIP, cl = Math.cos(P.lean), sl = Math.sin(P.lean), dx = u0 * cl + v0 * sl, dy = v0 * cl - u0 * sl + WARDEN.HIP, ax = Math.abs(dx);
   if (ax < 27 && dy > -104 && dy < -22) return true;                 // the helm
   if (ax > 18 && ax < 124 && dy > -72 && dy < 22) return true;       // the pauldrons
   if (ax < 58 && dy > -28 && dy < 96) return true;                   // the breastplate
@@ -5208,15 +5322,18 @@ function ballHot(x, y, r, heat){
 function drawChain(fl){
   ctx.save();
   if (fl.state === 'aim' || fl.state === 'lock'){
-    var locked = fl.state === 'lock', flick = locked && Math.floor(fl.t * 30) % 2 === 0, ext = chainArc(fl);
+    var locked = fl.state === 'lock', flick = locked && Math.floor(fl.t * 30) % 2 === 0, ext = fl.path ? null : chainArc(fl);
     ctx.globalAlpha = locked ? (flick ? 0.95 : 0.6) : 0.25 + 0.4 * (fl.t / fl.aimT);
     ctx.strokeStyle = locked ? COLORS.sulfur : COLORS.bone; ctx.lineWidth = locked ? 1.5 : 1;
     if (!locked) ctx.setLineDash([3, 9]);
     ctx.beginPath();
+    if (fl.path) fl.path.forEach(function(q, i){ if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
     if (fl.from === 'roof'){ ctx.moveTo(fl.hx, fl.by + 18); ctx.lineTo(fl.hx, fl.ay + Math.cos(fl.th0) * fl.L); }
-    var a0 = Math.PI / 2 - ext[1], a1 = Math.PI / 2 - ext[0];
-    ctx.moveTo(fl.ax + Math.cos(a0) * fl.L, fl.ay + Math.sin(a0) * fl.L);
-    ctx.arc(fl.ax, fl.ay, fl.L, a0, a1);
+    if (!fl.path){
+      var a0 = Math.PI / 2 - ext[1], a1 = Math.PI / 2 - ext[0];
+      ctx.moveTo(fl.ax + Math.cos(a0) * fl.L, fl.ay + Math.sin(a0) * fl.L);
+      ctx.arc(fl.ax, fl.ay, fl.L, a0, a1);
+    }
     ctx.setLineDash([]); ctx.globalAlpha = 1; aimStroke(locked, Math.min(1, fl.t / fl.aimT), flick);
   }
   if (fl.from === 'roof'){
@@ -5242,7 +5359,8 @@ function drawChain(fl){
     for (var k = 3; k >= 1; k--){
       var th = fl.th - fl.om * 0.014 * k * fl.ts;
       ctx.globalAlpha = 0.18 / k;
-      ctx.beginPath(); ctx.arc(fl.ax + Math.sin(th) * fl.len, fl.ay + Math.cos(th) * fl.len, fl.r + 3, 0, 6.2832); ctx.fill();
+      var gh = fl.path ? flailAt(fl, Math.max(FLAIL.START, th)) : { x: fl.ax + Math.sin(th) * fl.len, y: fl.ay + Math.cos(th) * fl.len };
+      ctx.beginPath(); ctx.arc(gh.x, gh.y, fl.r + 3, 0, 6.2832); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -5780,11 +5898,13 @@ function drawWarden(w){
   ag.addColorStop(0, 'rgba(0,0,0,.6)'); ag.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = ag; ctx.fillRect(P.x - 210, P.y - 200, 420, 420);
   if (!w.dying) drawGlow(P.lantern.x, P.lantern.y, 90, [255, 150, 60], 0.22 + 0.4 * w.shutter, 300, 260);
-  ctx.drawImage(S.back, P.x - WS.OX, P.y - WS.OY, WS.W, WS.H);
+  function leaning(f){ ctx.save(); ctx.translate(P.x, P.y + WARDEN.HIP); ctx.rotate(P.lean); ctx.scale(P.sx, 1); ctx.translate(-P.x, -P.y - WARDEN.HIP); f(); ctx.restore(); }
+  leaning(function(){ ctx.drawImage(S.back, P.x - WS.OX, P.y - WS.OY, WS.W, WS.H); });
   arms.forEach(drawWardenArm);
-  if (!w.broken) ctx.drawImage(S.front, P.x - WS.OX, P.y - WS.OY, WS.W, WS.H);
+  if (!w.broken) leaning(function(){ ctx.drawImage(S.front, P.x - WS.OX, P.y - WS.OY, WS.W, WS.H); });
+  if (P.armK > 0.35) drawWardenArm(arms[1]);
   arms.forEach(drawGauntlet);
-  if (!w.broken) drawWardenEyes(w, P);
+  if (!w.broken) leaning(function(){ drawWardenEyes(w, P); });
   if (!w.flailOut && !w.dying){
     var F = P.flailFist, fb = { x: F.x + Math.sin(w.flail.th) * w.flail.len, y: F.y + 6 + Math.cos(w.flail.th) * w.flail.len };
     chainLinks([{ x: F.x, y: F.y + 6 }, fb], 1.05);
@@ -8639,13 +8759,21 @@ function artWarden(w){
   drawShade(P.x, P.y + 20, 460, 500, 0.62);
   if (!w.dying){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(P.lantern.x, P.lantern.y, 90, [255, 150, 60], 0.16 + 0.42 * w.shutter, 330, 300); ctx.restore(); }
   // the cloak hangs from his shoulders and swings a little behind them
-  ctx.save(); ctx.translate(P.x, P.y - 40); ctx.transform(1, 0, sway + clamp((w.lamp.th || 0) * 0.05, -0.05, 0.05), 1, 0, 0); ART.cell(ctx, 'w_back', 0, -150, -110, 300, 400); ctx.restore();
+  function lean(){ ctx.translate(P.x, P.y + WARDEN.HIP); ctx.rotate(P.lean); ctx.scale(P.sx, 1); ctx.translate(-P.x, -P.y - WARDEN.HIP); }
+  ctx.save(); lean(); ctx.translate(P.x, P.y - 40); ctx.transform(1, 0, sway + clamp((w.lamp.th || 0) * 0.05 + w.body.lean.o * 0.03, -0.12, 0.12), 1, 0, 0); ART.cell(ctx, 'w_back', 0, -150, -110, 300, 400); ctx.restore();
   // an arm: out from under the shoulder plate, the elbow low and wide, the forearm coming up to the fist
-  arms.forEach(function(A){ A.S = { x: P.x + A.s * 104, y: P.y + 26 }; A.E = { x: A.F.x + A.s * 52, y: Math.max(A.F.y + 38, P.y + 84) }; artLimb('w_upper', A.S, A.E, 40, 1.35, 22, 84, 44); artLimb('w_fore', A.E, A.F, 38, 1.35, 22, 84, 44); });
-  if (!w.broken) ART.cell(ctx, 'w_front', 0, P.x - 150, P.y - 150, 300, 400);
+  function fore(A){ artLimb('w_fore', A.E, A.F, 38, 1.35, 22, 84, 44); }
+  var over = P.armK > 0.35;                       // the arm that swings goes in front of him
+  arms.forEach(function(A){
+    A.S = P.at(A.s * 104, 26); A.E = { x: A.F.x + A.s * 52, y: Math.max(A.F.y + 38, P.y + 84) };
+    if (A.s < 0) A.E = swingElbow(P, A.S, A.E);
+    artLimb('w_upper', A.S, A.E, 40, 1.35, 22, 84, 44); if (A.s > 0 || !over) fore(A);
+  });
+  if (!w.broken){ ctx.save(); lean(); ART.cell(ctx, 'w_front', 0, P.x - 150, P.y - 150, 300, 400); ctx.restore(); }
   function fistOf(A){ ctx.save(); ctx.translate(A.F.x, A.F.y); ctx.rotate(Math.atan2(A.F.y - A.E.y, A.F.x - A.E.x)); if (A.s < 0) ctx.scale(1, -1); ctx.scale(1.5, 1.5); ART.cell(ctx, 'w_fist', 0, -28, -22, 58, 44); ctx.restore(); }
   fistOf(arms[0]);                                // the lantern hangs in front of the hand that holds it: it is the target, and nothing may cover it
-  if (!w.broken) drawWardenEyes(w, P);
+  if (!w.broken){ ctx.save(); lean(); drawWardenEyes(w, P); ctx.restore(); }
+  if (over) fore(arms[1]);
   if (!w.flailOut && !w.dying){
     var F = P.flailFist, fb = { x: F.x + Math.sin(w.flail.th) * w.flail.len, y: F.y + 6 + Math.cos(w.flail.th) * w.flail.len };
     chainLinks([{ x: F.x, y: F.y + 6 }, fb], 1.05); artBall(fb.x, fb.y + WARDEN.FLAIL_BALL * 0.5, WARDEN.FLAIL_BALL, 0.3 + w.flail.th);
