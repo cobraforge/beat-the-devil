@@ -6,6 +6,7 @@
 "use strict";
 
 var AUDIO = window.BTD_AUDIO, sfx = AUDIO.sfx, music = AUDIO.music;
+var ART = window.BTD_ART;                    // the sculpted sprites (art.js); see artPit() and on
 
 // ---------- setup ----------
 var LW = 420, LH = 640;
@@ -513,7 +514,7 @@ reset();
 // window.BTD_G is the state, window.BTD_STEP(dt) advances one frame by hand
 if (/debug/.test(location.hash)){
   window.BTD_G = G;
-  window.BTD_VERSION = 55;
+  window.BTD_VERSION = 56;
   window.BTD_STEP = function(dt){ update(dt); draw(); };
   window.BTD_START = function(level){ startGame(level || 1); };   // straight into a level, no menu or briefing
 }
@@ -837,6 +838,7 @@ function startGame(level){
   level = level === 2 ? 2 : 1;
   reset(level);
   AUDIO.muffle(false);
+  ART.latch();                                      // the art that has come by now is this run's art
   G.mode = 'play';
   G.runStart = performance.now();
   scrTitle.hidden = true; scrOver.hidden = true; scrWin.hidden = true; scrBrief.hidden = true; brief = null; hush();
@@ -960,6 +962,7 @@ devPanel.addEventListener('click', function(e){
 showTitle();
 worldLoad();
 devRender();
+ART.load(function(){ if (G.mode !== 'play' && G.mode !== 'ending') ART.latch(); });   // the sculpted art, a group at a time
 narratorLoad();                                    // her lines (a third of a megabyte), fetched at once
 // the title's music is asked for at once: a browser that lets a page sound
 // before a tap plays it now; otherwise it comes in with the first touch or key
@@ -4185,7 +4188,7 @@ function drawPlayer(){
     ug.addColorStop(0, 'rgba(255,140,30,' + (0.55 * lit) + ')');
     ug.addColorStop(1, 'rgba(255,60,0,0)');
     ctx.fillStyle = ug;
-    ctx.fillRect(p.x - 40, y - 26, 80, 60);
+    ctx.fillRect(p.x - 40, y - 26, 80, 80);
   }
   // the wave the squeeze throws off, once per beat
   if (!held && h.since < 0.42 && G.mode !== 'title'){
@@ -4224,7 +4227,8 @@ function drawPlayer(){
   if (burn){
     var bk = Math.max(0, 1 - pen.t / 2.0), bx = p.x + dx + burn.dir.x * s * 0.9, by = y + dy + burn.dir.y * s * 0.6;
     var fh = 26 * bk;
-    ctx.save();
+    if (ART.has('fire')){ drawGlow(bx, by - fh * 0.5, 32, [255, 106, 16], 0.8 * bk, 76, fh + 50); artFlame(bx, by + 6, 9 + 5 * bk, 14 + 34 * bk, 0.31, Math.min(1, bk * 2)); }
+    ctx.save(); if (ART.has('fire')) ctx.globalAlpha = 0;
     drawGlow(bx, by - fh * 0.5, 20, [255, 106, 16], 0.7 * bk, 34, fh + 30);
     var fg = ctx.createLinearGradient(0, by, 0, by - fh);
     fg.addColorStop(0, 'rgba(255,220,120,.9)'); fg.addColorStop(0.5, 'rgba(255,110,10,.8)'); fg.addColorStop(1, 'rgba(255,40,10,0)');
@@ -4387,6 +4391,7 @@ function drawLick(x, y, r, a, c){
   ctx.globalAlpha = 1;
 }
 function flameColumn(x, h, w, seed, flare){
+  if (ART.has('fire')){ artColumn(x, h, w, seed, flare); return; }
   if (h < 4) return;
   var t = G.t, top = LH - h, fl = flare || 0;
   w = w * (1 + 0.35 * fl);
@@ -4517,6 +4522,8 @@ function drawFlame(fl){
   } else if (fl.type === 'chain'){
     drawChain(fl);
 
+  } else if (fl.type === 'breath' && ART.has('fire')){
+    artBreath(fl);
   } else if (fl.type === 'breath' && fl.t > fl.warn){
     var d = G.devil, bt2 = (fl.t - fl.warn) / fl.burn;
     var top = d ? d.y + 62 : 0;
@@ -4546,6 +4553,7 @@ function drawFlame(fl){
 // a fireball in flight: white-hot core, orange body, a tail streaming
 // opposite the velocity, a soft halo, and a tumble
 function drawFireball(f){
+  if (ART.has('fire')){ artFireball(f); return; }
   var t = G.t, ang = Math.atan2(f.vy, f.vx);
   ctx.save();
   // halo
@@ -4599,6 +4607,7 @@ function drawScorchRing(f){
   ctx.restore();
 }
 function drawDetonation(f){
+  if (ART.has('fire')){ artBlast(f); return; }
   var bt = f.t, br = 10 + 24 * Math.min(1, bt / 0.12);
   ctx.save();
   ctx.globalAlpha = Math.max(0, 1 - bt / 0.8);
@@ -4645,6 +4654,7 @@ function drawJet(j){
   }
   var L = j.len;
   if (L < 4){ ctx.restore(); return; }
+  if (ART.has('fire')){ ctx.restore(); artJet(j); return; }
   // the lance, along its vector
   ctx.translate(j.ox, j.oy);
   ctx.rotate(Math.atan2(-Math.sin(j.ang), -j.side * Math.cos(j.ang)));
@@ -5068,6 +5078,7 @@ function headSprite(d, cx, cy, w, h, sk, mouth, turn){
   return c.canvas;
 }
 function drawDevil(d){
+  if (ART.has('devil')){ artDevil(d); return; }
   if (d.dead || d.state === 'wait') return;
   var p = G.player;
   var turn = d.turn || 0;
@@ -5181,11 +5192,13 @@ function drawDevil(d){
     ctx.strokeStyle = 'rgba(255,236,170,' + ca + ')'; ctx.lineWidth = 2.2; ctx.stroke();
   }
   ctx.restore();
-
-  // beams
+  devilBeams(d, cx, cy, cx + sk*0.6);
+}
+// the beams from his eyes: the aim, dashed, then the light itself
+function devilBeams(d, cx, cy, hx){
   d.eyes.forEach(function(e){
     if (e.dead) return;
-    var ex = cx + e.dx + sk*0.6, ey = cy + 4;
+    var ex = hx + e.dx, ey = cy + 4;
     if (e.charge > 0 && e.charge < 1.0){
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.4*Math.sin(G.t*22);
@@ -5623,6 +5636,7 @@ function armSprite(a){
 // that has one fire in it, and it makes the two hands one shape with two
 // spellings rather than two hands.
 function drawArm(a){
+  if (ART.has('devil')){ artArm(a); return; }
   var sp = armSprite(a);
   ctx.save();
   ctx.translate(a.hx, a.hy);
@@ -6396,6 +6410,8 @@ function renderVeins(){
   ctx.fillStyle = sg; ctx.fillRect(0, FLOOR - 12, LW, 18);
 }
 function drawPit(prog, pulse){
+  if (ART.has('pit')){ artPit(prog, pulse); return; }
+  if (G.mode === 'title' && ART.coming('pit')){ ctx.fillStyle = '#050102'; ctx.fillRect(-20, -20, LW + 40, LH + 40); return; }   // the dark, until the cavern is lit
   pitLayer.draw('pit', renderPit);
   // fires burning far off behind the crags, each on its own slow flicker
   var t = G.t;
@@ -6421,8 +6437,9 @@ function drawVignette(){
   vignetteLayer.draw(step, function(){
     var r = lerp(0.72, 0.5, step / 40);
     var g = ctx.createRadialGradient(LW/2, LH/2, LH * r * 0.55, LW/2, LH/2, LH * (r + 0.1));
-    g.addColorStop(0, col('void', 0));
-    g.addColorStop(1, col('void', 0.86));
+    var dk = ART.has('pit') ? '6,1,2' : RGB.void.join(',');        // over fire a blue dark turns gold to green
+    g.addColorStop(0, 'rgba(' + dk + ',0)');
+    g.addColorStop(1, 'rgba(' + dk + ',0.86)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, LW, LH);
   });
@@ -6434,6 +6451,242 @@ function drawVignette(){
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, LW, LH);
   }
+}
+
+// ---------- the sculpted art ----------
+// Pictures baked by dev/forge (art.js loads them), drawn in place of the shapes
+// further up wherever their sheet has come. Only the drawing: every position,
+// size and time below is the one the rules already use.
+// a value that follows its target at `rate` a second, by the game's clock; kept on the thing it belongs to
+function follow(o, key, to, rate){
+  var tk = key + 'T', dt = o[tk] == null ? 1 : clamp(G.t - o[tk], 0, 0.1);
+  o[tk] = G.t; o[key] = o[key] == null ? to : o[key] + (to - o[key]) * (1 - Math.exp(-rate * dt));
+  return o[key];
+}
+// how far the view leans, -1..1: the cavern shifts a little behind the heart as it moves
+function lean(){
+  var want = G.mode === 'title' || G.mode === 'brief' ? Math.sin(G.t * 0.22) * 0.8 : clamp((G.player.x - LW / 2) / (LW / 2), -1, 1);
+  return follow(VIEW, 'lean', want, 2.2);
+}
+var VIEW = {};
+// the pit: the cavern and its lake of fire, 20 px over on every side for the
+// shake and the lean. Two sheets of heat wander over the lake, and all of it
+// beats with the heart. The near rock goes over the far.
+function artPit(prog, pulse){
+  var t = G.t, L = lean(), hv = G.heaven ? 1 - 0.75 * G.heaven.wash : 1;
+  ART.cell(ctx, 'pit', 0, -20 - 4 * L, -20, LW + 40, LH + 40);
+  if (Q.glow){
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var heat = (0.10 + 0.30 * pulse + 0.22 * prog + (G.inferno ? 0.16 : 0)) * hv, w = 0.5 + 0.5 * Math.sin(t * 0.43);
+    ctx.globalAlpha = clamp(heat + 0.34 * w * hv, 0, 1); ART.cell(ctx, 'pitglow', 0, -20 - 4 * L, -20, LW + 40, LH + 40);
+    ctx.globalAlpha = clamp(heat + 0.34 * (1 - w) * hv, 0, 1); ART.cell(ctx, 'pitglow', 1, -20 - 4 * L, -20, LW + 40, LH + 40);
+    ctx.restore();
+  }
+  ART.cell(ctx, 'pitnear', 0, -20 - 11 * L, -20, LW + 40, LH + 40);
+  var up = follow(VIEW, 'up', 1, 2.4); if (VIEW.first == null){ VIEW.first = 1; VIEW.up = up = 0; }        // it comes up out of black, once
+  if (up < 0.99){ ctx.fillStyle = 'rgba(5,1,2,' + (1 - up) + ')'; ctx.fillRect(-20, -20, LW + 40, LH + 40); }
+}
+// ----- fire: loops of a burning-fuel simulation, light added to what is behind -----
+var FLAME_N = 36, FLAME_FPS = 30;
+// a flame standing on y: w the width of its hot body, h how high that reaches. Its torn tips go a little over
+function artFlame(x, y, w, h, seed, a){
+  var k = Math.floor(G.t * FLAME_FPS + seed * 997) % FLAME_N, W = w * 2.25, H = h * 1.16;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a == null ? 1 : a;
+  ctx.translate(x, y); if (seed * 7 % 1 > 0.5) ctx.scale(-1, 1);
+  ctx.globalCompositeOperation = 'screen';         // two flames over each other stay orange; added, they go lemon
+  ART.cell(ctx, 'flame', k, -W / 2, -H, W, H);
+  ctx.restore();
+}
+function artColumn(x, h, w, seed, flare){
+  if (h < 4) return;
+  var fl = flare || 0, k = 0.86 + 0.14 * FIRE.at(G.t * 60, seed * 400);
+  // the light it throws: a pool at its foot, a haze round its body, both alive
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(x, LH - 6, 60, [255, 92, 20], (0.75 + 0.5 * fl) * k, w * 5.2, 120 + h * 0.18);
+  drawGlow(x, LH - h * 0.42, 60, [255, 70, 14], (0.40 + 0.3 * fl) * k, w * 4.2, h * 1.25);
+  ctx.restore();
+  artFlame(x, LH + 2, w * (1 + 0.25 * fl), h, seed);
+  if (fl > 0) artFlame(x, LH + 2, w * 0.8, h * 0.92, seed + 0.37, 0.8 * fl);
+}
+// his breath: it leaves his mouth narrow, falls, bursts on the floor and fills
+// the half. The picture is sheared so its throat is at his mouth and its foot
+// on that half, wherever he has swayed to. It starts its fall just before the
+// half is deadly, and has landed as it is.
+function artBreath(fl){
+  var d = G.devil, tb = fl.t - fl.warn;
+  if (tb < -0.16 || !d) return;
+  var k = tb < 0.06 ? 13 * (tb + 0.16) / 0.22 : 13 + 16 * (tb - 0.06) / (fl.burn - 0.06);
+  var s = fl.side, my = d.y + 82, top = 0.062, H = (LH + 6 - my) / (1 - top), W = 232, i = clamp(Math.floor(k), 0, 29);
+  var throat = LW / 2 + s * (-12 + W * 0.233), shift = d.x + devilLook(d) - throat;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(LW / 2 + s * 105, LH * 0.72, 80, [255, 96, 22], 0.9 * clamp((tb + 0.16) / 0.2, 0, 1), 420, 520);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = tb > fl.burn - 0.14 ? clamp((fl.burn - tb) / 0.14, 0, 1) : 1;
+  ctx.transform(1, 0, -shift / (H * (1 - top)), 1, LW / 2 - s * 12 + shift + shift * my / (H * (1 - top)), 0);
+  ctx.scale(s, 1);
+  ART.cell(ctx, 'breath', i, 0, my - H * top, W, H);
+  ctx.restore();
+  // where it lands it climbs the wall, up to where the heart can fly: the whole half is fire, and looks it
+  var up = smooth((tb - 0.02) / 0.16) * (tb > fl.burn - 0.2 ? clamp((fl.burn - tb) / 0.2, 0, 1) : 1);
+  if (up > 0.02) [[190, 1, 0.1], [146, 0.82, 0.53], [96, 0.55, 0.77]].forEach(function(q){ artFlame(LW / 2 + s * q[0], LH + 4, 74, (LH - ceilingY() + 18) * q[1] * up, q[2], 0.85 * up); });
+}
+// the wall's lance: the same sheet the whole length, thrust out as the lance is
+function artJet(j){
+  var L = j.len, k = Math.floor(G.t * 30 + j.seed * 90) % 16, out = j.state === 'retract' ? 1 - clamp(j.t / 0.3, 0, 1) : 1;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = out;
+  ctx.translate(j.ox, j.oy); ctx.rotate(Math.atan2(-Math.sin(j.ang), -j.side * Math.cos(j.ang)));
+  drawGlow(L * 0.45, 0, 60, [255, 84, 18], 0.85, L * 1.25, 150);
+  ctx.globalCompositeOperation = 'screen';
+  ART.cell(ctx, 'jet', k, -10, -40, L * 1.06 + 10, 80);
+  drawGlow(4, 0, 24, [255, 200, 110], 0.9, 60, 60);
+  ctx.restore();
+}
+// a coal in flight, its fire streaming back off it
+function artFireball(f){
+  var ang = Math.atan2(f.vy, f.vx), pul = 0.85 + 0.15 * FIRE.at(G.t * 90, f.seed * 300);
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(0, 0, 48, [255, 96, 22], 0.9 * pul, 130, 130); ctx.restore();
+  ctx.rotate(ang - Math.PI / 2);                  // the flame's foot is on the coal, its tips behind
+  artFlame(0, 5, 14, 64, f.seed); artFlame(0, 3, 10, 44, f.seed + 0.41, 0.9);
+  ctx.rotate(f.rot);
+  var g = ctx.createRadialGradient(-2, -3, 1, 0, 0, 10.5);
+  g.addColorStop(0, '#fff6d8'); g.addColorStop(0.45, '#ffc254'); g.addColorStop(0.8, '#e0480c'); g.addColorStop(1, 'rgba(90,14,4,.95)');
+  ctx.fillStyle = g; ctx.beginPath();
+  for (var a = 0; a <= 14; a++){ var r = 9.4 + 1.5 * Math.sin(a * 2.4 + f.seed * 20) + 0.8 * Math.sin(a * 5.1), th = a / 14 * 6.2832; ctx.lineTo(Math.cos(th) * r, Math.sin(th) * r); }
+  ctx.fill(); ctx.restore();
+}
+function artBlast(f){
+  var bt = f.t, i = clamp(Math.floor(bt / 0.62 * 20), 0, 19), S = 150;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(f.tx, f.ty, 60, [255, 110, 30], 1.2 * Math.max(0, 1 - bt / 0.5), 260, 220);
+  ctx.globalCompositeOperation = 'screen';
+  if (bt < 0.62) ART.cell(ctx, 'blast', i, f.tx - S / 2, f.ty - S * 0.54, S, S);
+  var rk = bt / 0.34;
+  if (rk < 1){ ctx.globalAlpha = (1 - rk) * (1 - rk) * 0.8; ctx.strokeStyle = 'rgb(255,190,110)'; ctx.lineWidth = 5 * (1 - rk) + 0.5; ctx.beginPath(); ctx.ellipse(f.tx, f.ty + 4, 16 + 70 * Math.sqrt(rk), (16 + 70 * Math.sqrt(rk)) * 0.36, 0, 0, 6.2832); ctx.stroke(); }
+  ctx.restore();
+}
+// ----- the devil -----
+// how far his head has turned to watch you: his eyes go with it, and bolts are tested against them
+function devilLook(d){ return (clamp((G.player.x - (d.x + (d.turn || 0) * 30)) / LW, -1, 1) * 26 + (d.turn || 0) * 40) * 0.6; }
+var HEAD = { ox: 240, oy: 143.4, jx: 104, jy: 158, jw: 272, jh: 242 };    // the sheet's own px: its eye line, and the piece the jaw moves
+function artDevil(d){
+  if (d.dead || d.state === 'wait') return;
+  var p = G.player, turn = d.turn || 0, dieK = d.dying ? clamp(d.dieT / FREE.dead, 0, 1) : 0, t = G.t, pulse = G.heart.pulse;
+  var cx = d.x + turn * 30, cy = d.y - d.kick * 26;
+  if (d.dying){ cx += Math.sin(t * 61) * 4 * dieK; cy += Math.sin(t * 47) * 3 * dieK + dieK * dieK * 70; }
+  var hx = cx + devilLook(d), hy = cy + 4, flick = 0.8 + 0.2 * FIRE.at(t * 70, 31);
+  var want = clamp(d.mouth || 0, 0, 1), m = follow(d, 'jaw', Math.max(want, 0.03 + 0.03 * Math.sin(t * 1.3)), want > (d.jaw || 0) ? 20 : 13);
+  ctx.save();
+  ctx.globalAlpha = 1 - smooth((dieK - 0.55) / 0.45);
+  // his shoulders come up out of the dark behind his head, and breathe
+  var by = 1 + 0.008 * Math.sin(t * 1.15);
+  ART.cell(ctx, 'bust', 0, cx - (cx - LW / 2) * 0.12 - 320, hy + 58 - 300 * (by - 1), 640, 300 * by);
+  // the head, then the jaw: two of its seven positions, one over the other
+  ctx.translate(hx, hy); var z = 1 + 0.07 * turn; ctx.scale(z, z); ctx.translate(-HEAD.ox, -HEAD.oy);
+  ART.cell(ctx, 'devil', 0, 0, 0, 480, 300);
+  var q = m * 6, i = Math.min(5, Math.floor(q)), f = q - i, A = ctx.globalAlpha;
+  ART.cell(ctx, 'jaw', i, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+  if (f > 0.02){ ctx.globalAlpha = A * f; ART.cell(ctx, 'jaw', i + 1, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh); ctx.globalAlpha = A; }
+  // the fire in his throat, on his teeth and lips: it burns low, and leaps as he opens
+  var maw = (0.30 + 0.55 * m) * flick + 1.2 * (d.mouthGlow || 0);
+  ctx.globalCompositeOperation = 'lighter';
+  for (var k = maw * A; k > 0.01; k -= 1){
+    ctx.globalAlpha = Math.min(1, k) * (1 - f); ART.cell(ctx, 'maw', i, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+    ctx.globalAlpha = Math.min(1, k) * f; ART.cell(ctx, 'maw', i + 1, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+  }
+  ctx.globalAlpha = A;
+  drawGlow(HEAD.ox, HEAD.oy + 78 + 22 * m, 60, [255, 110, 26], 0.22 * flick + 0.5 * m * flick + 1.1 * (d.mouthGlow || 0), 190 + 60 * m, 90 + 90 * m);
+  ctx.globalCompositeOperation = 'source-over';
+  d.eyes.forEach(function(e, n){ artEye(d, e, n, HEAD.ox + e.dx, HEAD.oy, p, hx); });
+  // dying: the fire he is made of comes up through the hide
+  if (dieK > 0.08){
+    ctx.globalCompositeOperation = 'lighter';
+    var b = smooth((dieK - 0.08) / 0.5) * (0.75 + 0.25 * FIRE.at(t * 90, 60));
+    ctx.globalAlpha = Math.min(1, b); ART.cell(ctx, 'devilburn', 0, 0, 0, 480, 400);
+    if (dieK > 0.5){ ctx.globalAlpha = smooth((dieK - 0.5) / 0.4); ART.cell(ctx, 'devilburn', 0, 0, 0, 480, 400); }
+    drawGlow(HEAD.ox, HEAD.oy + 10, 80, [255, 96, 22], 1.1 * b, 420, 420);
+  }
+  ctx.restore();
+  devilBeams(d, cx, cy, hx);
+}
+// an eye: a slit of ember under the lid, or wide open and burning, its pupil on you
+function artEye(d, e, n, x, y, p, hx){
+  var A = ctx.globalAlpha, side = e.dx < 0 ? 1 : -1, t = G.t;
+  var open = follow(e, 'vo', e.dead ? 0 : (e.open ? 1 : (e.charge > 0 || e.beam > 0 ? 0.55 : 0)), 22);
+  if (open > 0.02){ ctx.globalAlpha = A * Math.min(1, open * 1.5); ART.cell(ctx, 'eyes', n, x - 46, y - 34, 92, 68); ctx.globalAlpha = A; }
+  if (e.dead){                                    // put out: a black socket, the last heat in it going
+    var cool = follow(e, 'cool', 0, 1.1); if (e.cool0 == null){ e.cool0 = 1; e.cool = 1; cool = 1; }
+    ctx.save(); ctx.translate(x, y + 2); ctx.rotate(0.33 * side);
+    ctx.fillStyle = 'rgba(4,1,1,.92)'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 9, 0, 0, 6.2832); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(x, y + 2, 24, [255, 60, 12], 0.12 + 1.1 * cool, 60 + 60 * cool, 40 + 30 * cool); ctx.restore();
+    if (Q.smoke && Math.random() < 0.10) addPart({ x: hx + e.dx + rnd(-8, 8), y: d.y + 2, vx: rnd(-5, 5), vy: rnd(-34, -18), life: rnd(0.8, 1.5), t: 0, c: 'rgba(70,52,52,.5)', r: rnd(2, 4), g: -10, turb: 22, soft: true });
+    return;
+  }
+  var wide = 1 + 0.10 * e.wide, em = e.flash > 0 ? 1 : e.ember, ry = lerp(2.7, 11.4, open) * wide, rx = 22.5 * wide;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(x, y, 48, [255, 44, 8], (0.45 + 0.6 * em) * (0.75 + 0.5 * open), 120 + 70 * open, 74 + 62 * open);
+  ctx.restore();
+  ctx.save(); ctx.translate(x, y + 1.5); ctx.rotate(0.33 * side);
+  ctx.beginPath(); ctx.moveTo(-rx, 0); ctx.quadraticCurveTo(0, -ry * 2, rx, 0); ctx.quadraticCurveTo(0, ry * 2, -rx, 0); ctx.closePath(); ctx.clip();
+  var look = clamp((G.player.x - hx - e.dx) / LW * 16, -7, 7) * side * side, hot = 0.45 + 0.55 * em;
+  var g = ctx.createRadialGradient(look, 0, 1, look, 0, rx * 1.05);
+  g.addColorStop(0, rgba(255, 214 + 30 * hot, 120 + 90 * hot, 1)); g.addColorStop(0.28, rgba(255, 130 + 60 * hot, 26 + 30 * hot, 1)); g.addColorStop(0.62, rgba(226, 44 + 20 * hot, 6, 1)); g.addColorStop(1, 'rgba(70,4,2,1)');
+  ctx.fillStyle = g; ctx.fillRect(-rx, -ry * 1.2, rx * 2, ry * 2.4);
+  if (open > 0.25){
+    ctx.strokeStyle = 'rgba(120,14,2,.55)'; ctx.lineWidth = 0.8;       // the iris, drawn in toward the pupil
+    for (var i = 0; i < 18; i++){ var a = i / 18 * 6.2832; ctx.beginPath(); ctx.moveTo(look + Math.cos(a) * 3.4, Math.sin(a) * 6); ctx.lineTo(look + Math.cos(a) * 10, Math.sin(a) * 10); ctx.stroke(); }
+    ctx.fillStyle = '#0a0202'; ctx.beginPath(); ctx.ellipse(look, 0, 1.4 + 1.5 * open, ry * 0.92, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,240,.85)'; ctx.beginPath(); ctx.ellipse(look - 5, -ry * 0.42, 2, 1.3, 0, 0, 6.2832); ctx.fill();
+  }
+  // the lid's shadow over the top of it
+  var s = ctx.createLinearGradient(0, -ry, 0, ry * 0.4); s.addColorStop(0, 'rgba(20,0,0,.75)'); s.addColorStop(1, 'rgba(20,0,0,0)'); ctx.fillStyle = s; ctx.fillRect(-rx, -ry * 1.2, rx * 2, ry * 1.8);
+  ctx.restore();
+  if (e.open){
+    ctx.save(); ctx.globalAlpha = A * (0.55 + 0.35 * Math.sin(t * 12)); ctx.strokeStyle = COLORS.sulfur; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, y, 35, 24, 0, 0, 6.2832); ctx.stroke(); ctx.restore();
+  }
+}
+// ----- his hands -----
+// One hand, sculpted closing in sixteen steps; the other is its mirror image,
+// which is right for both, for the one light in the room is under the middle.
+var HAND_N = 16;
+function artArm(a){
+  var q = clamp(a.curl, 0, 1) * (HAND_N - 1), i = Math.min(HAND_N - 2, Math.floor(q)), f = q - i, ch = a.char || 0, A = ctx.globalAlpha;
+  var fl = fireLight(a.hx, a.hy), lit = follow(a, 'lit', clamp(fl.k * 1.25, 0, 1), 9);
+  ctx.save(); ctx.translate(a.hx, a.hy); ctx.scale(a.reach, 1); ctx.rotate(a.rot);
+  if (ch > 0){ artAshArm(a, i, ch); }
+  else {
+    ART.cell(ctx, 'arm', 0, -490, -85, 372, 160);
+    ART.cell(ctx, 'hand', i, -130, -115, 280, 240);
+    if (f > 0.03){ ctx.globalAlpha = A * f; ART.cell(ctx, 'hand', i + 1, -130, -115, 280, 240); ctx.globalAlpha = A; }
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  if (lit > 0.03 && ch < 1){
+    ctx.globalAlpha = A * lit * (1 - ch) * (0.8 + 0.2 * FIRE.at(G.t * 80, a.side * 50));
+    ART.cell(ctx, 'armfire', 0, -490, -85, 372, 160); ART.cell(ctx, 'handfire', f > 0.5 ? i + 1 : i, -130, -115, 280, 240); ctx.globalAlpha = A;
+  }
+  var TT = G.mode === 'ending' ? (G.taken || G.freed) : null, hl = TT && TT.grabbed ? G.heart.light * (TT.glow == null ? 1 : TT.glow) : 0;
+  if (hl > 0.02){                                 // the heart they hold lights them from inside
+    var wx = (G.player.x - a.hx) * a.reach, wy = G.player.y - a.hy, c = Math.cos(-a.rot), s = Math.sin(-a.rot);
+    drawGlow(wx * c - wy * s, wx * s + wy * c, 60, RGB.heart, 0.9 * hl, 220, 220);
+  }
+  ctx.restore();
+}
+// burning to ash: the hide blackens, and the net of fire under it shows and goes out
+var ashBuf = null;
+function artAshArm(a, i, ch){
+  if (!ashBuf){
+    ashBuf = document.createElement('canvas'); ashBuf.width = 620 * 2; ashBuf.height = 240 * 2;
+    var b = ashBuf.getContext('2d'); b.setTransform(2, 0, 0, 2, 490 * 2, 115 * 2);
+    ART.cell(b, 'arm', 0, -490, -85, 372, 160); ART.cell(b, 'hand', HAND_N - 1, -130, -115, 280, 240);
+    b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(9,6,7,.9)'; b.fillRect(-490, -115, 620 + 40, 240);
+  }
+  var A = ctx.globalAlpha, burn = Math.sin(clamp(ch, 0, 1) * Math.PI * 0.86);
+  ART.cell(ctx, 'arm', 0, -490, -85, 372, 160); ART.cell(ctx, 'hand', i, -130, -115, 280, 240);
+  ctx.globalAlpha = A * smooth(ch * 1.6); ctx.drawImage(ashBuf, -490, -115, 620, 240);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * burn;
+  ART.cell(ctx, 'armburn', 0, -490, -85, 372, 160); ART.cell(ctx, 'handburn', 0, -130, -115, 280, 240); ctx.restore();
+  ctx.globalAlpha = A;
 }
 
 function draw(){
@@ -6449,7 +6702,9 @@ function draw(){
 
   ctx.save();
   if (G.shake > 0){
-    ctx.translate(rnd(-1,1) * G.shake * 7, rnd(-1,1) * G.shake * 7);
+    // two slow-beating swings rather than a new place every frame, so it reads as a blow and not as noise
+    var sa = Math.min(1.6, G.shake) * 7.5, st = G.t * 6.2832;
+    ctx.translate(sa * (Math.sin(st * 11.3) * 0.65 + Math.sin(st * 17.9 + 1.3) * 0.35), sa * (Math.sin(st * 13.1 + 2.1) * 0.65 + Math.sin(st * 19.7) * 0.35));
   }
 
   // the pit: the cavern, its veins pulsing with the heart, fires far off
@@ -6458,7 +6713,7 @@ function draw(){
   else { ctx.fillStyle = COLORS.void; ctx.fillRect(-20, -20, LW+40, LH+40); }
   // heat haze above the magma floor, breathing with the heart; fire warms it once he is here
   var mist = 0.4 + 0.25 * pulse;
-  if (!skip('mist')){
+  if (!skip('mist') && !ART.has('pit')){
   if (!mistStrip){
     mistStrip = document.createElement('canvas'); mistStrip.width = 4; mistStrip.height = 280;
     var mc = mistStrip.getContext('2d'), hg = mc.createLinearGradient(0, 280, 0, 20);
@@ -6507,7 +6762,7 @@ function draw(){
   ctx.strokeStyle = G.inferno ? col('ember', 0.4 + 0.4 * pulse) : col('magma', 0.3 + 0.4 * pulse);
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, FLOOR); ctx.lineTo(LW, FLOOR);
+  if (!ART.has('pit')){ ctx.moveTo(0, FLOOR); ctx.lineTo(LW, FLOOR); }
   ctx.stroke();
 
   if (G.lightning > 0 && G.phase === 'devil' && !skip('lightning')) drawLightning();
@@ -6559,13 +6814,19 @@ function draw(){
   if (G.mode === 'play' && !skip('hud')) drawHUD();
   if (DEV.on){ ctx.font = "6px 'Press Start 2P', monospace"; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = col('title', 0.85); ctx.fillText('DEV', 6, LH - 6); }
   if (G.herald > 0) drawHerald();
+  // a hit: blood at the edges of sight, the middle left clear to play in
   if (G.flash > 0){
-    ctx.fillStyle = 'rgba(255,42,0,' + (G.flash * 0.4) + ')';
-    ctx.fillRect(0, 0, LW, LH);
+    var hf = ctx.createRadialGradient(LW/2, LH/2, LH * 0.16, LW/2, LH/2, LH * 0.62);
+    hf.addColorStop(0, 'rgba(255,30,0,' + (G.flash * 0.05) + ')'); hf.addColorStop(0.55, 'rgba(225,16,0,' + (G.flash * 0.26) + ')'); hf.addColorStop(1, 'rgba(170,4,0,' + (G.flash * 0.8) + ')');
+    ctx.fillStyle = hf; ctx.fillRect(0, 0, LW, LH);
   }
+  // a great blow landed: light bursting from where it was struck
   if (G.white > 0){
-    ctx.fillStyle = 'rgba(255,255,255,' + (G.white * 0.55) + ')';
-    ctx.fillRect(0, 0, LW, LH);
+    var bs = G.devil && !G.devil.dead ? G.devil : (G.warden || { x: LW/2, y: LH * 0.3 }), wk = G.white * G.white;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var wg = ctx.createRadialGradient(bs.x, bs.y + 20, 0, bs.x, bs.y + 20, LH * (0.45 + 0.5 * G.white));
+    wg.addColorStop(0, 'rgba(255,246,225,' + (0.95 * wk) + ')'); wg.addColorStop(0.35, 'rgba(255,214,150,' + (0.55 * wk) + ')'); wg.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, LW, LH); ctx.restore();
   }
 }
 
