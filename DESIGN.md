@@ -133,8 +133,11 @@ always see which stage it is in.
 | Pitchfork | thin line tracks the heart, 0.45 s | line snaps solid, flashes, 0.22 s; target = heart position led by `vx*0.35` | fixed vector at 520 px/s; sticks in the floor 1.5 s |
 | Wall jet | vent glows, line tracks, 0.9 s | line locks and flashes, 0.22 s; target = heart position **at lock, not led** | lance 40×450 px along that vector, 0.3 s out, 0.5 s hold, retract; 15–35° above horizontal |
 
-The aim line is pale (`COLORS.bone`) and dashed; the lock line is solid
-sulfur and flashes. The aim line used to be ember red, and against the pit's
+The aim line is pale (`COLORS.bone`) and dashed, brightening as the aim runs
+out; the lock line is solid sulfur and flashes. Both lie on a dark line of
+their own (`aimStroke()`), so they read over fire as well as rock, and a
+fork's or a jet's has a ring closing on the spot it is aimed at
+(`aimMark()`). The aim line used to be ember red, and against the pit's
 red rock it all but vanished — the stage the player most needs to see.
 
 Once locked, nothing re-aims. Fan and bracket forks share the same stages
@@ -336,7 +339,7 @@ would play differently on a slow phone.
 - **The palette lives in `style.css`.** JS reads the custom properties once
   (`COLORS`, `col()`); no hardcoded hex in draw calls.
 - **The pit stays dark where the play is.** The arena is the bowels of hell
-  (`drawPit`): black under the roof, red only toward the magma floor, crags
+  (`drawPit`, or `artPit` from the sculpted sheets, rule 14): black under the roof, red only toward the magma floor, crags
   and walls near-black, veins of magma that pulse with the heart but sit low
   and along the walls. Every hazard is fire too; if the background glowed in
   the middle of the arena, fire would stop reading as danger.
@@ -680,6 +683,51 @@ is the game's frame; *Skip* is there for anyone who knows it.
 
 ---
 
+## 14. The sculpted art
+
+**Rule.** The pit, the dungeon, the devil and his hands, the Warden, his
+knights, the ironwork, the gates and every flame are pictures (`art/*.webp`,
+about 2 MB), modelled, lit and simulated offline by `dev/forge` and drawn by
+the `art…()` functions in `game.js`. **They change only what is drawn.** Every
+position, size and time stays the one the rules use: the devil's eyes are where
+bolts are tested (`d.x + devilLook(d) ± 56`, `d.y + 4`), the hand sheet's own
+middle is `a.hx, a.hy`, a column's hot body is `w` wide and `h` high.
+
+- **The drawn shapes stay beneath.** A sheet that has not arrived, or never
+  does, leaves the game drawing itself as it did before (`?noart` shows it).
+  A level looks once, as it starts, at what has come (`ART.latch()`), so
+  nothing changes shape in the middle of a fight.
+- **One light.** Everything is lit by the lava under it, with a cold edge from
+  above and behind. A new piece uses the same rig (`pit_light()` in
+  `dev/forge/hide.py`, the lights at the foot of `armour.py`) or it will look
+  pasted on. Because that light is central, his left hand may be the mirror of
+  his right.
+- **Fire is the brightest thing there is.** The lakes are graded below it
+  (`embers()` in `pack.py`), and flames are laid over each other with *screen*,
+  not *lighter*: added, two orange flames make a lemon one.
+- **The breath lands as it kills.** It leaves his mouth 0.32 s before its half
+  turns deadly and reaches the floor as it does; flames then climb the wall to
+  the height the heart can fly, because all of that half burns.
+- **The heart is never lost.** It has a dark rim and a little dark round it so
+  it reads on white-hot fire, it flickers between full and half rather than on
+  and off, and what burns on it burns mostly behind it.
+- **The story waits for the art.** On a slow line the last page holds up to
+  12 s (*Lighting the pit...*) for the level's sheets, then goes on without.
+- **A blow is not a sheet of colour.** A hit reddens the edges of sight and
+  leaves the middle clear to play in; a kill bursts from where it landed. The
+  shake is two beating swings, not a new random place every frame.
+
+**Why.** The shapes were as good as drawn shapes get, and the devil was still
+a collage. Form, light and burning are things to simulate, not to draw. It is
+also cheaper: on a throttled phone profile the fight went from 17 ms a frame
+to 7, because a sprite costs less than a few thousand path operations.
+
+**In code.** `art.js` (`SHEETS`, `GROUPS`, `load/latch/has/warm/cell`), the
+section *the sculpted art* in `game.js`, `dev/forge/` (`bash
+dev/forge/bake.sh <group>`, then bump `V` in `art.js`).
+
+---
+
 ## Checking a change
 
 1. `python build.py` must produce a single-file `dist/index.html`.
@@ -698,3 +746,4 @@ is the game's frame; *Skip* is there for anyone who knows it.
 8. For level 2, turn on dev mode (rule 12) and use *Play II*, *Boss now* and
    *No damage*; watch a chain drop and swing, a rank of spearmen, a crossbow,
    his flail, the lantern windows, and both endings.
+9. For anything drawn, look at it both with the art and with `?noart`.

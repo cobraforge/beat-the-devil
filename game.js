@@ -6,6 +6,7 @@
 "use strict";
 
 var AUDIO = window.BTD_AUDIO, sfx = AUDIO.sfx, music = AUDIO.music;
+var ART = window.BTD_ART;                    // the sculpted sprites (art.js); see artPit() and on
 
 // ---------- setup ----------
 var LW = 420, LH = 640;
@@ -66,7 +67,7 @@ window.addEventListener('orientationchange', function(){ setTimeout(resize, 120)
 resize();
 
 // the version the title shows; bump it with each release (BTD_VERSION counts builds)
-var GAME_VERSION = '1.26';
+var GAME_VERSION = '2.0';
 document.getElementById('ver').textContent = 'v' + GAME_VERSION;
 // ---------- the briefings ----------
 // Before each level: its story, typed out a page at a time (and read aloud),
@@ -513,7 +514,7 @@ reset();
 // window.BTD_G is the state, window.BTD_STEP(dt) advances one frame by hand
 if (/debug/.test(location.hash)){
   window.BTD_G = G;
-  window.BTD_VERSION = 55;
+  window.BTD_VERSION = 58;
   window.BTD_STEP = function(dt){ update(dt); draw(); };
   window.BTD_START = function(level){ startGame(level || 1); };   // straight into a level, no menu or briefing
 }
@@ -795,7 +796,12 @@ function briefNext(){
   var B = BRIEF[brief.level], n = B.story.length;
   if (brief.page < n && !brief.done){ brief.done = true; briefRender(); return; }
   if (brief.page < n){ briefPage(brief.page + 1); return; }
-  startGame(brief.level);
+  // on a slow line the level's art may still be coming: the story holds the door for it, a while
+  var b = brief, wait = ART.soon(b.level, 12000);
+  if (!wait){ startGame(b.level); return; }
+  if (b.waiting) return;
+  b.waiting = true; document.getElementById('brief-hint').textContent = 'Lighting the pit...';
+  wait.then(function(){ if (brief === b) startGame(b.level); });
 }
 // the story skipped to the rules, or the rules back to the story
 function briefSkip(){
@@ -837,6 +843,7 @@ function startGame(level){
   level = level === 2 ? 2 : 1;
   reset(level);
   AUDIO.muffle(false);
+  ART.latch(level);                                 // the art that has come by now is this run's art
   G.mode = 'play';
   G.runStart = performance.now();
   scrTitle.hidden = true; scrOver.hidden = true; scrWin.hidden = true; scrBrief.hidden = true; brief = null; hush();
@@ -960,6 +967,7 @@ devPanel.addEventListener('click', function(e){
 showTitle();
 worldLoad();
 devRender();
+ART.load(function(){ if (G.mode !== 'play' && G.mode !== 'ending') ART.latch(); });   // the sculpted art, a group at a time
 narratorLoad();                                    // her lines (a third of a megabyte), fetched at once
 // the title's music is asked for at once: a browser that lets a page sound
 // before a tap plays it now; otherwise it comes in with the first touch or key
@@ -2765,7 +2773,7 @@ function updateKnights(dt, live){
       // side of it; crossbowmen hold the two sides, their crossbows up at it
       var tx = knightPost(k), dx = tx - k.x, mv = clamp(dx, -KNIGHT.HUNT * dt, KNIGHT.HUNT * dt), there = Math.abs(dx) < 4;
       k.x += mv;
-      if (Math.abs(mv) > 0.05){ k.step += Math.abs(mv) / 8; k.dir = mv > 0 ? 1 : -1; }
+      if (Math.abs(mv) > 0.05){ k.step += Math.abs(mv) / 14.3; k.dir = mv > 0 ? 1 : -1; }
       k.face = there ? (p.x >= k.x ? 1 : -1) : k.dir;
       if (k.kind === 'xbow'){
         k.raise += ((there ? 0.55 : 0) - k.raise) * Math.min(1, dt * 4);
@@ -2779,7 +2787,7 @@ function updateKnights(dt, live){
         // he strides under the heart, his line showing how high he will reach
         if (live){
           var tx = clamp(p.x + k.off - KNIGHT.SPEAR_DX * k.face, 20, LW - 20), mv = clamp(tx - k.x, -KNIGHT.TRACK * dt, KNIGHT.TRACK * dt);
-          k.x += mv; k.step += Math.abs(mv) / 8;
+          k.x += mv; k.step += Math.abs(mv) / 14.3;
           k.reach = clamp(FLOOR - p.y + 50, KNIGHT.REACH_MIN, KNIGHT.REACH_MAX);
         }
         if (k.t >= KNIGHT.AIM){ k.st = 'lock'; k.t = 0; if (k.delay === 0) sfx.lock(); }
@@ -3231,7 +3239,8 @@ function drawCage(c){
   }
   if (c.soul) drawGem(x, y + 3, 6, { alpha: 0.55 + 0.2 * Math.sin(G.t * 3 + c.sway), pulse: 0.2, dmg: 1 });
   ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-  for (var k = -2; k <= 2; k++){
+  if (ART.has('dungeon')) artCage(c, x, y);
+  else for (var k = -2; k <= 2; k++){
     if (c.broken && (k === 0 || k === 1)) continue;          // smashed: two bars gone, the rest bent out
     var bx = x + k * 7.5, bend = c.broken ? k * 6 : 0;
     ctx.strokeStyle = 'rgba(96,82,78,.95)';
@@ -3241,8 +3250,10 @@ function drawCage(c){
     ctx.lineWidth = 1.8;
   }
   ctx.strokeStyle = 'rgba(110,94,88,1)'; ctx.lineWidth = 2.4;
+  if (!ART.has('dungeon')){
   ctx.beginPath(); ctx.ellipse(x, y + 17, 17, 4, 0, 0, 6.2832); ctx.stroke();
   ctx.beginPath(); ctx.arc(x, y - 25, 3, 0, 6.2832); ctx.stroke();
+  }
   if (c.lock > 0){
     ctx.strokeStyle = col('heart', 0.85); ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(x, y, 26, -Math.PI / 2, -Math.PI / 2 + c.lock * 6.2832); ctx.stroke();
@@ -3326,6 +3337,7 @@ function chainLinks(pts, size){
 }
 // a spiked iron ball, turning as it swings, lit orange from below
 function drawSpikeBall(x, y, r, rot){
+  if (ART.has('dungeon')){ artBall(x, y, r, rot); return; }
   var k, sp = r * 0.62;
   ctx.save();
   ctx.beginPath();
@@ -3386,6 +3398,7 @@ function chainFire(pts, heat, seed){
   for (i = 2; i < pts.length; i += 2){
     var u = i / (pts.length - 1), q = pts[i], nz = FIRE.at(i * 37 + seed * 100, G.t * 60), r = (2.2 + 3.2 * u) * (0.6 + 0.6 * nz) * heat;
     if (r < 0.6) continue;
+    if (ART.has('fire')){ artLick(q.x, q.y + 3, r * 1.7, r * 5.4, (i * 0.137 + seed) % 1, 0.85); continue; }
     drawLick(q.x, q.y + r * 0.4, r, 0.75, 'rgba(255,120,30,1)');
     drawLick(q.x, q.y + r * 0.3, r * 0.55, 0.85, 'rgba(255,225,140,1)');
   }
@@ -3395,6 +3408,7 @@ function chainFire(pts, heat, seed){
 // (and up, when it is slow), and its iron red-hot
 function ballFire(x, y, r, V, heat, seed){
   if (heat <= 0.02) return;
+  if (ART.has('fire')){ artBallFire(x, y, r, V, heat, seed); return; }
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   drawGlow(x, y, 32, [255, 110, 30], 0.9 * heat, r * 6, r * 6);
@@ -3434,7 +3448,7 @@ function drawChain(fl){
     var a0 = Math.PI / 2 - ext[1], a1 = Math.PI / 2 - ext[0];
     ctx.moveTo(fl.ax + Math.cos(a0) * fl.L, fl.ay + Math.sin(a0) * fl.L);
     ctx.arc(fl.ax, fl.ay, fl.L, a0, a1);
-    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.setLineDash([]); ctx.globalAlpha = 1; aimStroke(locked, Math.min(1, fl.t / fl.aimT), flick);
   }
   if (fl.from === 'roof'){
     drawPulley(fl.ax, fl.ay, fl.wheel);
@@ -3477,6 +3491,23 @@ function drawKnights(){
   });
   G.quarrels.forEach(drawQuarrel);
 }
+// an aim or lock line along the path just laid: pale dashes that brighten, or
+// solid sulfur that flashes; either way over a dark line, so it reads on fire
+// and rock alike. k is how far the aim has got, 0..1.
+function aimStroke(locked, k, flick){
+  var A = ctx.globalAlpha; ctx.save(); ctx.lineCap = 'round';
+  ctx.setLineDash([]); ctx.globalAlpha = A * (locked ? 0.6 : 0.30 + 0.25 * k); ctx.strokeStyle = 'rgb(8,2,2)'; ctx.lineWidth = locked ? 5 : 4.5; ctx.stroke();
+  ctx.globalAlpha = A * (locked ? (flick ? 1 : 0.7) : 0.50 + 0.38 * k); ctx.strokeStyle = locked ? COLORS.sulfur : COLORS.bone; ctx.lineWidth = locked ? 2 : 1.6;
+  if (!locked){ ctx.setLineDash([5, 7]); ctx.lineDashOffset = -G.t * 26; }
+  ctx.stroke(); ctx.restore();
+}
+// where it will land: a small ring closing on the spot
+function aimMark(x, y, locked, k){
+  ctx.save(); ctx.globalAlpha = locked ? 0.95 : 0.35 + 0.45 * k; ctx.strokeStyle = locked ? COLORS.sulfur : COLORS.bone; ctx.lineWidth = 1.4;
+  var r = locked ? 6 : 15 - 8 * k; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
+  for (var i = 0; i < 4; i++){ var a = i * 1.5708 + 0.785; ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.lineTo(x + Math.cos(a) * (r + 4), y + Math.sin(a) * (r + 4)); }
+  ctx.stroke(); ctx.restore();
+}
 function telegraphStyle(locked, t, aimT){
   var flick = locked && Math.floor(t * 30) % 2 === 0;
   ctx.globalAlpha = locked ? (flick ? 0.95 : 0.6) : 0.2 + 0.4 * Math.min(1, t / aimT);
@@ -3489,9 +3520,7 @@ function drawSpearTelegraph(k){
   var x = spearX(k), top = FLOOR - k.reach;
   ctx.save();
   telegraphStyle(k.st === 'lock', k.t, KNIGHT.AIM);
-  ctx.beginPath(); ctx.moveTo(x, FLOOR - k.tip - 4); ctx.lineTo(x, top); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath(); ctx.moveTo(x - 7, top); ctx.lineTo(x + 7, top); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(x, FLOOR - k.tip - 4); ctx.lineTo(x, top); ctx.moveTo(x - 8, top); ctx.lineTo(x + 8, top); aimStroke(k.st === 'lock', Math.min(1, k.t / KNIGHT.AIM), Math.floor(k.t * 30) % 2 === 0);
   ctx.restore();
 }
 // a pale line from the crossbow up through the heart
@@ -3500,7 +3529,7 @@ function drawXbowTelegraph(k){
   var X = xbowAt(k), c = Math.cos(k.ang), s = Math.sin(k.ang), d = Math.hypot(k.tx - X.x, k.ty - X.y) + 70;
   ctx.save();
   telegraphStyle(k.st === 'lock', k.t, KNIGHT.XAIM);
-  ctx.beginPath(); ctx.moveTo(X.x + c * 22, X.y + s * 22); ctx.lineTo(X.x + c * d, X.y + s * d); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X.x + c * 22, X.y + s * 22); ctx.lineTo(X.x + c * d, X.y + s * d); ctx.setLineDash([]); ctx.globalAlpha = 1; aimStroke(k.st === 'lock', Math.min(1, k.t / KNIGHT.XAIM), Math.floor(k.t * 30) % 2 === 0);
   ctx.restore();
 }
 function drawTrident(x, y, glint){
@@ -3535,6 +3564,7 @@ function drawKnightLeg(L, far){
 // black plate lit orange from the magma he walks on. Drawn facing the way he
 // walks (or the way he attacks), striding when he moves.
 function drawKnight(k){
+  if (ART.has('dungeon')){ artKnight(k); return; }
   var f = k.face, spear = k.kind === 'spear', legs = [], i;
   for (i = 0; i < 2; i++){
     var o = i ? Math.PI : 0, a = 0.42 * Math.sin(k.step + o), bend = Math.max(0, Math.sin(k.step + o + 1.3)) * 0.7;
@@ -3971,6 +4001,7 @@ function drawWardenEyes(w, P){
   ctx.restore();
 }
 function drawWarden(w){
+  if (ART.has('dungeon')){ artWarden(w); return; }
   drawWreck(w);
   if (w.dead || w.state === 'wait') return;
   var P = wardenPose(w), dieK = w.dying ? clamp(w.dieT / RELEASE.dead, 0, 1) : 0, S = wardenSprites(), arms = wardenArms(P);
@@ -4068,7 +4099,8 @@ function drawWardenBeam(w){
     ctx.globalCompositeOperation = 'lighter';
     drawGlow(B.x0, B.y0 - 14, 30, [255, 225, 150], 0.35 + 0.65 * gk, 50 + 50 * gk, 60 + 50 * gk);
     ctx.strokeStyle = 'rgba(255,240,200,' + (0.35 + 0.5 * gk) + ')'; ctx.lineWidth = 1;
-    for (i = 0; i < 3; i++){
+    if (ART.has('dungeon')){ for (i = 0; i < 5; i++){ var sa = i * 1.2566 + G.t * (2.2 + i * 0.3), sr = lerp(46, 12, (G.t * 1.4 + i * 0.21) % 1); drawGlow(B.x0 + Math.cos(sa) * sr, B.y0 - 14 + Math.sin(sa) * sr, 12, [255, 214, 130], 1.2 * gk, 11, 11); } }   // light drawn in to it
+    else for (i = 0; i < 3; i++){
       var a = Math.random() * 6.2832, r0 = 14 + Math.random() * 6, r1 = r0 + 6 + 10 * gk;
       ctx.beginPath(); ctx.moveTo(B.x0 + Math.cos(a) * r0, B.y0 - 14 + Math.sin(a) * r0 * 1.2);
       ctx.lineTo(B.x0 + Math.cos(a + 0.2) * (r0 + r1) / 2 + rnd(-2, 2), B.y0 - 14 + Math.sin(a + 0.2) * (r0 + r1) / 2 * 1.2);
@@ -4076,11 +4108,10 @@ function drawWardenBeam(w){
     }
     ctx.globalCompositeOperation = 'source-over';
     telegraphStyle(bm.state === 'lock', bm.t, 0.9);
-    ctx.beginPath(); ctx.moveTo(B.x0, B.y0); ctx.lineTo(B.x1, B.y1); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(B.x1 - BEAM.W1, FLOOR); ctx.lineTo(B.x1 + BEAM.W1, FLOOR); ctx.stroke();   // how wide it will burn
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(B.x0, B.y0); ctx.lineTo(B.x1, B.y1); ctx.moveTo(B.x1 - BEAM.W1, FLOOR); ctx.lineTo(B.x1 + BEAM.W1, FLOOR); aimStroke(bm.state === 'lock', Math.min(1, bm.t / 0.9), Math.floor(bm.t * 30) % 2 === 0);   // how wide it will burn
   } else if (bm.state === 'fire'){
     var k = 1 - bm.t / 0.6, flick = 0.85 + 0.15 * Math.sin(G.t * 70);
+    if (ART.has('dungeon')){ artBeam(B.x0, B.y0, B.x1, B.y1, BEAM.W0, BEAM.W1, k * flick); ctx.restore(); return; }
     ctx.globalCompositeOperation = 'lighter';
     [[1.9, 'rgba(255,170,70,', 0.22], [1.2, 'rgba(255,215,130,', 0.45], [0.55, 'rgba(255,248,220,', 0.9]].forEach(function(layer){
       var w0 = BEAM.W0 * layer[0], w1 = BEAM.W1 * layer[0];
@@ -4113,7 +4144,7 @@ function drawCagedEnd(){
 // seven small hearts under the lives: freed (bright), carried (with you), still caged (outline)
 function drawSoulTally(){
   for (var i = 0; i < STOLEN.SOULS; i++){
-    var x = 18 + i * 12, y = 88;
+    var x = ART.has('dungeon') ? LW / 2 - 36 + i * 12 : 18 + i * 12, y = ART.has('dungeon') ? 63 : 88;       // under the sound button, over the bar, clear of the iron
     if (i < G.saved) drawGem(x, y, 4, { alpha: 1, light: 1.3 });
     else if (i < G.saved + G.carried.length) drawGem(x, y, 4, { alpha: 0.55 + 0.35 * G.heart.pulse });
     else { ctx.save(); ctx.strokeStyle = 'rgba(253,248,240,.28)'; ctx.lineWidth = 1; heartPath(x, y, 4); ctx.stroke(); ctx.restore(); }
@@ -4154,7 +4185,8 @@ function fireLight(x, y){
 }
 function drawPlayer(){
   var p = G.player, h = G.heart, t = G.t;
-  if (G.mode === 'play' && G.invuln > 0 && Math.floor(G.t * 14) % 2 === 0 && !(G.penalty && G.penalty.kind !== 'hit')) return;
+  var blink = G.mode === 'play' && G.invuln > 0 && Math.floor(G.t * 14) % 2 === 0 && !(G.penalty && G.penalty.kind !== 'hit');
+  if (blink && !ART.has('fire')) return;
   var held = G.taken && G.taken.grabbed && G.mode === 'ending';
   var heal = G.freed && G.mode === 'ending' ? G.freed.heal : 0;       // in the light: healing, brightening
   var y = p.y + G.recoil * 3, s = 11 * (window.BTD_HEART_SCALE || 1) * (held ? 1.8 : 1) * (1 + 0.3 * heal);   // BTD_HEART_SCALE: debug magnifier
@@ -4185,7 +4217,7 @@ function drawPlayer(){
     ug.addColorStop(0, 'rgba(255,140,30,' + (0.55 * lit) + ')');
     ug.addColorStop(1, 'rgba(255,60,0,0)');
     ctx.fillStyle = ug;
-    ctx.fillRect(p.x - 40, y - 26, 80, 60);
+    ctx.fillRect(p.x - 40, y - 26, 80, 80);
   }
   // the wave the squeeze throws off, once per beat
   if (!held && h.since < 0.42 && G.mode !== 'title'){
@@ -4196,9 +4228,14 @@ function drawPlayer(){
     ctx.beginPath(); ctx.ellipse(p.x + dx, y + dy, rr, rr * 0.86, 0, 0, 6.2832); ctx.stroke();
     ctx.restore();
   }
+  if (ART.has('fire')){
+    drawShade(p.x + dx, y + dy, s * 5.6, s * 5.2, 0.55 * (1 - heal));             // a little dark round it, so it stands out even on white-hot fire
+    if (burn){ var bq = Math.max(0, 1 - pen.t / 2.0), qx = p.x + dx + burn.dir.x * s * 0.5; drawGlow(qx, y, 32, [255, 106, 16], 0.8 * bq, 84, 84); artLick(qx, y + dy + s * 0.9, 13 + 4 * bq, 20 + 30 * bq, 0.31, Math.min(1, bq * 1.6)); }
+  }
   if (heal > 0) drawGlow(p.x + dx, y + dy, 48, RGB.grace, 0.9 * heal, 150 * (0.5 + 0.5 * heal), 150 * (0.5 + 0.5 * heal));
+  if (blink) ctx.globalAlpha *= 0.5;              // it flickers; it is never out of sight
   drawGem(p.x + dx, y + dy, s, {
-    pulse: h.pulse, lit: lit, dmg: wounds(), light: lerp(h.light * (G.taken && G.taken.glow != null ? G.taken.glow : 1), 1.3, heal), fire: fire, scars: G.scars,
+    dim: blink, pulse: h.pulse, lit: ART.has('fire') ? lit * 0.45 : lit, dmg: wounds(), light: lerp(h.light * (G.taken && G.taken.glow != null ? G.taken.glow : 1), 1.3, heal), fire: fire, scars: G.scars,
     burnK: burn ? Math.max(0, 1 - pen.t / 0.6) : 0, heal: heal,
     sx: sx, sy: sy, rot: rot, veins: true, leak: heal < 0.3 && (G.lives <= 1 || (pen && pen.kind === 'fork')),
     breath: 0.82 + 0.18 * Math.sin(t * 1.1 + 0.7),                  // its own slower cycle
@@ -4211,10 +4248,16 @@ function drawPlayer(){
     ctx.translate(p.x + dx + em.dir.x * 4, y + dy + em.dir.y * 4);
     ctx.rotate(em.ang + q);
     ctx.translate(0, -12);          // tines in the heart, handle out along the arrival line
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    drawGlow(0, 10, 16, RGB.ember, 0.5, 30, 60);
-    ctx.strokeStyle = '#ff6a24'; ctx.lineWidth = 3;
-    forkShape();
+    if (ART.has('fire')){                      // its tines go in: what is past the heart's middle is not seen
+      drawGlow(0, -16, 18, RGB.ember, 0.35 * Math.max(0, 1 - em.t / 2), 30, 60);
+      ctx.translate(0, -9); ctx.beginPath(); ctx.rect(-60, -140, 120, 154); ctx.clip();
+      ctx.translate(0, 12.7); ctx.scale(0.54, -0.62); ART.cell(ctx, 'fork', 0, -26, -30, 52, 108);
+    } else {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      drawGlow(0, 10, 16, RGB.ember, 0.5, 30, 60);
+      ctx.strokeStyle = '#ff6a24'; ctx.lineWidth = 3;
+      forkShape();
+    }
     ctx.restore();
     if (Math.random() < 0.7)
       addPart({ x: p.x + em.dir.x * 6 + rnd(-3, 3), y: y + em.dir.y * 6 + rnd(-3, 3), vx: em.dir.x * 20 + rnd(-10, 10), vy: -18 + rnd(-10, 10),
@@ -4224,7 +4267,8 @@ function drawPlayer(){
   if (burn){
     var bk = Math.max(0, 1 - pen.t / 2.0), bx = p.x + dx + burn.dir.x * s * 0.9, by = y + dy + burn.dir.y * s * 0.6;
     var fh = 26 * bk;
-    ctx.save();
+    if (ART.has('fire')) artLick(bx, by + 3, 5, 8 + 14 * bk, 0.81, 0.55 * bk);       // most of it burns behind him, above; a wisp in front
+    ctx.save(); if (ART.has('fire')) ctx.globalAlpha = 0;
     drawGlow(bx, by - fh * 0.5, 20, [255, 106, 16], 0.7 * bk, 34, fh + 30);
     var fg = ctx.createLinearGradient(0, by, 0, by - fh);
     fg.addColorStop(0, 'rgba(255,220,120,.9)'); fg.addColorStop(0.5, 'rgba(255,110,10,.8)'); fg.addColorStop(1, 'rgba(255,40,10,0)');
@@ -4280,14 +4324,14 @@ function drawFork(f){
     ctx.strokeStyle = locked ? COLORS.sulfur : COLORS.bone;      // pale: red dashes vanish on the pit's rock
     ctx.lineWidth = locked ? 1.5 : 1;
     if (!locked) ctx.setLineDash([3, 9]);
-    ctx.beginPath(); ctx.moveTo(f.ox, f.oy); ctx.lineTo(f.tx, f.ty); ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(f.ox, f.oy); ctx.lineTo(f.tx, f.ty); aimStroke(locked, f.t / f.aimT, flick); aimMark(f.tx, f.ty, locked, f.t / f.aimT);
     ctx.globalAlpha = locked ? 1 : 0.25 + 0.6 * (f.t / f.aimT);
   }
   var alpha = f.state === 'stuck' ? Math.min(1, (1.5 - f.t) / 0.4) : 1;
   ctx.globalAlpha *= alpha;
   ctx.translate(f.x, f.y);
   ctx.rotate(f.rot);
+  if (ART.has('fire')){ artFork(f); ctx.restore(); return; }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   drawGlow(0, 0, f.state === 'lock' ? 28 : 18, RGB.ember, f.state === 'lock' ? 0.9 : 0.6, 40, 70);
@@ -4387,6 +4431,7 @@ function drawLick(x, y, r, a, c){
   ctx.globalAlpha = 1;
 }
 function flameColumn(x, h, w, seed, flare){
+  if (ART.has('fire')){ artColumn(x, h, w, seed, flare); return; }
   if (h < 4) return;
   var t = G.t, top = LH - h, fl = flare || 0;
   w = w * (1 + 0.35 * fl);
@@ -4517,6 +4562,8 @@ function drawFlame(fl){
   } else if (fl.type === 'chain'){
     drawChain(fl);
 
+  } else if (fl.type === 'breath' && ART.has('fire')){
+    artBreath(fl);
   } else if (fl.type === 'breath' && fl.t > fl.warn){
     var d = G.devil, bt2 = (fl.t - fl.warn) / fl.burn;
     var top = d ? d.y + 62 : 0;
@@ -4546,6 +4593,7 @@ function drawFlame(fl){
 // a fireball in flight: white-hot core, orange body, a tail streaming
 // opposite the velocity, a soft halo, and a tumble
 function drawFireball(f){
+  if (ART.has('fire')){ artFireball(f); return; }
   var t = G.t, ang = Math.atan2(f.vy, f.vx);
   ctx.save();
   // halo
@@ -4599,6 +4647,7 @@ function drawScorchRing(f){
   ctx.restore();
 }
 function drawDetonation(f){
+  if (ART.has('fire')){ artBlast(f); return; }
   var bt = f.t, br = 10 + 24 * Math.min(1, bt / 0.12);
   ctx.save();
   ctx.globalAlpha = Math.max(0, 1 - bt / 0.8);
@@ -4638,13 +4687,13 @@ function drawJet(j){
     ctx.strokeStyle = locked ? COLORS.sulfur : COLORS.bone;
     ctx.lineWidth = locked ? 1.5 : 1;
     if (!locked) ctx.setLineDash([3, 9]);
-    ctx.beginPath(); ctx.moveTo(j.ox, j.oy); ctx.lineTo(ex, ey); ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(j.ox, j.oy); ctx.lineTo(ex, ey); aimStroke(locked, charge, flick); if (!locked) aimMark(ex, ey, false, charge);
     ctx.restore();
     return;
   }
   var L = j.len;
   if (L < 4){ ctx.restore(); return; }
+  if (ART.has('fire')){ ctx.restore(); artJet(j); return; }
   // the lance, along its vector
   ctx.translate(j.ox, j.oy);
   ctx.rotate(Math.atan2(-Math.sin(j.ang), -j.side * Math.cos(j.ang)));
@@ -5068,6 +5117,7 @@ function headSprite(d, cx, cy, w, h, sk, mouth, turn){
   return c.canvas;
 }
 function drawDevil(d){
+  if (ART.has('devil')){ artDevil(d); return; }
   if (d.dead || d.state === 'wait') return;
   var p = G.player;
   var turn = d.turn || 0;
@@ -5181,11 +5231,13 @@ function drawDevil(d){
     ctx.strokeStyle = 'rgba(255,236,170,' + ca + ')'; ctx.lineWidth = 2.2; ctx.stroke();
   }
   ctx.restore();
-
-  // beams
+  devilBeams(d, cx, cy, cx + sk*0.6);
+}
+// the beams from his eyes: the aim, dashed, then the light itself
+function devilBeams(d, cx, cy, hx){
   d.eyes.forEach(function(e){
     if (e.dead) return;
-    var ex = cx + e.dx + sk*0.6, ey = cy + 4;
+    var ex = hx + e.dx, ey = cy + 4;
     if (e.charge > 0 && e.charge < 1.0){
       ctx.save();
       ctx.globalAlpha = 0.5 + 0.4*Math.sin(G.t*22);
@@ -5194,9 +5246,11 @@ function drawDevil(d){
       ctx.setLineDash([4,6]);
       ctx.beginPath();
       ctx.moveTo(ex, ey); ctx.lineTo(e.lockX, LH);
-      ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1; aimStroke(false, e.charge, false);
       ctx.setLineDash([]);
       ctx.restore();
+    } else if (e.beam > 0 && e.beam < 0.75 && ART.has('devil')){
+      artBeam(ex, ey, e.lockX, LH - 4, 7, 16, (e.beam > 0.55 ? (0.75 - e.beam) / 0.2 : 1) * (0.88 + 0.12 * Math.sin(G.t * 70)));
     } else if (e.beam > 0 && e.beam < 0.75){
       var fade = e.beam > 0.55 ? (0.75 - e.beam)/0.2 : 1;
       ctx.save();
@@ -5233,7 +5287,7 @@ function drawGem(x, y, s, o){
   var H = RGB.heart, grey = [143, 160, 176], k = dmg >= 2 ? 0.6 : (dmg === 1 ? 0.2 : 0);
   var core = [lerp(H[0], grey[0], k), lerp(H[1], grey[1], k), lerp(H[2], grey[2], k)];
   if (heal){ var gr = RGB.grace; core = [lerp(core[0], gr[0], 0.55 * heal), lerp(core[1], gr[1], 0.55 * heal), lerp(core[2], gr[2], 0.55 * heal)]; }
-  if (o.burnK){ core = [lerp(core[0], 255, o.burnK), lerp(core[1], 150, o.burnK), lerp(core[2], 40, o.burnK)]; }
+  if (o.burnK && !ART.has('fire')){ core = [lerp(core[0], 255, o.burnK), lerp(core[1], 150, o.burnK), lerp(core[2], 40, o.burnK)]; }
   var gutter = dmg >= 2 ? 0.35 + 0.65 * FIRE.at(G.t * 95, 17) : 1;
   var breath = o.breath == null ? 1 : o.breath;                        // the slower cycle
   var glow = light * gutter * (dmg === 1 ? 0.7 : 1) * breath;
@@ -5247,9 +5301,18 @@ function drawGem(x, y, s, o){
   g.addColorStop(0, dmg >= 2 ? '#dfe8ee' : '#ffffff');
   g.addColorStop(0.32, rgba(core[0], core[1], core[2], 1));
   g.addColorStop(1, rgba(core[0], core[1], core[2], 0.55));
+  if (ART.has('fire')){                           // the crystal, in a dark rim; hurt, its light drains to grey
+    if (o.dim) ctx.globalAlpha *= 0.5; else if (o.alpha == null) ctx.globalAlpha = Math.max(ctx.globalAlpha, 0.94);
+    ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(4,10,22,.72)'; ctx.lineWidth = Math.max(1, s * 0.26); heartPath(0, 0, s); ctx.stroke();
+    ART.cell(ctx, 'heart', 0, -s * 1.5, -s * 1.5, s * 3, s * 3);
+    if (k > 0){ ctx.save(); heartPath(0, 0, s * 1.02); ctx.clip(); ctx.fillStyle = 'rgba(70,84,104,' + k * 0.75 + ')'; ctx.fillRect(-s * 1.5, -s * 1.5, s * 3, s * 3); ctx.restore(); }
+    if (heal > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.5 * heal; ART.cell(ctx, 'heart', 0, -s * 1.5, -s * 1.5, s * 3, s * 3); ctx.restore(); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(0, s * 0.05, s, core, (0.25 + 0.55 * pulse) * glow, s * 1.7, s * 1.5); ctx.restore();
+  } else {
   ctx.fillStyle = g;
   heartPath(0, 0, s);
   ctx.fill();
+  }
   ctx.shadowBlur = 0;
   if (o.lit > 0){
     var wg = ctx.createLinearGradient(0, -s * 0.4, 0, s * 0.8);
@@ -5289,6 +5352,7 @@ function drawGem(x, y, s, o){
     });
   }
   // facets
+  if (!ART.has('fire')){
   ctx.strokeStyle = 'rgba(255,255,255,.55)';
   ctx.lineWidth = Math.max(0.6, s * 0.07);
   ctx.beginPath();
@@ -5300,6 +5364,7 @@ function drawGem(x, y, s, o){
   ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   ctx.beginPath(); ctx.ellipse(-s*0.45, -s*0.5, s*0.22, s*0.12, -0.6, 0, 6.2832); ctx.fill();
+  }
   // the scars, fading out in the light
   ctx.globalAlpha *= 1 - heal;
   scars.forEach(function(sc){
@@ -5344,7 +5409,8 @@ function bez(a, b, c, u){ return (1-u)*(1-u)*a + 2*(1-u)*u*b + u*u*c; }
 function drawTitleHearts(){
   for (var i=0;i<G.titleHearts.length;i++){
     var th = G.titleHearts[i];
-    drawGem(th.x, th.y, th.s, { alpha: 0.3 + 0.3 * Math.abs(Math.sin(G.t * 0.6 + th.p)) });
+    var clear = ART.has('fire') ? lerp(0.12, 1, clamp((Math.abs(th.x - LW / 2) - 95) / 50, 0, 1)) : 1;        // they thin out as they pass behind the words
+    drawGem(th.x, th.y, th.s, { alpha: (0.3 + 0.3 * Math.abs(Math.sin(G.t * 0.6 + th.p))) * clear });
   }
 }
 
@@ -5402,9 +5468,11 @@ function updateArms(dt){
       var k = A.reach;
       // the palm sits above and outside the heart, so the thumb closes over its
       // top and the fingers curl in beneath it
-      tx = lerp(restX, T.hand.x - side * 40, k); ty = lerp(restY, T.hand.y - 24, k);
+      // (the sculpted hand reaches further past its own middle, so it stops short, on its own side)
+      var hold = ART.has('devil') ? { x: side * 58, y: -20 } : { x: -side * 40, y: -24 };
+      tx = lerp(restX, T.hand.x + hold.x, k); ty = lerp(restY, T.hand.y + hold.y, k);
       tcurl = 0.15 + 0.85 * T.hand.close; tspread = 0.5; ease = 5;
-      if (T.grabbed){ tx = T.hand.x - side * 40; ty = T.hand.y - 24; ease = 12; }
+      if (T.grabbed){ tx = T.hand.x + hold.x; ty = T.hand.y + hold.y; ease = 12; }
       // the forearm comes up from its lower corner, so the hands cup the heart from below
       var cX = side < 0 ? -90 : LW + 90, cY = LH + 40;
       var up = side < 0 ? Math.atan2(-(cY - ty), -(cX - tx)) : Math.atan2(-(cY - ty), cX - tx);
@@ -5623,6 +5691,7 @@ function armSprite(a){
 // that has one fire in it, and it makes the two hands one shape with two
 // spellings rather than two hands.
 function drawArm(a){
+  if (ART.has('devil')){ artArm(a); return; }
   var sp = armSprite(a);
   ctx.save();
   ctx.translate(a.hx, a.hy);
@@ -5848,6 +5917,7 @@ function drawArms(front){
 // lower right, a fist of curled fingers, the index foreshortened toward you
 // as shrinking curved segments ending in a talon.
 function drawPointingHand(k){
+  if (ART.has('devil')){ artPointing(k); return; }
   if (k <= 0) return;
   var s = 0.35 + 1.25 * k, C = COLORS.claw, Cd = 'rgb(96,9,7)', Cdd = 'rgb(26,2,2)';
   var cx = lerp(LW + 60, LW/2 + 30, k), cy = lerp(LH * 0.7, LH * 0.5, k);
@@ -6086,7 +6156,7 @@ function drawHUDStatic(){
     ctx.textAlign = 'center';
     if (Wd.state === 'open' || Wd.state === 'attack'){
       var wl = Wd.state === 'open' ? 'THE LANTERN IS OPEN' : 'IT IS SHUTTERED', wtw = ctx.measureText(wl).width;
-      ctx.fillStyle = 'rgba(4,1,10,.7)';
+      if (ART.has('pit')) softPlate(LW/2, by + 15.5, 0); ctx.fillStyle = ART.has('pit') ? 'rgba(0,0,0,0)' : 'rgba(4,1,10,.7)';
       ctx.fillRect(LW/2 - wtw/2 - 5, by + 9, wtw + 10, 13);
       ctx.fillStyle = Wd.state === 'open' ? 'rgba(255,195,33,.95)' : 'rgba(199,154,143,.85)';
       ctx.fillText(wl, LW/2, by + 12);
@@ -6101,7 +6171,7 @@ function drawHUDStatic(){
     if (G.devil.state === 'open' || G.devil.state === 'attack'){
       var label = open ? 'HIS EYE IS OPEN' : 'HIS EYES ARE SHUT';
       var tw = ctx.measureText(label).width;
-      ctx.fillStyle = 'rgba(4,1,10,.7)';
+      if (ART.has('pit')) softPlate(LW/2, by + 15.5, 0); ctx.fillStyle = ART.has('pit') ? 'rgba(0,0,0,0)' : 'rgba(4,1,10,.7)';
       ctx.fillRect(LW/2 - tw/2 - 5, by + 9, tw + 10, 13);
       ctx.fillStyle = open ? 'rgba(255,195,33,.95)' : 'rgba(199,154,143,.85)';
       ctx.fillText(label, LW/2, by + 12);
@@ -6110,6 +6180,8 @@ function drawHUDStatic(){
   ctx.restore();
 }
 
+// a soft dark behind a line of small text, in place of a hard box
+function softPlate(x, y){ drawShade(x, y, 190, 34, 0.85); }
 function drawTexts(){
   ctx.save();
   ctx.textAlign = 'center';
@@ -6193,8 +6265,9 @@ function drawHeaven(){
   ctx.globalCompositeOperation = 'lighter';
   // the crack in the roof
   var cw = 8 + 52 * H.crack;
-  drawGlow(x, 2, 60, RGB.grace, 0.9 * H.crack, cw * 3 + 50, 90);
-  ctx.fillStyle = col('grace', 0.95 * H.crack);
+  if (ART.has('pit')){ drawGlow(x, -34, 90, RGB.grace, 1.7 * H.crack, 330, 250); drawGlow(x, -10, 60, [255, 250, 236], 1.5 * H.crack, 210, 120); }
+  else drawGlow(x, 2, 60, RGB.grace, 0.9 * H.crack, cw * 3 + 50, 90);
+  ctx.fillStyle = col('grace', ART.has('pit') ? 0 : 0.95 * H.crack);
   ctx.beginPath(); ctx.moveTo(x - cw, -2);
   for (i = 0; i <= 8; i++) ctx.lineTo(x - cw + 2 * cw * i / 8, (i % 2 ? 5 : 11) * H.crack * (1 - Math.abs(i - 4) / 6));
   ctx.lineTo(x + cw, -2); ctx.closePath(); ctx.fill();
@@ -6202,17 +6275,15 @@ function drawHeaven(){
     // the shaft: one soft sprite stretched to reach, so its leading edge is soft as it comes down
     var bot = lerp(40, LH + 30, H.beam), bw = 96;
     ctx.globalAlpha = 0.95;
-    ctx.drawImage(beamSprite(), x - bw, 0, bw * 2, bot);
+    ctx.drawImage(beamSprite(), x - bw, ART.has('pit') ? -170 : 0, bw * 2, ART.has('pit') ? bot + 170 : bot);        // it begins well above the roof, so it comes in already wide
     ctx.globalAlpha = 1;
     for (i = 0; i < 4; i++){                   // rays drifting across it
       var off = Math.sin(t * 0.6 + i * 1.9) * 26, rw = 3 + 3 * FIRE.at(i * 40, t * 8);
-      ctx.fillStyle = col('grace', (0.05 + 0.06 * FIRE.at(i * 70 + 5, t * 12)) * H.beam);
-      ctx.beginPath(); ctx.moveTo(x + off * 0.3 - rw * 0.4, 0); ctx.lineTo(x + off * 0.3 + rw * 0.4, 0); ctx.lineTo(x + off + rw, bot); ctx.lineTo(x + off - rw, bot); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.globalAlpha = (0.22 + 0.22 * FIRE.at(i * 70 + 5, t * 12)) * H.beam; ctx.transform(1, 0, off * 0.9 / bot, 1, x + off * 0.2, 0);
+      ctx.drawImage(beamSprite(), -rw * 5, -150, rw * 10, bot + 150); ctx.restore();
     }
     if (H.beam > 0.9){                         // where it lands
-      var pg = ctx.createRadialGradient(x, FLOOR, 2, x, FLOOR, 110);
-      pg.addColorStop(0, col('grace', 0.4 * (H.beam - 0.9) * 10)); pg.addColorStop(1, col('grace', 0));
-      ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(x, FLOOR, 110, 26, 0, 0, 6.2832); ctx.fill();
+      drawGlow(x, FLOOR - 4, 60, RGB.grace, 0.9 * (H.beam - 0.9) * 10, 320, 90);
     }
   }
   ctx.restore();
@@ -6224,6 +6295,7 @@ function drawHeaven(){
 // toward it) on a white radiance behind, the heart and the souls go up through
 // them, and they fade. Gold and white only: the palette's sulfur and grace.
 function drawGates(g){
+  if (ART.has('dungeon')){ artGates(g); return; }
   var x = G.heaven.x, top = 34, bot = 238, w = 78, open = g.open, i;
   ctx.save();
   ctx.globalAlpha = g.a;
@@ -6396,6 +6468,9 @@ function renderVeins(){
   ctx.fillStyle = sg; ctx.fillRect(0, FLOOR - 12, LW, 18);
 }
 function drawPit(prog, pulse){
+  if (G.level === 2 && ART.has('dungeon')){ artDungeon(prog, pulse); return; }
+  if (ART.has('pit')){ artPit(prog, pulse); return; }
+  if (G.mode === 'title' && ART.coming('pit')){ ctx.fillStyle = '#050102'; ctx.fillRect(-20, -20, LW + 40, LH + 40); return; }   // the dark, until the cavern is lit
   pitLayer.draw('pit', renderPit);
   // fires burning far off behind the crags, each on its own slow flicker
   var t = G.t;
@@ -6421,8 +6496,9 @@ function drawVignette(){
   vignetteLayer.draw(step, function(){
     var r = lerp(0.72, 0.5, step / 40);
     var g = ctx.createRadialGradient(LW/2, LH/2, LH * r * 0.55, LW/2, LH/2, LH * (r + 0.1));
-    g.addColorStop(0, col('void', 0));
-    g.addColorStop(1, col('void', 0.86));
+    var dk = ART.has('pit') ? '6,1,2' : RGB.void.join(',');        // over fire a blue dark turns gold to green
+    g.addColorStop(0, 'rgba(' + dk + ',0)');
+    g.addColorStop(1, 'rgba(' + dk + ',0.86)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, LW, LH);
   });
@@ -6434,6 +6510,515 @@ function drawVignette(){
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, LW, LH);
   }
+}
+
+// ---------- the sculpted art ----------
+// Pictures baked by dev/forge (art.js loads them), drawn in place of the shapes
+// further up wherever their sheet has come. Only the drawing: every position,
+// size and time below is the one the rules already use.
+// a value that follows its target at `rate` a second, by the game's clock; kept on the thing it belongs to
+function follow(o, key, to, rate){
+  var tk = key + 'T', dt = o[tk] == null ? 1 : clamp(G.t - o[tk], 0, 0.1);
+  o[tk] = G.t; o[key] = o[key] == null ? to : o[key] + (to - o[key]) * (1 - Math.exp(-rate * dt));
+  return o[key];
+}
+// how far the view leans, -1..1: the cavern shifts a little behind the heart as it moves
+function lean(){
+  var want = G.mode === 'title' || G.mode === 'brief' ? Math.sin(G.t * 0.22) * 0.8 : clamp((G.player.x - LW / 2) / (LW / 2), -1, 1);
+  return follow(VIEW, 'lean', want, 2.2);
+}
+var VIEW = {};
+// the pit: the cavern and its lake of fire, 20 px over on every side for the
+// shake and the lean. Two sheets of heat wander over the lake, and all of it
+// beats with the heart. The near rock goes over the far.
+function artPit(prog, pulse){
+  var t = G.t, L = lean(), hv = G.heaven ? 1 - 0.75 * G.heaven.wash : 1;
+  ART.cell(ctx, 'pit', 0, -20 - 4 * L, -20, LW + 40, LH + 40);
+  if (Q.glow){
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var heat = (0.10 + 0.30 * pulse + 0.22 * prog + (G.inferno ? 0.16 : 0)) * hv, w = 0.5 + 0.5 * Math.sin(t * 0.43);
+    ctx.globalAlpha = clamp(heat + 0.34 * w * hv, 0, 1); ART.cell(ctx, 'pitglow', 0, -20 - 4 * L, -20, LW + 40, LH + 40);
+    ctx.globalAlpha = clamp(heat + 0.34 * (1 - w) * hv, 0, 1); ART.cell(ctx, 'pitglow', 1, -20 - 4 * L, -20, LW + 40, LH + 40);
+    ctx.restore();
+  }
+  ART.cell(ctx, 'pitnear', 0, -20 - 11 * L, -20, LW + 40, LH + 40);
+  var up = follow(VIEW, 'up', 1, 2.4); if (VIEW.first == null){ VIEW.first = 1; VIEW.up = up = 0; }        // it comes up out of black, once
+  if (up < 0.99){ ctx.fillStyle = 'rgba(5,1,2,' + (1 - up) + ')'; ctx.fillRect(-20, -20, LW + 40, LH + 40); }
+}
+// ----- fire: loops of a burning-fuel simulation, light added to what is behind -----
+var FLAME_N = 36, FLAME_FPS = 30;
+// a flame standing on y: w the width of its hot body, h how high that reaches. Its torn tips go a little over
+function artFlame(x, y, w, h, seed, a){
+  var k = Math.floor(G.t * FLAME_FPS + seed * 997) % FLAME_N, W = w * 2.25, H = h * 1.16;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a == null ? 1 : a;
+  ctx.translate(x, y); if (seed * 7 % 1 > 0.5) ctx.scale(-1, 1);
+  ctx.globalCompositeOperation = 'screen';         // two flames over each other stay orange; added, they go lemon
+  ART.cell(ctx, 'flame', k, -W / 2, -H, W, H);
+  ctx.restore();
+}
+// a flame with no floor under it, for what burns in the air: its root (x, y) draws in to nothing
+function artLick(x, y, w, h, seed, a){
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha *= a == null ? 1 : a;
+  ctx.translate(x, y); if (seed * 7 % 1 > 0.5) ctx.scale(-1, 1);
+  ART.cell(ctx, 'lick', Math.floor(G.t * 20 + seed * 997) % 18, -w, -h, w * 2, h * 1.12);
+  ctx.restore();
+}
+function artColumn(x, h, w, seed, flare){
+  if (h < 4) return;
+  var fl = flare || 0, k = 0.86 + 0.14 * FIRE.at(G.t * 60, seed * 400);
+  // the light it throws: a pool at its foot, a haze round its body, both alive
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(x, LH - 6, 60, [255, 92, 20], (0.75 + 0.5 * fl) * k, w * 5.2, 120 + h * 0.18);
+  drawGlow(x, LH - h * 0.42, 60, [255, 70, 14], (0.40 + 0.3 * fl) * k, w * 4.2, h * 1.25);
+  ctx.restore();
+  artFlame(x, LH + 2, w * (1 + 0.25 * fl), h, seed);
+  if (fl > 0) artFlame(x, LH + 2, w * 0.8, h * 0.92, seed + 0.37, 0.8 * fl);
+}
+// his breath: it leaves his mouth narrow, falls, bursts on the floor and fills
+// the half. The picture is sheared so its throat is at his mouth and its foot
+// on that half, wherever he has swayed to. It starts its fall just before the
+// half is deadly, and has landed as it is.
+function artBreath(fl){
+  var d = G.devil, tb = fl.t - fl.warn;
+  if (tb < -0.32 || !d) return;
+  var k = tb < 0 ? 15 * (tb + 0.32) / 0.32 : 15 + 14 * tb / fl.burn;
+  var s = fl.side, my = d.y + 82, top = 0.062, H = (LH + 6 - my) / (1 - top), W = 232, i = clamp(Math.floor(k), 0, 29);
+  var throat = LW / 2 + s * (-12 + W * 0.233), shift = d.x + devilLook(d) - throat;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(LW / 2 + s * 105, LH * 0.72, 80, [255, 96, 22], 0.9 * clamp((tb + 0.32) / 0.32, 0, 1) * clamp((fl.burn - tb) / 0.22, 0, 1), 420, 520);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = tb > fl.burn - 0.14 ? clamp((fl.burn - tb) / 0.14, 0, 1) : 1;
+  ctx.transform(1, 0, -shift / (H * (1 - top)), 1, LW / 2 - s * 12 + shift + shift * my / (H * (1 - top)), 0);
+  ctx.scale(s, 1);
+  ART.cell(ctx, 'breath', i, 0, my - H * top, W, H);
+  ctx.restore();
+  // where it lands it climbs the wall, up to where the heart can fly: the whole half is fire, and looks it
+  var up = smooth((tb + 0.07) / 0.14) * (tb > fl.burn - 0.2 ? clamp((fl.burn - tb) / 0.2, 0, 1) : 1);
+  if (up > 0.02) [[190, 1, 0.1], [146, 0.82, 0.53], [96, 0.55, 0.77]].forEach(function(q){ artFlame(LW / 2 + s * q[0], LH + 4, 74, (LH - ceilingY() + 18) * q[1] * up, q[2], 0.85 * up); });
+}
+// the wall's lance: the same sheet the whole length, thrust out as the lance is
+function artJet(j){
+  var L = j.len, k = Math.floor(G.t * 30 + j.seed * 90) % 16, out = j.state === 'retract' ? 1 - clamp(j.t / 0.3, 0, 1) : 1;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = out;
+  ctx.translate(j.ox, j.oy); ctx.rotate(Math.atan2(-Math.sin(j.ang), -j.side * Math.cos(j.ang)));
+  drawGlow(L * 0.45, 0, 60, [255, 84, 18], 0.85, L * 1.25, 150);
+  ctx.globalCompositeOperation = 'screen';
+  ART.cell(ctx, 'jet', k, -10, -40, L * 1.06 + 10, 80);
+  drawGlow(4, 0, 24, [255, 200, 110], 0.9, 60, 60);
+  ctx.restore();
+}
+// a coal in flight, its fire streaming back off it
+function artFireball(f){
+  var ang = Math.atan2(f.vy, f.vx), pul = 0.85 + 0.15 * FIRE.at(G.t * 90, f.seed * 300);
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(0, 0, 48, [255, 96, 22], 0.9 * pul, 130, 130); ctx.restore();
+  ctx.rotate(ang - Math.PI / 2);                  // the flame's foot is on the coal, its tips behind
+  artLick(0, 8, 19, 66, f.seed); artLick(0, 6, 13, 44, f.seed + 0.41, 0.9);
+  ctx.rotate(f.rot);
+  var g = ctx.createRadialGradient(-2, -3, 1, 0, 0, 10.5);
+  g.addColorStop(0, '#fff6d8'); g.addColorStop(0.45, '#ffc254'); g.addColorStop(0.8, '#e0480c'); g.addColorStop(1, 'rgba(90,14,4,.95)');
+  ctx.fillStyle = g; ctx.beginPath();
+  for (var a = 0; a <= 14; a++){ var r = 9.4 + 1.5 * Math.sin(a * 2.4 + f.seed * 20) + 0.8 * Math.sin(a * 5.1), th = a / 14 * 6.2832; ctx.lineTo(Math.cos(th) * r, Math.sin(th) * r); }
+  ctx.fill(); ctx.restore();
+}
+function artBlast(f){
+  var bt = f.t, i = clamp(Math.floor(bt / 0.62 * 20), 0, 19), S = 150;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(f.tx, f.ty, 60, [255, 110, 30], 1.2 * Math.max(0, 1 - bt / 0.5), 260, 220);
+  ctx.globalCompositeOperation = 'screen';
+  if (bt < 0.62) ART.cell(ctx, 'blast', i, f.tx - S / 2, f.ty - S * 0.54, S, S);
+  var rk = bt / 0.34;
+  if (rk < 1){ ctx.globalAlpha = (1 - rk) * (1 - rk) * 0.8; ctx.strokeStyle = 'rgb(255,190,110)'; ctx.lineWidth = 5 * (1 - rk) + 0.5; ctx.beginPath(); ctx.ellipse(f.tx, f.ty + 4, 16 + 70 * Math.sqrt(rk), (16 + 70 * Math.sqrt(rk)) * 0.36, 0, 0, 6.2832); ctx.stroke(); }
+  ctx.restore();
+}
+// a particle: a spark drawn out along its flight, or, if it is not hot, a soft fleck of ash or smoke
+var sparkRgb = {};
+function sparkColour(c){
+  var k = sparkRgb[c]; if (k) return k;
+  var m = c[0] === '#' ? hexRgb(c) : c.match(/[\d.]+/g).map(Number);
+  return sparkRgb[c] = { rgb: [m[0], m[1], m[2]], a: m.length > 3 ? m[3] : 1, hot: Math.max(m[0], m[1], m[2]) > 130 && Math.max(m[0], m[1], m[2]) - Math.min(m[0], m[1], m[2]) > 40 || Math.min(m[0], m[1], m[2]) > 200 };
+}
+function artSpark(q){
+  var s = sparkColour(q.c), v = Math.hypot(q.vx, q.vy), k = q.t / q.life;
+  if (!s.hot){ var R = q.r * (q.soft ? 1.4 + 2.2 * k : 1); drawGlow(q.x, q.y, 12, s.rgb, 1.6 * s.a, R * 3.4, R * 3.4); return; }
+  ctx.globalCompositeOperation = 'lighter';
+  drawGlow(q.x, q.y, 12, s.rgb, 0.7, q.r * 7, q.r * 7);
+  ctx.strokeStyle = 'rgba(' + s.rgb.join(',') + ',.95)'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.5, q.r * (0.75 - 0.35 * k));
+  var L = Math.min(9, v * 0.022) + 0.05, u = v > 1 ? 1 / v : 0;
+  ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * u * L, q.y - q.vy * u * L); ctx.stroke();
+}
+// a beam of burning light from (x0, y0) to (x1, y1), w0 to w1 either side: soft
+// at its edges, white in the core, fire torn along it, and a burst where it lands
+var beamStrip = null, beamBuf = null;
+function artBeam(x0, y0, x1, y1, w0, w1, a){
+  if (!beamStrip){ beamStrip = document.createElement('canvas'); beamStrip.width = 64; beamStrip.height = 4; var c = beamStrip.getContext('2d'), g = c.createLinearGradient(0, 0, 64, 0);
+    [[0, 'rgba(255,90,20,0)'], [0.22, 'rgba(255,110,30,.28)'], [0.38, 'rgba(255,190,90,.75)'], [0.5, 'rgba(255,252,236,1)'], [0.62, 'rgba(255,190,90,.75)'], [0.78, 'rgba(255,110,30,.28)'], [1, 'rgba(255,90,20,0)']].forEach(function(s){ g.addColorStop(s[0], s[1]); }); c.fillStyle = g; c.fillRect(0, 0, 64, 4); }
+  var L = Math.hypot(x1 - x0, y1 - y0) || 1, i, t = G.t;
+  ctx.save(); ctx.translate(x0, y0); ctx.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2); ctx.globalCompositeOperation = 'lighter';
+  // laid out row by row off screen, widening and wavering, then drawn once: no seams
+  if (!beamBuf){ beamBuf = document.createElement('canvas'); beamBuf.width = 96; beamBuf.height = 128; }
+  var bc = beamBuf.getContext('2d'); bc.clearRect(0, 0, 96, 128);
+  for (i = 0; i < 128; i++){ var u = i / 127, w = 46 * lerp(w0 / w1, 1, u) * (0.80 + 0.24 * FIRE.at(i * 1.5 - t * 260, 40)); bc.globalAlpha = 0.80 + 0.20 * FIRE.at(i * 2.2 - t * 320, 90); bc.drawImage(beamStrip, 0, 0, 64, 4, 48 - w, i, 2 * w, 1); }
+  ctx.globalAlpha = a; ctx.drawImage(beamBuf, -w1 * 2.2, 0, w1 * 4.4, L);
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.75 * a; ctx.rotate(Math.PI / 2); ART.cell(ctx, 'jet', Math.floor(t * 30) % 16, -6, -w1 * 1.7, L * 1.04, w1 * 3.4); ctx.restore();
+  ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+  drawGlow(x0, y0, 32, [255, 240, 200], 1.2 * a, 90, 90); drawGlow(x1, y1, 60, [255, 120, 36], 1.1 * a, 260, 130); drawGlow(x1, y1, 40, [255, 236, 190], 1.3 * a, 100, 44);
+  for (i = -1; i <= 1; i++) artFlame(x1 + i * w1 * 1.1, LH + 2, w1 * 0.9, 44 + 22 * FIRE.at(t * 50, i * 40 + 90), 0.3 + i * 0.21, a);
+  ctx.restore();
+}
+// ----- the devil -----
+// how far his head has turned to watch you: his eyes go with it, and bolts are tested against them
+function devilLook(d){ return (clamp((G.player.x - (d.x + (d.turn || 0) * 30)) / LW, -1, 1) * 26 + (d.turn || 0) * 40) * 0.6; }
+var HEAD = { ox: 240, oy: 143.4, jx: 104, jy: 158, jw: 272, jh: 242 };    // the sheet's own px: its eye line, and the piece the jaw moves
+function artDevil(d){
+  if (d.dead || d.state === 'wait') return;
+  var p = G.player, turn = d.turn || 0, dieK = d.dying ? clamp(d.dieT / FREE.dead, 0, 1) : 0, t = G.t, pulse = G.heart.pulse;
+  var cx = d.x + turn * 30, cy = d.y - d.kick * 26;
+  if (d.dying){ cx += Math.sin(t * 61) * 4 * dieK; cy += Math.sin(t * 47) * 3 * dieK + dieK * dieK * 70; }
+  var hx = cx + devilLook(d), hy = cy + 4, flick = 0.8 + 0.2 * FIRE.at(t * 70, 31);
+  var want = clamp(d.mouth || 0, 0, 1), m = follow(d, 'jaw', Math.max(want, 0.03 + 0.03 * Math.sin(t * 1.3)), want > (d.jaw || 0) ? 20 : 13);
+  ctx.save();
+  ctx.globalAlpha = 1 - smooth((dieK - 0.55) / 0.45);
+  // his shoulders come up out of the dark behind his head, and breathe
+  var by = 1 + 0.008 * Math.sin(t * 1.15);
+  ART.cell(ctx, 'bust', 0, cx - (cx - LW / 2) * 0.12 - 320, hy + 58 - 300 * (by - 1), 640, 300 * by);
+  // the head, then the jaw: two of its seven positions, one over the other
+  ctx.translate(hx, hy); var z = 1 + 0.07 * turn; ctx.scale(z, z); ctx.translate(-HEAD.ox, -HEAD.oy);
+  ART.cell(ctx, 'devil', 0, 0, 0, 480, 300);
+  var q = m * 6, i = Math.min(5, Math.floor(q)), f = q - i, A = ctx.globalAlpha;
+  ART.cell(ctx, 'jaw', i, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+  if (f > 0.02){ ctx.globalAlpha = A * f; ART.cell(ctx, 'jaw', i + 1, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh); ctx.globalAlpha = A; }
+  // the fire in his throat, on his teeth and lips: it burns low, and leaps as he opens
+  var maw = (0.30 + 0.55 * m) * flick + 1.2 * (d.mouthGlow || 0);
+  ctx.globalCompositeOperation = 'lighter';
+  for (var k = maw * A; k > 0.01; k -= 1){
+    ctx.globalAlpha = Math.min(1, k) * (1 - f); ART.cell(ctx, 'maw', i, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+    ctx.globalAlpha = Math.min(1, k) * f; ART.cell(ctx, 'maw', i + 1, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+  }
+  ctx.globalAlpha = A;
+  drawGlow(HEAD.ox, HEAD.oy + 78 + 22 * m, 60, [255, 110, 26], 0.22 * flick + 0.5 * m * flick + 1.1 * (d.mouthGlow || 0), 190 + 60 * m, 90 + 90 * m);
+  ctx.globalCompositeOperation = 'source-over';
+  d.eyes.forEach(function(e, n){ artEye(d, e, n, HEAD.ox + e.dx, HEAD.oy, p, hx); });
+  // dying: the fire he is made of comes up through the hide
+  if (dieK > 0.08){
+    ctx.globalCompositeOperation = 'lighter';
+    var b = smooth((dieK - 0.08) / 0.5) * (0.75 + 0.25 * FIRE.at(t * 90, 60));
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A * 0.86 * smooth((dieK - 0.25) / 0.5); ctx.drawImage(charHead(), 0, 0, 480, 400); ctx.restore();       // horn, tooth and hide going to char around it
+    ctx.globalAlpha = Math.min(1, b); ART.cell(ctx, 'devilburn', 0, 0, 0, 480, 400);
+    if (dieK > 0.5){ ctx.globalAlpha = smooth((dieK - 0.5) / 0.4); ART.cell(ctx, 'devilburn', 0, 0, 0, 480, 400); }
+    drawGlow(HEAD.ox, HEAD.oy + 10, 80, [255, 96, 22], 1.1 * b, 420, 420);
+  }
+  ctx.restore();
+  devilBeams(d, cx, cy, hx);
+}
+// his head as a black cinder, made once
+var charBuf = null;
+function charHead(){
+  if (charBuf) return charBuf;
+  charBuf = document.createElement('canvas'); charBuf.width = 960; charBuf.height = 800; var c = charBuf.getContext('2d'); c.scale(2, 2);
+  ART.cell(c, 'devil', 0, 0, 0, 480, 300); ART.cell(c, 'jaw', 0, HEAD.jx, HEAD.jy, HEAD.jw, HEAD.jh);
+  c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(12,8,9,.88)'; c.fillRect(0, 0, 480, 400); return charBuf;
+}
+// an eye: a slit of ember under the lid, or wide open and burning, its pupil on you
+function artEye(d, e, n, x, y, p, hx){
+  var A = ctx.globalAlpha, side = e.dx < 0 ? 1 : -1, t = G.t;
+  var open = follow(e, 'vo', e.dead ? 0 : (e.open ? 1 : (e.charge > 0 || e.beam > 0 ? 0.55 : 0)), 22);
+  if (open > 0.02){ ctx.globalAlpha = A * Math.min(1, open * 1.5); ART.cell(ctx, 'eyes', n, x - 46, y - 34, 92, 68); ctx.globalAlpha = A; }
+  if (e.dead){                                    // put out: a black socket, the last heat in it going
+    var cool = follow(e, 'cool', 0, 1.1); if (e.cool0 == null){ e.cool0 = 1; e.cool = 1; cool = 1; }
+    ctx.save(); ctx.translate(x, y + 2); ctx.rotate(0.33 * side);
+    ctx.fillStyle = 'rgba(4,1,1,.92)'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 9, 0, 0, 6.2832); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(x, y + 2, 24, [255, 60, 12], 0.12 + 1.1 * cool, 60 + 60 * cool, 40 + 30 * cool); ctx.restore();
+    if (Q.smoke && Math.random() < 0.10) addPart({ x: hx + e.dx + rnd(-8, 8), y: d.y + 2, vx: rnd(-5, 5), vy: rnd(-34, -18), life: rnd(0.8, 1.5), t: 0, c: 'rgba(58,40,40,.26)', r: rnd(1.5, 3), g: -10, turb: 18, soft: true });
+    return;
+  }
+  var wide = 1 + 0.10 * e.wide, em = e.flash > 0 ? 1 : e.ember, ry = lerp(2.7, 11.4, open) * wide, rx = 22.5 * wide;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  drawGlow(x, y, 48, [255, 44, 8], (0.45 + 0.6 * em) * (0.75 + 0.5 * open), 120 + 70 * open, 74 + 62 * open);
+  ctx.restore();
+  ctx.save(); ctx.translate(x, y + 1.5); ctx.rotate(0.33 * side);
+  ctx.beginPath(); ctx.moveTo(-rx, 0); ctx.quadraticCurveTo(0, -ry * 2, rx, 0); ctx.quadraticCurveTo(0, ry * 2, -rx, 0); ctx.closePath(); ctx.clip();
+  var look = clamp((G.player.x - hx - e.dx) / LW * 16, -7, 7) * side * side, hot = 0.45 + 0.55 * em;
+  var g = ctx.createRadialGradient(look, 0, 1, look, 0, rx * 1.05);
+  g.addColorStop(0, rgba(255, 214 + 30 * hot, 120 + 90 * hot, 1)); g.addColorStop(0.28, rgba(255, 130 + 60 * hot, 26 + 30 * hot, 1)); g.addColorStop(0.62, rgba(226, 44 + 20 * hot, 6, 1)); g.addColorStop(1, 'rgba(70,4,2,1)');
+  ctx.fillStyle = g; ctx.fillRect(-rx, -ry * 1.2, rx * 2, ry * 2.4);
+  if (open > 0.25){
+    ctx.strokeStyle = 'rgba(120,14,2,.55)'; ctx.lineWidth = 0.8;       // the iris, drawn in toward the pupil
+    for (var i = 0; i < 18; i++){ var a = i / 18 * 6.2832; ctx.beginPath(); ctx.moveTo(look + Math.cos(a) * 3.4, Math.sin(a) * 6); ctx.lineTo(look + Math.cos(a) * 10, Math.sin(a) * 10); ctx.stroke(); }
+    ctx.fillStyle = '#0a0202'; ctx.beginPath(); ctx.ellipse(look, 0, 1.4 + 1.5 * open, ry * 0.92, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,240,.85)'; ctx.beginPath(); ctx.ellipse(look - 5, -ry * 0.42, 2, 1.3, 0, 0, 6.2832); ctx.fill();
+  }
+  // the lid's shadow over the top of it
+  var s = ctx.createLinearGradient(0, -ry, 0, ry * 0.4); s.addColorStop(0, 'rgba(20,0,0,.75)'); s.addColorStop(1, 'rgba(20,0,0,0)'); ctx.fillStyle = s; ctx.fillRect(-rx, -ry * 1.2, rx * 2, ry * 1.8);
+  ctx.restore();
+  if (e.open){
+    ctx.save(); ctx.globalAlpha = A * (0.55 + 0.35 * Math.sin(t * 12)); ctx.strokeStyle = COLORS.sulfur; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, y, 35, 24, 0, 0, 6.2832); ctx.stroke(); ctx.restore();
+  }
+}
+// behind the title, deep in the dark, his face; he breathes, and every so often he looks at you
+var TITLE = { d: null };
+function artTitle(){
+  var d = TITLE.d || (TITLE.d = makeDevil()), t = G.t, up = follow(TITLE, 'up', 1, 0.5); if (TITLE.on !== true){ TITLE.on = true; TITLE.up = up = 0; }
+  var c = t % 11, wake = smooth((c - 5) / 0.5) * (1 - smooth((c - 8.6) / 0.7));
+  d.x = LW / 2; d.y = 372 + Math.sin(t * 0.5) * 3; d.state = 'open'; d.mouth = 0.10 + 0.05 * Math.sin(t * 0.9);
+  d.eyes.forEach(function(e){ e.open = false; e.ember = lerp(0.10, 1, wake); });
+  var px = G.player.x; G.player.x = LW / 2 + Math.sin(t * 0.31) * 120;
+  ctx.save(); ctx.globalAlpha = up; ctx.translate(LW / 2, 372); ctx.scale(1.12, 1.12); ctx.translate(-LW / 2, -372); artDevil(d); ctx.restore();
+  G.player.x = px;
+  ctx.save(); ctx.fillStyle = 'rgba(5,1,2,' + (lerp(0.70, 0.50, wake) - 0.05 * FIRE.at(t * 14, 7)) + ')'; ctx.fillRect(-20, -20, LW + 40, LH + 40); ctx.restore();
+}
+// ----- his hands -----
+// One hand, sculpted closing in sixteen steps; the other is its mirror image,
+// which is right for both, for the one light in the room is under the middle.
+var HAND_N = 16;
+function artArm(a){
+  var q = clamp(a.curl, 0, 1) * (HAND_N - 1), i = Math.min(HAND_N - 2, Math.floor(q)), f = q - i, ch = a.char || 0, A = ctx.globalAlpha;
+  var fl = fireLight(a.hx, a.hy), lit = follow(a, 'lit', clamp(fl.k * 1.25, 0, 1), 9);
+  ctx.save(); ctx.translate(a.hx, a.hy); ctx.scale(a.reach, 1); ctx.rotate(a.rot);
+  if (ch > 0){ artAshArm(a, i, ch); }
+  else {
+    ART.cell(ctx, 'arm', 0, -490, -85, 372, 160);
+    ART.cell(ctx, 'hand', i, -130, -115, 280, 240);
+    if (f > 0.03){ ctx.globalAlpha = A * f; ART.cell(ctx, 'hand', i + 1, -130, -115, 280, 240); ctx.globalAlpha = A; }
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  if (lit > 0.03 && ch < 1){
+    ctx.globalAlpha = A * lit * (1 - ch) * (0.8 + 0.2 * FIRE.at(G.t * 80, a.side * 50));
+    ART.cell(ctx, 'armfire', 0, -490, -85, 372, 160); ART.cell(ctx, 'handfire', f > 0.5 ? i + 1 : i, -130, -115, 280, 240); ctx.globalAlpha = A;
+  }
+  var TT = G.mode === 'ending' ? (G.taken || G.freed) : null, hl = TT && TT.grabbed ? G.heart.light * (TT.glow == null ? 1 : TT.glow) : 0;
+  if (hl > 0.02 && !a.over){                      // the heart they hold lights them from inside
+    var wx = (G.player.x - a.hx) * a.reach, wy = G.player.y - a.hy, c = Math.cos(-a.rot), s = Math.sin(-a.rot);
+    drawGlow(wx * c - wy * s, wx * s + wy * c, 60, RGB.heart, 0.9 * hl, 220, 220);
+  }
+  ctx.restore();
+}
+// the ends of his claws, again, over the lower edge of what they hold: drawn
+// off screen, lit by it, and let in softly from its middle down
+var clawBuf = null;
+function clawsOver(){
+  var p = G.player, one = G.taken.point > 0, saved = ctx, hl = G.heart.light * (G.taken.glow == null ? 1 : G.taken.glow);
+  if (!clawBuf){ clawBuf = document.createElement('canvas'); clawBuf.width = 400; clawBuf.height = 280; }
+  var c = clawBuf.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, 400, 280);
+  c.setTransform(2, 0, 0, 2, -(p.x - 100) * 2, -(p.y - 60) * 2); ctx = c;
+  try {
+    [G.arms.l, G.arms.r].forEach(function(a){ if (one && a.side > 0) return; a.over = true; artArm(a); a.over = false; });
+    c.globalCompositeOperation = 'source-atop'; drawGlow(p.x, p.y, 60, RGB.heart, 0.9 * hl, 220, 220);
+  } finally { ctx = saved; }
+  c.globalCompositeOperation = 'destination-in'; var m = c.createLinearGradient(0, p.y + 1, 0, p.y + 17); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); c.fillStyle = m; c.fillRect(p.x - 100, p.y - 60, 200, 140);
+  ctx.drawImage(clawBuf, p.x - 100, p.y - 60, 200, 140);
+}
+// burning to ash: the hide blackens, and the net of fire under it shows and goes out
+var ashBuf = null;
+function artAshArm(a, i, ch){
+  if (!ashBuf){
+    ashBuf = document.createElement('canvas'); ashBuf.width = 620 * 2; ashBuf.height = 240 * 2;
+    var b = ashBuf.getContext('2d'); b.setTransform(2, 0, 0, 2, 490 * 2, 115 * 2);
+    ART.cell(b, 'arm', 0, -490, -85, 372, 160); ART.cell(b, 'hand', HAND_N - 1, -130, -115, 280, 240);
+    b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(9,6,7,.9)'; b.fillRect(-490, -115, 620 + 40, 240);
+  }
+  var A = ctx.globalAlpha, burn = Math.sin(clamp(ch, 0, 1) * Math.PI * 0.86);
+  ART.cell(ctx, 'arm', 0, -490, -85, 372, 160); ART.cell(ctx, 'hand', i, -130, -115, 280, 240);
+  ctx.globalAlpha = A * smooth(ch * 1.6); ctx.drawImage(ashBuf, -490, -115, 620, 240);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * burn;
+  ART.cell(ctx, 'armburn', 0, -490, -85, 372, 160); ART.cell(ctx, 'handburn', 0, -130, -115, 280, 240); ctx.restore();
+  ctx.globalAlpha = A;
+}
+
+// ----- level 2: the dungeon and its iron -----
+function artDungeon(prog, pulse){
+  var L = lean(), hv = G.heaven ? 1 - 0.7 * G.heaven.wash : 1, w = 0.5 + 0.5 * Math.sin(G.t * 0.9) * Math.sin(G.t * 0.37 + 1);
+  ART.cell(ctx, 'dungeon', 0, -20 - 5 * L, -20, LW + 40, LH + 40);
+  if (Q.glow){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp((0.16 + 0.34 * pulse + 0.18 * prog + 0.14 * w) * hv, 0, 1); ART.cell(ctx, 'dungeonglow', 0, -20 - 5 * L, -20, LW + 40, LH + 40); ctx.restore(); }
+  if (!(G.gates && G.gates.a > 0.98)){ ctx.save(); ctx.globalAlpha = 1 - (G.gates ? G.gates.a : 0); girderLayer.draw('g', drawGirder); ctx.restore(); }
+}
+var girderLayer = makeLayer();
+// the iron beam under the vault that his chains and pulleys hang from
+function drawGirder(){
+  var y = CHAIN.ROOF - 12, h = 12, g = ctx.createLinearGradient(0, y, 0, y + h), i;
+  g.addColorStop(0, '#4a4247'); g.addColorStop(0.10, '#2a2428'); g.addColorStop(0.5, '#120e10'); g.addColorStop(0.86, '#1c1210'); g.addColorStop(1, '#5a2a14');
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-20, y + h, LW + 40, 5);
+  ctx.fillStyle = g; ctx.fillRect(-20, y, LW + 40, h);
+  for (i = 6; i < LW; i += 24){
+    var r = ctx.createRadialGradient(i - 0.6, y + h / 2 - 0.8, 0.2, i, y + h / 2, 2.2); r.addColorStop(0, '#8d8388'); r.addColorStop(0.6, '#3a3236'); r.addColorStop(1, '#0c090a');
+    ctx.fillStyle = r; ctx.beginPath(); ctx.arc(i, y + h / 2, 2, 0, 6.2832); ctx.fill();
+  }
+}
+// a bone of plate from a to b: the sheet's limb, as long as it needs to be
+function artLimb(name, a, b, len, k, ox, w, h){
+  ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x)); ctx.scale(Math.hypot(b.x - a.x, b.y - a.y) / len, k);
+  ART.cell(ctx, name, 0, -ox, -h / 2, w, h); ctx.restore();
+}
+function artBall(x, y, r, rot){ var k = r / 12.5; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ART.cell(ctx, 'w_ball', 0, -30, -30, 60, 60); ctx.restore(); }
+// a ball on fire: its flame streams back from its motion, and stands up when it is slow
+function artBallFire(x, y, r, V, heat, seed){
+  var sp = Math.hypot(V.x, V.y), k = Math.min(1, sp / 420), dx = sp > 1 ? -V.x / sp * k : 0, dy = (sp > 1 ? -V.y / sp * k : 0) - (1 - k);
+  var a = Math.atan2(dx, -dy);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(x, y, 48, [255, 96, 22], 0.95 * heat, r * 9, r * 9); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  artLick(0, r * 1.1, r * 1.9, r * (3.2 + 2.6 * k) * heat, seed, heat); artLick(0, r, r * 1.3, r * (2.4 + 1.8 * k) * heat, seed + 0.43, 0.9 * heat);
+  ctx.restore();
+}
+function artWarden(w){
+  artWreck(w);
+  if (w.dead || w.state === 'wait') return;
+  var P = wardenPose(w), dieK = w.dying ? clamp(w.dieT / RELEASE.dead, 0, 1) : 0, arms = wardenArms(P), sway = Math.sin(G.t * 0.9) * 0.012;
+  ctx.save(); ctx.globalAlpha = 1 - smooth((dieK - 0.72) / 0.28);
+  if (dieK > 0){ ctx.translate(P.x, P.y + 120); ctx.rotate(0.34 * dieK * dieK); ctx.translate(-P.x, -P.y - 120 + 190 * dieK * dieK * dieK); }        // what is left of him topples and goes down
+  drawShade(P.x, P.y + 20, 460, 500, 0.62);
+  if (!w.dying){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(P.lantern.x, P.lantern.y, 90, [255, 150, 60], 0.16 + 0.42 * w.shutter, 330, 300); ctx.restore(); }
+  // the cloak hangs from his shoulders and swings a little behind them
+  ctx.save(); ctx.translate(P.x, P.y - 40); ctx.transform(1, 0, sway + clamp((w.lamp.th || 0) * 0.05, -0.05, 0.05), 1, 0, 0); ART.cell(ctx, 'w_back', 0, -150, -110, 300, 400); ctx.restore();
+  // an arm: out from under the shoulder plate, the elbow low and wide, the forearm coming up to the fist
+  arms.forEach(function(A){ A.S = { x: P.x + A.s * 104, y: P.y + 26 }; A.E = { x: A.F.x + A.s * 52, y: Math.max(A.F.y + 38, P.y + 84) }; artLimb('w_upper', A.S, A.E, 40, 1.35, 22, 84, 44); artLimb('w_fore', A.E, A.F, 38, 1.35, 22, 84, 44); });
+  if (!w.broken) ART.cell(ctx, 'w_front', 0, P.x - 150, P.y - 150, 300, 400);
+  function fistOf(A){ ctx.save(); ctx.translate(A.F.x, A.F.y); ctx.rotate(Math.atan2(A.F.y - A.E.y, A.F.x - A.E.x)); if (A.s < 0) ctx.scale(1, -1); ctx.scale(1.5, 1.5); ART.cell(ctx, 'w_fist', 0, -28, -22, 58, 44); ctx.restore(); }
+  fistOf(arms[0]);                                // the lantern hangs in front of the hand that holds it: it is the target, and nothing may cover it
+  if (!w.broken) drawWardenEyes(w, P);
+  if (!w.flailOut && !w.dying){
+    var F = P.flailFist, fb = { x: F.x + Math.sin(w.flail.th) * w.flail.len, y: F.y + 6 + Math.cos(w.flail.th) * w.flail.len };
+    chainLinks([{ x: F.x, y: F.y + 6 }, fb], 1.05); artBall(fb.x, fb.y + WARDEN.FLAIL_BALL * 0.5, WARDEN.FLAIL_BALL, 0.3 + w.flail.th);
+  }
+  if (!w.dying){ chainLinks([{ x: P.lampFist.x, y: P.lampFist.y + 6 }, P.ring], 0.75); artLantern(P, w); }
+  fistOf(arms[1]);
+  ctx.restore();
+}
+// a soft dark behind something, so it stands off the wall
+var shadeSprite = null;
+function drawShade(x, y, w, h, a){
+  if (!shadeSprite){ shadeSprite = document.createElement('canvas'); shadeSprite.width = shadeSprite.height = 128; var c = shadeSprite.getContext('2d'), g = c.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(3,1,2,1)'); g.addColorStop(0.55, 'rgba(3,1,2,.62)'); g.addColorStop(1, 'rgba(3,1,2,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }
+  var A = ctx.globalAlpha; ctx.globalAlpha = A * a; ctx.drawImage(shadeSprite, x - w / 2, y - h / 2, w, h); ctx.globalAlpha = A;
+}
+function artWreck(w){
+  (w.wreck || []).forEach(function(pc){
+    if (pc.a <= 0) return;
+    ctx.save(); ctx.globalAlpha = pc.a; ctx.translate(pc.x, pc.y); ctx.rotate(pc.rot);
+    // pieces of the same sheet: the helm and horns from its top, a shoulder from its side
+    if (pc.kind === 'helm') ART.cell(ctx, 'w_helm', 0, -150, -88, 300, 160);
+    else if (pc.kind === 'pauldron'){ ctx.scale(pc.s, 1); ART.cell(ctx, 'w_pauldron', 0, -72, -76, 150, 170); }
+    else artBall(0, 0, WARDEN.FLAIL_BALL, 0);
+    ctx.restore();
+  });
+}
+function artLantern(P, w){
+  var open = w.shutter, T = WARDEN.LAMP_T, L = WARDEN.LAMP_W, f = 0.85 + 0.15 * FIRE.at(G.t * 70, 12), A = ctx.globalAlpha;
+  ctx.save(); ctx.translate(P.lantern.x, P.lantern.y); ctx.rotate(-P.rot);
+  ctx.save(); ctx.beginPath(); ctx.rect(-L + 1, -T, 2 * L - 2, 2 * T); ctx.clip();
+  var g = ctx.createRadialGradient(0, 4, 1, 0, 2, 25); g.addColorStop(0, 'rgba(255,240,200,' + (0.75 + 0.25 * open) * f + ')'); g.addColorStop(0.45, 'rgba(255,150,48,' + 0.85 * f + ')'); g.addColorStop(1, 'rgba(110,26,6,.85)');
+  ctx.fillStyle = g; ctx.fillRect(-L, -T, 2 * L, 2 * T); artLick(0, T - 1, 15, 35 + 6 * open, 0.21); artLick(0, T - 1, 9, 25, 0.66); ctx.restore();
+  // the two shutters, sliding round out of the way; a seam of fire between them even when shut
+  var sw = 1 - 0.94 * open;
+  [-1, 1].forEach(function(s){ ctx.save(); ctx.scale(s, 1); ctx.translate(15.6, 0); ctx.scale(sw, 1); ctx.translate(-15.6 + 0.9, 0); ART.cell(ctx, 'w_shutter', 0, -30, -42, 60, 76); ctx.restore(); });
+  ART.cell(ctx, 'w_lamp', 0, -30, -42, 60, 76);
+  if (w.hits > 0){ ctx.strokeStyle = 'rgba(255,250,235,.85)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-2, -4); ctx.lineTo(-7, -9); ctx.lineTo(-11, -15); ctx.moveTo(-2, -4); ctx.lineTo(3, -10); ctx.lineTo(9, -13); ctx.moveTo(-2, -4); ctx.lineTo(4, 0); ctx.lineTo(10, 4); ctx.moveTo(-2, -4); ctx.lineTo(-6, 4); ctx.lineTo(-6, 13); ctx.moveTo(-7, -9); ctx.lineTo(-13, -8); ctx.moveTo(4, 0); ctx.lineTo(4, 9); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'lighter'; drawGlow(0, 0, 32, [255, 160, 64], (0.30 + 0.25 * f), 70, 90);
+  if (open > 0.05){ drawGlow(0, 0, 60, [255, 214, 140], open, 150, 160); drawGlow(0, 0, 32, [255, 246, 214], open * f, 56, 70); }
+  ctx.globalCompositeOperation = 'source-over';
+  if (open > 0.1){ ctx.globalAlpha = A * (0.5 + 0.4 * Math.sin(G.t * 12)) * open; ctx.strokeStyle = COLORS.sulfur; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 0, L + 9, T + 9, 0, 0, 6.2832); ctx.stroke(); }
+  ctx.restore();
+}
+// ----- the knights: the same black plate, jointed at hip, knee, shoulder and elbow -----
+function artKnight(k){
+  var f = k.face, spear = k.kind === 'spear', legs = [], i, A = k.fade;
+  for (i = 0; i < 2; i++){
+    var o = i ? Math.PI : 0, a = 0.42 * Math.sin(k.step + o), bend = Math.max(0, Math.sin(k.step + o + 1.3)) * 0.7;
+    var hip = { x: i ? -4 : 4, y: 3 }, kn = { x: hip.x + Math.sin(a) * 17, y: hip.y + Math.cos(a) * 17 };
+    legs.push({ hip: hip, kn: kn, ft: { x: kn.x + Math.sin(a - bend) * 17, y: kn.y + Math.cos(a - bend) * 17 } });
+  }
+  var wy = FLOOR - Math.max(legs[0].ft.y, legs[1].ft.y) - 2, bob = 0.6 * Math.sin(G.t * 1.8 + k.seed * 9);
+  ctx.save(); ctx.globalAlpha = A;
+  drawShade(k.x, FLOOR - 1, 66, 14, 0.9);
+  function spr(){
+    var sx = spearX(k), ty = FLOOR - k.tip, live = k.st === 'thrust' || k.st === 'hold', end = Math.max(ty + 40, wy + 38), gl = k.st === 'lock' ? 0.5 + 0.5 * Math.sin(k.t * 60) : (live ? 0.6 : 0);
+    ART.cell(ctx, 'k_trident', 0, sx - 16, ty - 1.5, 32, 40); if (end > ty + 38) ART.part(ctx, 'k_trident', 0, 0.35, 0.80, 0.65, 0.98, sx - 4.8, ty + 38, 9.6, end - ty - 38);
+    if (live){ var fk = k.st === 'thrust' ? 1 : Math.max(0, 1 - k.t / 0.25); if (fk > 0){ drawGlow(sx, ty + 70, 40, [255, 176, 110], 1.1 * fk, 26, 190); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,80,18,.30)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sx, ty + 24); ctx.lineTo(sx, end); ctx.stroke(); ctx.strokeStyle = 'rgba(255,150,80,.55)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore(); }          // while it can hurt it is hot, its whole length
+    if (gl > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(sx, ty + 6, 16, [255, 214, 150], gl, 44, 44); ctx.restore(); }
+  }
+  function leg(Lg, dim){
+    artLimb('k_thigh', Lg.hip, Lg.kn, 17, 1, 10, 38, 20); artLimb('k_shin', Lg.kn, Lg.ft, 17, 1, 10, 38, 20); ART.cell(ctx, 'k_boot', 0, Lg.ft.x - 8, Lg.ft.y - 9, 21, 14.5);
+    if (dim){ ctx.save(); ctx.globalAlpha = A * 0.45; drawShade((Lg.hip.x + Lg.ft.x) / 2, 20, 34, 52, 1); ctx.restore(); }
+  }
+  var hands, xp = null;
+  var up = spear ? clamp((k.tip - KNIGHT.REST) / 60, 0, 1) : 0, brace = follow(k, 'brace', k.st === 'aim' || k.st === 'lock' ? 1 : 0, 9);       // he sinks into it, then drives his hands up the shaft
+  if (spear) hands = [{ x: KNIGHT.SPEAR_DX, y: -8 + 6 * brace - 22 * up }, { x: KNIGHT.SPEAR_DX, y: -24 + 5 * brace - 34 * up }];
+  else { var la = f > 0 ? k.ang : Math.PI - k.ang, r = k.raise; xp = { x: 6, y: lerp(-14, -36, r), a: lerp(0.45, la, r) }; var ca = Math.cos(xp.a), sa = Math.sin(xp.a); hands = [{ x: xp.x - 9 * ca + 3 * sa, y: xp.y - 9 * sa - 3 * ca }, { x: xp.x + 6 * ca, y: xp.y + 6 * sa }]; }
+  function armOf(n){
+    var s = n ? 1 : -1, S = { x: s * 13, y: -31 + bob }, H = hands[n], E = limb(S, H, 15, 15, s);
+    artLimb('w_upper', S, E, 40, 0.36, 22, 84, 44); artLimb('w_fore', E, H, 38, 0.36, 22, 84, 44);
+    ctx.save(); ctx.translate(H.x, H.y); ctx.scale(0.40, 0.40); ART.cell(ctx, 'w_fist', 0, -28, -22, 58, 44); ctx.restore();
+  }
+  if (spear) spr();
+  ctx.translate(k.x, wy); ctx.scale(f, 1);
+  leg(legs[1], true); leg(legs[0], false);
+  if (!spear) armOf(0);
+  ctx.translate(0, 4 * brace - 4 * up);
+  ART.cell(ctx, 'k_body', 0, -30, -50 + bob * 0.6, 60, 72);
+  if (xp){ ctx.save(); ctx.translate(xp.x, xp.y); ctx.rotate(xp.a); ART.cell(ctx, 'k_xbow', 0, -20, -20, 50, 40); artString(k.st === 'walk' || k.st === 'aim' || k.st === 'lock'); ctx.restore(); }
+  if (spear) armOf(0); armOf(1);
+  // the helm, turned up to the heart, the fire in its slit
+  ctx.save(); ctx.translate(0, -40 + bob); ctx.rotate(k.look * f); ART.cell(ctx, 'k_helm', 0, -28, -44, 56, 54);
+  ctx.globalCompositeOperation = 'lighter';
+  var e = 0.85 + 0.15 * Math.sin(G.t * 7 + k.seed * 20);
+  [-1, 1].forEach(function(s){ drawGlow(s * 4.6, -12.6, 12, [255, 76, 16], 1.1 * e, 24, 13); ctx.fillStyle = 'rgba(255,196,120,' + e + ')'; ctx.beginPath(); ctx.ellipse(s * 4.6, -12.6, 2.1, 0.9, s * -0.3, 0, 6.2832); ctx.fill(); });
+  ctx.restore(); ctx.restore();
+}
+function artString(loaded){
+  ctx.strokeStyle = 'rgba(225,208,190,.75)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(5, -15); if (loaded) ctx.lineTo(-7, 0); ctx.lineTo(5, 15); ctx.stroke();
+  if (loaded){ ctx.strokeStyle = '#4a3524'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(18, -1); ctx.stroke(); ctx.fillStyle = '#b9aca4'; ctx.beginPath(); ctx.moveTo(24, -1); ctx.lineTo(17, -3.4); ctx.lineTo(17, 1.4); ctx.closePath(); ctx.fill(); }
+}
+function artCage(c, x, y){
+  if (!c.broken){ ART.cell(ctx, 'cage', 0, x - 30, y - 36, 60, 66); return; }
+  // smashed: burst open down the middle, the halves hanging off the ring
+  [-1, 1].forEach(function(s){ ctx.save(); ctx.translate(x, y - 24); ctx.rotate(s * -0.30); ctx.translate(-x, -(y - 24)); ART.part(ctx, 'cage', 0, s < 0 ? 0 : 0.5, 0, s < 0 ? 0.5 : 1, 1, s < 0 ? x - 30 : x, y - 36, 30, 66); ctx.restore(); });
+}
+// a pitchfork out of the fire: black iron, its tines still glowing
+function artFork(f){
+  var hot = f.state === 'stuck' ? Math.max(0, 1 - f.t / 1.4) : 1, lock = f.state === 'lock', A = ctx.globalAlpha;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawGlow(0, 8, lock ? 36 : 28, [255, 84, 18], (lock ? 1.1 : 0.75) * hot, 64, 80);
+  if (f.state === 'fly') drawGlow(0, -16, 32, [255, 90, 20], 0.5, 26, 110);       // the heat it leaves behind it
+  ctx.restore();
+  ctx.save(); ctx.translate(0, 12.7); ctx.scale(0.62, -0.62); ART.cell(ctx, 'fork', 0, -26, -30, 52, 108);
+  if (lock){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * 0.8; ART.cell(ctx, 'fork', 0, -26, -30, 52, 108); }
+  ctx.restore();
+}
+// ----- the gates of heaven -----
+function artGates(g){
+  var x = G.heaven.x, foot = 250, z = 0.78, open = g.open, t = G.t, i, A;
+  ctx.save(); ctx.globalAlpha = A = g.a; ctx.translate(x, foot); ctx.scale(z, z);
+  ctx.globalCompositeOperation = 'lighter';
+  drawGlow(0, -110, 160, RGB.grace, 0.5 + 0.6 * open, 460, 460);
+  // the light within: a radiance filling the arch as they open, and its shafts coming out over you
+  if (open > 0.01){
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.beginPath(); ctx.moveTo(-90, 34); ctx.lineTo(-90, -172); ctx.arc(0, -172, 90, Math.PI, 0); ctx.lineTo(90, 34); ctx.closePath(); ctx.clip();
+    var rg = ctx.createRadialGradient(0, -96, 4, 0, -96, 190); rg.addColorStop(0, 'rgba(255,253,244,' + open + ')'); rg.addColorStop(0.45, 'rgba(255,243,212,' + 0.96 * open + ')'); rg.addColorStop(1, 'rgba(250,206,140,' + 0.7 * open + ')');
+    ctx.fillStyle = rg; ctx.fillRect(-92, -270, 184, 306); ctx.restore();
+    for (i = 0; i < 9; i++){ ctx.save(); ctx.translate(0, -120); ctx.rotate((i - 4) * 0.27 + Math.sin(t * 0.3 + i * 1.7) * 0.05); ctx.globalAlpha = A * open * (0.16 + 0.10 * Math.sin(t * 0.8 + i * 2.3)); ctx.drawImage(raySprite(), -34, 20, 68, 350 + 60 * (i % 3)); ctx.restore(); }
+    ctx.globalAlpha = A * open; drawGlow(0, -110, 80, [255, 252, 240], 1.3, 210, 210);
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A;
+  [-1, 1].forEach(function(s){                     // the leaves, swinging in on their hinges: narrower, and brighter along the free edge
+    ctx.save(); ctx.scale(s, 1); ctx.translate(-78, 0); ctx.transform(1 - 0.84 * open, -0.10 * open, 0, 1, 0, 0); ART.cell(ctx, 'g_leaf', 0, -6, -214, 90, 220);
+    if (open > 0){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * 0.6 * open; ART.cell(ctx, 'g_leaf', 0, -6, -214, 90, 220); }
+    ctx.restore();
+  });
+  ART.cell(ctx, 'g_frame', 0, -150, -305, 300, 330);
+  for (i = 0; i < 2; i++){ var dx = Math.sin(t * 0.16 + i * 2.4) * 9; ctx.globalAlpha = A * (i ? 0.95 : 0.6); ctx.save(); ctx.translate(dx, i ? 14 : 4); ctx.scale(i ? 1 : -1.12, 1); ART.cell(ctx, 'g_clouds', 0, -230, -44, 460, 110); ctx.restore(); }
+  ctx.restore();
+}
+// a shaft of light that comes up from nothing and goes to nothing, for rays out of a brightness
+var rayCanvas = null;
+function raySprite(){
+  if (rayCanvas) return rayCanvas;
+  rayCanvas = document.createElement('canvas'); rayCanvas.width = 64; rayCanvas.height = 256; var c = rayCanvas.getContext('2d'); c.drawImage(beamSprite(), 0, 0, 64, 256);
+  c.globalCompositeOperation = 'destination-in'; var g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.3, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 256); return rayCanvas;
+}
+function artPointing(k){
+  if (k <= 0) return;
+  var s = 0.55 + 0.75 * smooth(k), x = lerp(LW + 90, LW / 2 + 34, smooth(k)), y = lerp(LH * 0.78, LH * 0.50, smooth(k)) + Math.sin(G.t * 1.7) * 1.5;
+  ctx.save(); ctx.globalAlpha = Math.min(1, k * 3); ctx.translate(x, y); ctx.scale(s, s); ART.cell(ctx, 'point', 0, -112, -85, 300, 320); ctx.restore();
 }
 
 function draw(){
@@ -6449,7 +7034,9 @@ function draw(){
 
   ctx.save();
   if (G.shake > 0){
-    ctx.translate(rnd(-1,1) * G.shake * 7, rnd(-1,1) * G.shake * 7);
+    // two slow-beating swings rather than a new place every frame, so it reads as a blow and not as noise
+    var sa = Math.min(1.6, G.shake) * 7.5, st = G.t * 6.2832;
+    ctx.translate(sa * (Math.sin(st * 11.3) * 0.65 + Math.sin(st * 17.9 + 1.3) * 0.35), sa * (Math.sin(st * 13.1 + 2.1) * 0.65 + Math.sin(st * 19.7) * 0.35));
   }
 
   // the pit: the cavern, its veins pulsing with the heart, fires far off
@@ -6458,7 +7045,7 @@ function draw(){
   else { ctx.fillStyle = COLORS.void; ctx.fillRect(-20, -20, LW+40, LH+40); }
   // heat haze above the magma floor, breathing with the heart; fire warms it once he is here
   var mist = 0.4 + 0.25 * pulse;
-  if (!skip('mist')){
+  if (!skip('mist') && !ART.has('pit')){
   if (!mistStrip){
     mistStrip = document.createElement('canvas'); mistStrip.width = 4; mistStrip.height = 280;
     var mc = mistStrip.getContext('2d'), hg = mc.createLinearGradient(0, 280, 0, 20);
@@ -6475,14 +7062,20 @@ function draw(){
     ctx.fillRect(-20, LH - 300, LW + 40, 320);
   }
   }
-  if (G.level === 2 && !skip('pit')){ dungeonLayer.draw('dungeon', renderDungeon); drawShaft(); }
+  if (G.level === 2 && !skip('pit')){ if (!ART.has('dungeon')) dungeonLayer.draw('dungeon', renderDungeon); drawShaft(); }
   if (window.BTD_LIGHT){ ctx.fillStyle = '#6d6774'; ctx.fillRect(-20, -20, LW + 40, LH + 40); }
+  if (G.mode === 'title' && ART.has('devil')) artTitle();
   if (G.mode === 'title') drawTitleHearts();
 
   // embers
   ctx.save();
   for (var i=0;i<G.embers.length;i++){
     var em = G.embers[i];
+    if (ART.has('pit')){                          // a spark: a hot point in its own small glow, winking as it turns
+      var ew = 0.35 + 0.65 * Math.abs(Math.sin(G.t * 2.3 + em.p * 3)), er = em.r * 0.55; ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 1; drawGlow(em.x, em.y, 12, [255, 96, 22], 0.75 * ew, er * 9, er * 9);
+      ctx.globalAlpha = 0.9 * ew; ctx.fillStyle = '#ffc27a'; ctx.beginPath(); ctx.ellipse(em.x, em.y, er * 0.75, er * 1.25, Math.sin(em.p + G.t) * 0.6, 0, 6.2832); ctx.fill(); continue;
+    }
     ctx.globalAlpha = 0.2 + 0.35 * Math.abs(Math.sin(G.t + em.p)) + 0.25 * pulse;
     ctx.fillStyle = prog < 0.5 ? '#ff7a10' : '#e0501a';
     ctx.beginPath();
@@ -6507,7 +7100,7 @@ function draw(){
   ctx.strokeStyle = G.inferno ? col('ember', 0.4 + 0.4 * pulse) : col('magma', 0.3 + 0.4 * pulse);
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(0, FLOOR); ctx.lineTo(LW, FLOOR);
+  if (!ART.has('pit')){ ctx.moveTo(0, FLOOR); ctx.lineTo(LW, FLOOR); }
   ctx.stroke();
 
   if (G.lightning > 0 && G.phase === 'devil' && !skip('lightning')) drawLightning();
@@ -6523,11 +7116,14 @@ function draw(){
   }
   if (G.arms && !taken && !gripped && !skip('arms')) drawArms();
   if (G.level === 2){ G.cages.forEach(drawCage); drawKnights(); }
+  var vigUnder = ART.has('pit') && G.mode !== 'title' && !skip('vignette'); if (vigUnder) drawVignette();      // the dark closes in behind fire and light: laid over them it only makes them grey
   if (!skip('flames')) G.flames.forEach(drawFlame);
   G.forks.forEach(drawFork);
   G.loose.forEach(function(L){
     ctx.save(); ctx.translate(L.x, L.y); ctx.rotate(L.rot); ctx.globalAlpha = Math.max(0, 1 - L.t / 3);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#c85a24'; ctx.lineWidth = 3; forkShape(); ctx.restore();
+    if (ART.has('fire')) artFork({ state: 'stuck', t: 0.7 + L.t });
+    else { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#c85a24'; ctx.lineWidth = 3; forkShape(); }
+    ctx.restore();
   });
   if (G.heaven) drawHeaven();                     // the light, behind the heart
   if (G.gates && G.gates.a > 0.01) drawGates(G.gates);   // and in it, at level II's end, the gates
@@ -6541,13 +7137,14 @@ function draw(){
     if (q.blood){
       var vl = Math.hypot(q.vx, q.vy), tl = Math.min(6, vl * 0.02);
       ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * 0.7, q.r * 0.7 + tl * 0.5, Math.atan2(q.vy, q.vx) - Math.PI/2, 0, 6.2832); ctx.fill();
-    } else ctx.fillRect(q.x - q.r/2, q.y - q.r/2, q.r, q.r);
+    } else if (ART.has('fire')) artSpark(q);
+    else ctx.fillRect(q.x - q.r/2, q.y - q.r/2, q.r, q.r);
     ctx.restore();
   });
 
   if (G.level === 2) drawSouls();
   var playerVisible = G.mode === 'play' || (G.mode === 'ending' && G.ending.kind !== 'dead');
-  if (taken && G.taken.grabbed){ if (G.arms) drawArms(true); drawPlayer(); }   // cupped: the heart over the fingers
+  if (taken && G.taken.grabbed){ if (G.arms) drawArms(true); drawPlayer(); if (G.arms && ART.has('devil')) clawsOver(); }   // cupped: the heart over the fingers, their tips over it
   else { if (playerVisible) drawPlayer(); if ((taken || gripped) && G.arms) drawArms(true); }
   if (taken) drawPointingHand(G.taken.point);
   if (G.cagedEnd && G.mode === 'ending') drawCagedEnd();
@@ -6555,17 +7152,23 @@ function draw(){
 
   ctx.restore();
 
-  if (G.mode !== 'title' && !skip('vignette')) drawVignette();
+  if (G.mode !== 'title' && !skip('vignette') && !vigUnder) drawVignette();
   if (G.mode === 'play' && !skip('hud')) drawHUD();
   if (DEV.on){ ctx.font = "6px 'Press Start 2P', monospace"; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = col('title', 0.85); ctx.fillText('DEV', 6, LH - 6); }
   if (G.herald > 0) drawHerald();
+  // a hit: blood at the edges of sight, the middle left clear to play in
   if (G.flash > 0){
-    ctx.fillStyle = 'rgba(255,42,0,' + (G.flash * 0.4) + ')';
-    ctx.fillRect(0, 0, LW, LH);
+    var hf = ctx.createRadialGradient(LW/2, LH/2, LH * 0.24, LW/2, LH/2, LH * 0.62);
+    hf.addColorStop(0, 'rgba(210,10,0,0)'); hf.addColorStop(0.45, 'rgba(210,10,0,' + (G.flash * 0.10) + ')'); hf.addColorStop(1, 'rgba(165,2,0,' + (G.flash * 0.78) + ')');
+    ctx.fillStyle = hf; ctx.fillRect(0, 0, LW, LH);
   }
+  // a great blow landed: light bursting from where it was struck
   if (G.white > 0){
-    ctx.fillStyle = 'rgba(255,255,255,' + (G.white * 0.55) + ')';
-    ctx.fillRect(0, 0, LW, LH);
+    var bs = G.devil && !G.devil.dead ? G.devil : (G.warden || { x: LW/2, y: LH * 0.3 }), wk = G.white * G.white;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var wg = ctx.createRadialGradient(bs.x, bs.y + 20, 0, bs.x, bs.y + 20, LH * (0.45 + 0.5 * G.white));
+    wg.addColorStop(0, 'rgba(255,246,225,' + (0.95 * wk) + ')'); wg.addColorStop(0.35, 'rgba(255,214,150,' + (0.55 * wk) + ')'); wg.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, LW, LH); ctx.restore();
   }
 }
 
@@ -6635,6 +7238,7 @@ function frame(now){
     PERF.errors++;
     console.error(err);
   }
+  if (G.mode !== 'play') ART.warm(ctx);           // one sheet a frame, on the menu and through the story
   if (isTouch) drawControls();
   pauseUI();
   if (brief) briefTick();
