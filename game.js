@@ -4248,10 +4248,16 @@ function drawPlayer(){
     ctx.translate(p.x + dx + em.dir.x * 4, y + dy + em.dir.y * 4);
     ctx.rotate(em.ang + q);
     ctx.translate(0, -12);          // tines in the heart, handle out along the arrival line
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    drawGlow(0, 10, 16, RGB.ember, 0.5, 30, 60);
-    ctx.strokeStyle = '#ff6a24'; ctx.lineWidth = 3;
-    forkShape();
+    if (ART.has('fire')){                      // its tines go in: what is past the heart's middle is not seen
+      drawGlow(0, -16, 18, RGB.ember, 0.35 * Math.max(0, 1 - em.t / 2), 30, 60);
+      ctx.translate(0, -9); ctx.beginPath(); ctx.rect(-60, -140, 120, 154); ctx.clip();
+      ctx.translate(0, 12.7); ctx.scale(0.54, -0.62); ART.cell(ctx, 'fork', 0, -26, -30, 52, 108);
+    } else {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      drawGlow(0, 10, 16, RGB.ember, 0.5, 30, 60);
+      ctx.strokeStyle = '#ff6a24'; ctx.lineWidth = 3;
+      forkShape();
+    }
     ctx.restore();
     if (Math.random() < 0.7)
       addPart({ x: p.x + em.dir.x * 6 + rnd(-3, 3), y: y + em.dir.y * 6 + rnd(-3, 3), vx: em.dir.x * 20 + rnd(-10, 10), vy: -18 + rnd(-10, 10),
@@ -7115,7 +7121,9 @@ function draw(){
   G.forks.forEach(drawFork);
   G.loose.forEach(function(L){
     ctx.save(); ctx.translate(L.x, L.y); ctx.rotate(L.rot); ctx.globalAlpha = Math.max(0, 1 - L.t / 3);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#c85a24'; ctx.lineWidth = 3; forkShape(); ctx.restore();
+    if (ART.has('fire')) artFork({ state: 'stuck', t: 0.7 + L.t });
+    else { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#c85a24'; ctx.lineWidth = 3; forkShape(); }
+    ctx.restore();
   });
   if (G.heaven) drawHeaven();                     // the light, behind the heart
   if (G.gates && G.gates.a > 0.01) drawGates(G.gates);   // and in it, at level II's end, the gates
