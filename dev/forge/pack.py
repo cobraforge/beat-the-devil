@@ -71,14 +71,16 @@ def edge(I, l, r, t, b, s=3):
 def flame():
     c = load("columnF"); print("column", c.shape); c = edge(c, 2, 2, 2, 0); h = c.shape[1]; c = c[:, :h - int(h*0.030)]; c = loop(c, 36, 10); K = .12
     save("flame", atlas([rs(lut(crisp(x, K)), 144, 384) for x in c], 9), 76)
+def lick():                                                                   # a flame with no floor under it: the column's upper part, drawn in to nothing at its root
+    c = loop(edge(load("columnF"), 2, 2, 2, 0), 36, 10)[:, 40:200]; h, w = c.shape[1:]; v = np.linspace(0, 1, h)[:, None]; x = np.linspace(-1, 1, w)[None]; r = np.interp(v, [0, .72, 1], [1.2, .62, .10]); k = np.clip((r - np.abs(x))/.22, 0, 1)*np.interp(v, [0, .74, 1], [1, 1, 0]); save("lick", atlas([rs(lut(crisp(y*k.astype(np.float32), .14)), 88, 160) for y in c[::2]], 9), 78)
 def breath():
-    b = edge(load("breathF"), 3, 3, 0, 0, 5); print("breath", b.shape); b = b[:, :b.shape[1] - 3]; sel = np.round(np.linspace(3, 45, 30)).astype(int); save("breath", atlas([rs(lut(crisp(b[i], .105)), 252, 420) for i in sel], 6), 76)
+    b = edge(load("breathF"), 3, 3, 0, 0, 5); print("breath", b.shape); b = b[:, :b.shape[1] - 3]; sel = np.round(np.linspace(6, 45, 30)).astype(int); save("breath", atlas([rs(lut(crisp(b[i], .105)), 252, 420) for i in sel], 6), 76)
 def jet():
-    j = edge(load("jetF"), 0, 3, 3, 3, 4); print("jet", j.shape); j = loop(j, 16, 10); save("jet", atlas([rs(lut(crisp(x, .12)), 480, 120) for x in j], 4), 76)
+    j = edge(load("jetF"), 0, 3, 3, 3, 13); print("jet", j.shape); j = loop(j, 16, 10); save("jet", atlas([rs(lut(crisp(x, .12)), 480, 120) for x in j], 4), 76)
 def blast():
     s = load("blastF"); print("blast", s.shape); save("blast", atlas([rs(lut(crisp(s[i], .10)), 160, 160) for i in range(20)], 5), 76)
 def l2():
-    d = hdr("F_dungeon"); h = d.shape[0]; v = np.interp(np.arange(h)/h, [0, .3, .6, .8, 1], [.78, .66, .64, .85, .9]).astype(np.float32)[:, None, None]; d = srgb(np.clip(embers(d*.62, .46), 0, 1))
+    d = hdr("F_dungeon"); h = d.shape[0]; v = np.interp(np.arange(h)/h, [0, .3, .6, .8, 1], [.78, .66, .64, .85, .9]).astype(np.float32)[:, None, None]; fl = np.interp(np.arange(h)/h, [0, .86, .94, 1], [1, 1, 2.1, 2.4]).astype(np.float32)[:, None, None]; d = srgb(np.clip(embers(d*.62*fl, .50), 0, 1))
     save("dungeon", grade(d, 0.95, 1.22)*v, 92); save("dungeonglow", rs(grade(d, 0.60, 1.35, 1.1, 0.12)*v, 460, 680), 88)
     M = dict(gain=0.92, gamma=1.18, sat=0.92)
     for n, o in dict(back="w_back", front="w_front", upper="w_upper", fore="w_fore", fist="w_fist", lamp="w_lamp", shutter="w_shutter", ball="w_ball", kbody="k_body", khelm="k_helm", kthigh="k_thigh", kshin="k_shin", kboot="k_boot", trident="k_trident", xbow="k_xbow", cage="cage").items():
@@ -88,8 +90,9 @@ def l2():
             u = np.arange(im.shape[0])/250.0 - 1.5; xx = np.abs(np.arange(im.shape[1])/250.0 - 1.5); k = np.interp(u, [.70, 1.30], [1, .10]).astype(np.float32)[:, None]; body = (xx[None, :] < .62).astype(np.float32); body = cv2.GaussianBlur(np.repeat(body, im.shape[0], 0), (0, 0), 10)      # his skirts of plate go down into the dark; the cloak round them does not
             im[..., :3] *= (1 - body*(1 - k))[..., None]
         save(o, im, 86)
+    save("w_helm", grade(rd("F_a_helm"), **M), 86); save("w_pauldron", grade(rd("F_a_pauldron"), **M), 86); save("heart", grade(rd("F_heart"), 1.0, 1.45, 1.12), 90)
     save("fork", grade(rd("F_a_fork"), 1.1, 1.0, 1.1), 88); save("g_frame", grade(rd("F_gate_frame"), 1.0, 1.05), 88); save("g_leaf", grade(rd("F_gate_leaf"), 1.05, 1.0, 1.05), 88); c = pre(grade(rd("F_gate_clouds"), 0.95, 1.0)); c = cv2.GaussianBlur(c, (0, 0), 7)*.8 + cv2.GaussianBlur(c, (0, 0), 2.5)*.2; hh, ww = c.shape[:2]; yy, xx = np.mgrid[-1:1:hh*1j, -1:1:ww*1j]; e = np.clip(1.25*(1 - np.abs(xx)**2.2), 0, 1)*np.clip((1 - yy)*2.2, 0, 1); save("g_clouds", unpre(c*e[..., None].astype(np.float32)*.92), 84)
-    save("point", grade(rd("F_point"), 0.92, 1.12, 1.08), 86)
+    p = grade(rd("F_point"), 0.92, 1.12, 1.08); p[..., 3] *= np.interp(np.arange(p.shape[0])/p.shape[0], [0, .72, .93], [1, 1, 0]).astype(np.float32)[:, None]; save("point", p, 86)
 if __name__ == "__main__":
     for g in sys.argv[1:]: globals()[g]()
     for j in JOBS: j.result()

@@ -3,7 +3,7 @@ from sculpt import *
 """black plate: the Warden and his knights, a part at a time. 1 = 100 px of the Warden; origin his centre. part=..."""
 PART = opt("part", "back"); Rk = opt("rk", 1.0); SPP = opt("spp", 64); PX = opt("px", 2.0); NAME = opt("name", PART)
 # part: (x0, x1, z0, z1) of the frame, voxel
-FR = dict(back=(-1.5, 1.5, -2.5, 1.5, .014), front=(-1.5, 1.5, -2.5, 1.5, .013), upper=(-.22, .62, -.22, .22, .006), fore=(-.22, .62, -.22, .22, .006), fist=(-.24, .34, -.22, .22, .005), lamp=(-.30, .30, -.34, .42, .006), shutter=(-.30, .30, -.34, .42, .006), ball=(-.30, .30, -.30, .30, .006),
+FR = dict(back=(-1.5, 1.5, -2.5, 1.5, .014), front=(-1.5, 1.5, -2.5, 1.5, .013), helm=(-1.5, 1.5, -.1, 1.5, .013), pauldron=(0, 1.5, -.7, 1.0, .013), upper=(-.22, .62, -.22, .22, .006), fore=(-.22, .62, -.22, .22, .006), fist=(-.24, .34, -.22, .22, .005), lamp=(-.30, .30, -.34, .42, .006), shutter=(-.30, .30, -.34, .42, .006), ball=(-.30, .30, -.30, .30, .006),
           kbody=(-.30, .30, -.22, .50, .006), khelm=(-.28, .28, -.10, .44, .0055), kthigh=(-.10, .28, -.10, .10, .004), kshin=(-.10, .28, -.10, .10, .004), kboot=(-.10, .16, -.10, .08, .004), trident=(-.16, .16, -.34, .06, .004), xbow=(-.20, .30, -.20, .20, .004), fork=(-.26, .26, -.78, .30, .006), cage=(-.30, .30, -.30, .36, .006))
 X0, X1, Z0, Z1, RES = FR[PART]; RES *= Rk
 S = scene(int(round((X1-X0)*100*PX)), int(round((Z1-Z0)*100*PX)), SPP); S.view_settings.view_transform = "Standard"
@@ -66,18 +66,26 @@ if PART == "back":
     bpy.ops.mesh.primitive_torus_add(location=(-.20, -.31, -.93), rotation=(math.pi/2, 0, 0), major_radius=.055, minor_radius=.008); ky.on(bpy.context.object)
     for i, a in enumerate((-.32, .02, .34)):
         b = np.array([-.20, -.325 - .01*i, -.985]); e = b + np.array([math.sin(a)*.20, 0, -math.cos(a)*.20]); ky.on(sweep("k", [(*b, .010), (*((b+e)/2), .009), (*e, .009)], 6, 8)); ky.on(sweep("kb", [(*(e + [0, 0, .01]), .012), (*(e + [.02, 0, .01]), .012), (*(e + [.045, 0, .01]), .012)], 4, 6))
-elif PART == "front":
-    h = mesh("helm", lambda P: helm(P, 1.24, .59), (-.36, -.40, .22), (.36, .48, 1.15), RES*.6, wear, sym=True, slack=3); st.on(h)
-    bk = mesh("dark", lambda P: ell(P, (0, .06, .60), (.21, .20, .20)), (-.3, -.2, .35), (.3, .35, .85), .02); mm = M("void"); mm.set(Base_Color=(0, 0, 0), Roughness=1.0, Specular_IOR_Level=0); mm.on(bk)
-    pd = mesh("pauldron", lambda P: lames(tilted(P), (0, 0, 0), (.50, .42, .36), 4, (.030, 0, -.105)), (-1.45, -.45, -.75), (1.45, .6, .72), RES*.9, wear, sym=True, slack=3); st.on(pd)
-    rg = mesh("ridges", lambda P: np.minimum(np.minimum(tube((np.abs(P[0]), P[1], P[2]), [(.42, -.16, .36, .010), (.62, -.31, .33, .022), (.86, -.36, .20, .022), (1.12, -.28, .00, .012)], 10), tube((np.abs(P[0]), P[1], P[2]), [(.46, .0, .46, .010), (.72, -.19, .43, .018), (.98, -.24, .27, .016), (1.20, -.14, .06, .010)], 10)), 9), (-1.3, -.5, -.1), (1.3, .3, .5), RES*.8, None, sym=True); st.on(rg)
-    rivets([(.44 + .10*i, -.30 - .055*math.sin(i*.6), .17 - .042*i) for i in range(6)], .015)
-    for a, b, r, bn in (((.66, .02, .44), (.72, -.02, .80), .062, (.03, 0, 0)), ((.92, .02, .36), (1.10, -.02, .68), .058, (.04, 0, 0)), ((1.10, .02, .18), (1.40, -.02, .36), .050, (.02, 0, .04))): spike(a, b, r, st, bn, True)
-    hn = sweep("horn", [(.15, .03, .76, .100), (.36, .03, .86, .098), (.66, .00, .88, .074), (.93, -.04, 1.00, .052), (1.05, -.06, 1.22, .026), (1.04, -.06, 1.40, .003)], 200, 40, lambda U, A: 1 + np.clip(1.1 - U*1.2, 0, 1)*(.05*np.sin(U*130)) + .03*np.sin(A*5 + U*6)); bone().on(hn); mirrored(hn)
+elif PART in ("front", "helm", "pauldron"):
+    HM, PD = PART != "pauldron", PART != "helm"
+    if HM:
+        h = mesh("helm", lambda P: helm(P, 1.24, .59), (-.36, -.40, .22), (.36, .48, 1.15), RES*.6, wear, sym=True, slack=3); st.on(h)
+    if HM:
+        bk = mesh("dark", lambda P: ell(P, (0, .06, .60), (.21, .20, .20)), (-.3, -.2, .35), (.3, .35, .85), .02); mm = M("void"); mm.set(Base_Color=(0, 0, 0), Roughness=1.0, Specular_IOR_Level=0); mm.on(bk)
+    if PD:
+        pd = mesh("pauldron", lambda P: lames(tilted(P), (0, 0, 0), (.50, .42, .36), 4, (.030, 0, -.105)), (-1.45, -.45, -.75), (1.45, .6, .72), RES*.9, wear, sym=True, slack=3); st.on(pd)
+    if PD:
+        rg = mesh("ridges", lambda P: np.minimum(np.minimum(tube((np.abs(P[0]), P[1], P[2]), [(.42, -.16, .36, .010), (.62, -.31, .33, .022), (.86, -.36, .20, .022), (1.12, -.28, .00, .012)], 10), tube((np.abs(P[0]), P[1], P[2]), [(.46, .0, .46, .010), (.72, -.19, .43, .018), (.98, -.24, .27, .016), (1.20, -.14, .06, .010)], 10)), 9), (-1.3, -.5, -.1), (1.3, .3, .5), RES*.8, None, sym=True); st.on(rg)
+    if PD:
+        rivets([(.44 + .10*i, -.30 - .055*math.sin(i*.6), .17 - .042*i) for i in range(6)], .015)
+    if PD:
+        for a, b, r, bn in (((.66, .02, .44), (.72, -.02, .80), .062, (.03, 0, 0)), ((.92, .02, .36), (1.10, -.02, .68), .058, (.04, 0, 0)), ((1.10, .02, .18), (1.40, -.02, .36), .050, (.02, 0, .04))): spike(a, b, r, st, bn, True)
+    if HM:
+        hn = sweep("horn", [(.15, .03, .76, .100), (.36, .03, .86, .098), (.66, .00, .88, .074), (.93, -.04, 1.00, .052), (1.05, -.06, 1.22, .026), (1.04, -.06, 1.40, .003)], 200, 40, lambda U, A: 1 + np.clip(1.1 - U*1.2, 0, 1)*(.05*np.sin(U*130)) + .03*np.sin(A*5 + U*6)); bone().on(hn); mirrored(hn)
 elif PART in ("upper", "fore"):
     L, a, b = (.40, .135, .115) if PART == "upper" else (.38, .125, .095); m = mesh("arm", lambda P: arm(P, L, a, b), (-.2, -.2, -.2), (.6, .2, .2), RES, wear, slack=3); st.on(m)
     if PART == "fore":                                       # the couter over the elbow, a spike on its point
-        q = mesh("couter", lambda P: smin(ell(P, (0, -.02, 0), (.115, .13, .125)), np.maximum(np.abs(ell(P, (.0, -.03, 0), (.15, .13, .16))) - .008, P[1] + .03), .01), (-.2, -.2, -.2), (.2, .2, .2), RES, wear); st.on(q)
+        q = mesh("couter", lambda P: smin(ell(P, (0, -.01, 0), (.092, .115, .110)), np.maximum(np.abs(ell(P, (.01, -.02, 0), (.125, .12, .15))) - .008, P[1] + .035), .01), (-.2, -.2, -.2), (.2, .2, .2), RES, wear); st.on(q); spike((-.06, -.06, 0), (-.20, -.08, 0), .042, st)
 elif PART == "fist":
     def fist(P):
         d = smin(ell(P, (.05, 0, 0), (.095, .085, .085)), cone(P, (-.14, 0, 0), (-.03, 0, 0), .125, .085), .02)
@@ -122,7 +130,7 @@ elif PART == "cage":
     for z, r, t in ((-.17, .168, .014), (.02, .173, .009), (.135, .142, .008)): bpy.ops.mesh.primitive_torus_add(location=(0, 0, z), major_radius=r, minor_radius=t, major_segments=60); bpy.ops.object.shade_smooth(); c.on(bpy.context.object)
     bpy.ops.mesh.primitive_torus_add(location=(0, 0, .275), rotation=(math.pi/2, 0, 0), major_radius=.028, minor_radius=.009); c.on(bpy.context.object)
 # light: the fire below, cold above and behind to draw the edges
-big = PART in ("back", "front"); k = 1.0 if big else .16; s = 1.0 if big else .42
+big = PART in ("back", "front", "helm", "pauldron"); k = 1.0 if big else .16; s = 1.0 if big else .42
 area((0, -2.2*s, -2.9*s), (0, -.1, 0), 1.6*s, 130*k, (1.0, .30, .08), "pit"); area((-2.4*s, 1.3*s, .9*s), (0, 0, .1), 1.0*s, 150*k, (.62, .70, 1.0), "rimL"); area((2.4*s, 1.3*s, .9*s), (0, 0, .1), 1.0*s, 150*k, (.62, .70, 1.0), "rimR")
 area((-1.0*s, -3.2*s, 2.8*s), (0, 0, .1), 1.5*s, 60*k, (.60, .62, .80), "cold"); area((-3.2*s, -.9*s, -.6*s), (0, 0, -.1), .9*s, 34*k, (1.0, .24, .06), "sideL"); area((3.2*s, -.9*s, -.6*s), (0, 0, -.1), .9*s, 34*k, (1.0, .24, .06), "sideR")
 camera(X1 - X0, ((X0+X1)/2, (Z0+Z1)/2), 14, 0, 0); render(os.path.join(OUT, NAME + ".png"))

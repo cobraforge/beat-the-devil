@@ -13,10 +13,10 @@ if PART == "frame":
     def pil(P):
         x, y, z = np.abs(P[0]) - PXC, P[1], P[2]; a = np.arctan2(y, x); r = np.hypot(x, y); R = .100 - .010*np.clip(z/1.7, 0, 1) - .009*np.abs(np.sin(a*10))
         d = np.maximum(r - R, np.abs(z - .86) - .80); d = np.minimum(d, np.maximum(np.maximum(np.abs(x), np.abs(y)) - .155, np.abs(z + .02) - .05)); d = np.minimum(d, np.hypot(np.maximum(r - .115, 0), z - .055) - .024)
-        cap = np.maximum(r - (.098 + .075*np.clip((z - 1.50)/.18, 0, 1)**1.6*(1 + .22*np.abs(np.sin(a*4 + (z - 1.5)*0)))), np.abs(z - 1.58) - .085); d = np.minimum(d, cap); d = np.minimum(d, np.maximum(np.maximum(np.abs(x), np.abs(y)) - .165, np.abs(z - 1.69) - .035)); return d
+        cap = np.maximum(r - (.098 + .075*np.clip((z - 1.50)/.18, 0, 1)**1.6*(1 + .22*np.abs(np.sin(a*4 + (z - 1.5)*0)))), np.abs(z - 1.58) - .085); d = np.minimum(d, cap); d = np.minimum(d, np.maximum(np.maximum(np.abs(x), np.abs(y)) - .165, np.abs(z - 1.70) - .055)); return d
     p = mesh("pil", pil, (-1.2, -.25, -.12), (1.2, .25, 1.8), .008, None, sym=True, slack=3); mb.on(p)
     def arch(P):
-        x, y, z = P[0], P[1], P[2] - SPR; r = np.hypot(x, z); prof = np.minimum(np.maximum(np.abs(r - .94) - .10, np.abs(y) - .10), np.minimum(np.hypot(r - .845, y + .10) - .022, np.hypot(r - 1.045, y + .11) - .028)); prof = np.maximum(prof, -(np.hypot(r - .94, y + .125) - .055)); return np.maximum(prof, -z)
+        x, y, z = P[0], P[1], P[2] - SPR; r = np.hypot(x, z); prof = np.minimum(np.maximum(np.abs(r - .94) - .10, np.abs(y) - .10), np.minimum(np.hypot(r - .845, y + .10) - .022, np.hypot(r - 1.045, y + .11) - .028)); prof = np.maximum(prof, -(np.hypot(r - .94, y + .125) - .055)); return np.maximum(prof, -z - .04)
     mb.on(mesh("arch", arch, (-1.15, -.22, 1.70), (1.15, .2, 2.9), .009, None, slack=2.5))
     for i in range(17): a = math.pi*i/16; ball((.94*math.cos(a), -.085, SPR + .94*math.sin(a)), .030, gd if i % 2 else mb)
     for i in range(23):

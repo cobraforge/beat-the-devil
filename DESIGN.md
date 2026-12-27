@@ -133,8 +133,11 @@ always see which stage it is in.
 | Pitchfork | thin line tracks the heart, 0.45 s | line snaps solid, flashes, 0.22 s; target = heart position led by `vx*0.35` | fixed vector at 520 px/s; sticks in the floor 1.5 s |
 | Wall jet | vent glows, line tracks, 0.9 s | line locks and flashes, 0.22 s; target = heart position **at lock, not led** | lance 40×450 px along that vector, 0.3 s out, 0.5 s hold, retract; 15–35° above horizontal |
 
-The aim line is pale (`COLORS.bone`) and dashed; the lock line is solid
-sulfur and flashes. The aim line used to be ember red, and against the pit's
+The aim line is pale (`COLORS.bone`) and dashed, brightening as the aim runs
+out; the lock line is solid sulfur and flashes. Both lie on a dark line of
+their own (`aimStroke()`), so they read over fire as well as rock, and a
+fork's or a jet's has a ring closing on the spot it is aimed at
+(`aimMark()`). The aim line used to be ember red, and against the pit's
 red rock it all but vanished — the stage the player most needs to see.
 
 Once locked, nothing re-aims. Fan and bracket forks share the same stages
@@ -705,6 +708,11 @@ middle is `a.hx, a.hy`, a column's hot body is `w` wide and `h` high.
 - **The breath lands as it kills.** It leaves his mouth 0.32 s before its half
   turns deadly and reaches the floor as it does; flames then climb the wall to
   the height the heart can fly, because all of that half burns.
+- **The heart is never lost.** It has a dark rim and a little dark round it so
+  it reads on white-hot fire, it flickers between full and half rather than on
+  and off, and what burns on it burns mostly behind it.
+- **The story waits for the art.** On a slow line the last page holds up to
+  12 s (*Lighting the pit...*) for the level's sheets, then goes on without.
 - **A blow is not a sheet of colour.** A hit reddens the edges of sight and
   leaves the middle clear to play in; a kill bursts from where it landed. The
   shake is two beating swings, not a new random place every frame.

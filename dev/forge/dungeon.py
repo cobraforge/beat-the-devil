@@ -48,10 +48,10 @@ for s in (-1, 1):
 # the fire in the channel, and the light of it
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 6.2, FL - 0.34)); lk = bpy.context.object; lk.scale = (1.5, 9.2, 1); ml = M("lava"); tc = ml.n('ShaderNodeNewGeometry'); g = tc.outputs['Position']; wn = ml.n('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 1.6; wn.inputs['Detail'].default_value = 5; ml.link(g, wn.inputs['Vector']); vm = ml.n('ShaderNodeVectorMath', operation='SCALE'); ml.link(wn.outputs['Color'], vm.inputs[0]); vm.inputs['Scale'].default_value = 0.7; va = ml.n('ShaderNodeVectorMath', operation='ADD'); ml.link(g, va.inputs[0]); ml.link(vm.outputs[0], va.inputs[1])
 c = ml.math('MAXIMUM', ml.ramp(ml.voro(va.outputs[0], 1.5), [(0.0, 1.0), (0.03, 0.55), (0.10, 0.0)]), ml.math('MULTIPLY', ml.ramp(ml.voro(va.outputs[0], 4.2), [(0.0, 1.0), (0.03, 0.4), (0.08, 0.0)]), 0.5)); ml.set(Base_Color=(0.02, 0.012, 0.012), Roughness=0.5, Emission_Color=ml.ramp(c, [(0.0, (0.02, 0.0, 0.0)), (0.3, (0.35, 0.02, 0.0)), (0.7, (1.0, 0.18, 0.014)), (1.0, (1.0, 0.5, 0.1))]), Emission_Strength=opt("lava", 3.0)); ml.on(lk)
-area((0, 6.2, FL - 0.25), (0, 6.2, 4), 1.2, 330, (1.0, 0.20, 0.03), "ch", 8.4)
+area((0, 1.3, FL + .02), (0, -.6, FL + .8), .5, 40, (1.0, .22, .03), "lip", 1.3); area((0, 6.2, FL - 0.25), (0, 6.2, 4), 1.2, 330, (1.0, 0.20, 0.03), "ch", 8.4)
 for s in (-1, 1): area((s*3.4, Y0 + BAY*1.5, FL + 0.1), (s*3.2, Y0 + BAY*1.5, 3), 0.8, 80, (1.0, 0.17, 0.03), "aisle", 8.0)
 point((0, END + 0.9, -1.6), 0.4, 130, (1.0, 0.24, 0.05), "cell")
-area((0, -2.6, -2.4), (0, 2.5, 0.0), 3.0, 26, (1.0, 0.20, 0.04), "front")
+area((0, -2.6, -1.6), (0, 0.8, FL), 2.4, 70, (1.0, 0.20, 0.04), "front"); area((0, 0.9, FL + .9), (0, 0.2, FL), 1.6, 34, (1.0, 0.22, 0.04), "spill")
 if LIGHT == "base": area((0, 2.6, 4.0), (0, 2.6, -3), 1.0, 120, (0.62, 0.66, 0.90), "sky"); area((0, -3.5, 5.0), (0, 3, 0), 3.0, 90, (0.40, 0.42, 0.62), "cold")
 vd = bpy.data.materials.new("haze"); vd.use_nodes = True; t = vd.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); pv = t.nodes.new('ShaderNodeVolumePrincipled'); pv.inputs['Density'].default_value = opt("haze", 0.012); pv.inputs['Color'].default_value = (0.9, 0.62, 0.5, 1); t.links.new(pv.outputs[0], o.inputs['Volume'])
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 5, 0.4)); hb = bpy.context.object; hb.scale = (9, 14, 9); hb.data.materials.append(vd)

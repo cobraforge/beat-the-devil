@@ -232,7 +232,7 @@ body.touch #pausebtn::after{content:"";position:absolute;inset:-10px -10px -10px
        room, and a faint tint at the edges. No long diagonal band: a static
        streak across the middle lines up with whatever is bright below it, and
        a rising flame turns it into a shaft of light that is not there. */
-    radial-gradient(48% 30% at 18% 8%, rgba(255,255,255,.13), rgba(255,255,255,0) 72%),
+    radial-gradient(48% 30% at 18% 8%, rgba(255,255,255,.04), rgba(255,255,255,0) 72%),
     radial-gradient(120% 80% at 50% 50%, rgba(255,255,255,0) 70%, rgba(150,190,180,.06) 100%);
 }
 
