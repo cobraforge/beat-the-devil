@@ -302,6 +302,11 @@ under 50 s (55 s in level 2) are refused,
 starts are limited to 12 a minute per player (by a hash of the address), and
 names are cleaned to 12 upper-case characters.
 
+**Beat the Devil II** (`cobraforge.dev/devil2/`, the home site's repo) keeps its boards
+here as well: the same calls with `game=2`. Its two levels are stored as levels 3
+and 4 and its counters under keys ending `:2`, so neither game's board or counters
+sees the other's. Its pages are the only others allowed to call (`ORIGINS`).
+
 **Setting it up** (once, in the Cloudflare dashboard):
 
 1. **Storage & Databases → D1 → Create database**, name it `beat-the-devil`.
