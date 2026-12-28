@@ -410,6 +410,9 @@ client's word: someone determined can post a fake win. The rate limit (12
 starts a minute per player, by a hash of the address, never the address) and
 the time floor keep that to deliberate effort, not a script.
 
+Beat the Devil II's boards are kept by the same server and rules, apart from this
+game's (`game=2`); a change to a call or to the scoring changes both games.
+
 **In code.** `boardScore()`, `runSeconds()`, `runOver()`, `WORLD`, `api()`,
 `worldLoad/Start/End()`, `renderWorld()`, the name form; on the server
 `scoreFor()`, `MIN_SECONDS`, `TOP`, `NAME_MS`, `STARTS_PER_MINUTE`.

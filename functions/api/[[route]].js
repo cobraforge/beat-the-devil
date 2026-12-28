@@ -11,24 +11,31 @@
 // player brought out (`saved`, 0..7), and every one of them counts toward the
 // world's 'returned', won or lost.
 //
+// Beat the Devil II (cobraforge.dev/devil2/) keeps its boards here too: the same
+// calls with game=2 (in the query, or the body). Its levels and its counters are
+// its own; `runs.level` holds them as 3 and 4. It is the only other site whose
+// pages may call this (ORIGINS).
+//
 // A run's time is the server's own clock, from /start to /end: the client
 // never sends a time or a score, only whether it won and how many hearts it
 // had left, and that is checked for range. Only completed runs (the devil
 // beaten) score. Pauses count; the clock never stops.
 
 const TOP = 50;                    // places on the board
-const MIN_SECONDS = { 1: 50, 2: 55 };   // no real run is faster (level 1 ~55 s at best; level 2's rescue alone is 50)
+const MIN_SECONDS = { 1: 50, 2: 55, 3: 50, 4: 55 };   // no real run is faster (level 1 ~55 s at best; level 2's rescue alone is 50); 3 and 4 are game II's levels
 const SOULS = 7;                   // souls in level 2's cages
 const MAX_RUN_MS = 2 * 3600e3;     // a run older than this cannot finish
 const NAME_MS = 15 * 60e3;         // how long a winner has to give a name
 const STARTS_PER_MINUTE = 12;      // per player, to keep a script off the counters
+const ORIGINS = /^https:\/\/((www\.)?cobraforge\.dev|([a-z0-9-]+\.)?home-5cr\.pages\.dev)$/;   // game II's site, and its previews
 
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, who TEXT, started_at INTEGER NOT NULL, ended_at INTEGER, outcome TEXT, hearts INTEGER, seconds REAL, score INTEGER, name TEXT)',
   'CREATE INDEX IF NOT EXISTS runs_board ON runs (outcome, score DESC)',
   'CREATE INDEX IF NOT EXISTS runs_who ON runs (who, started_at)',
   'CREATE TABLE IF NOT EXISTS souls (k TEXT PRIMARY KEY, n INTEGER NOT NULL)',
-  "INSERT OR IGNORE INTO souls (k, n) VALUES ('plays', 0), ('stolen', 0), ('freed', 0), ('returned', 0)"
+  "INSERT OR IGNORE INTO souls (k, n) VALUES ('plays', 0), ('stolen', 0), ('freed', 0), ('returned', 0)",
+  "INSERT OR IGNORE INTO souls (k, n) VALUES ('plays:2', 0), ('stolen:2', 0), ('freed:2', 0), ('returned:2', 0)"
 ];
 // columns added after the board went live: each is tried on its own and a
 // 'duplicate column' refusal means it is already there
@@ -47,7 +54,11 @@ function schema(db){
     }
   })().catch(e => { ready = null; throw e; }));
 }
-function levelOf(v){ return Number(v) === 2 ? 2 : 1; }
+// a level as it is stored: 1 and 2 are the first game's, 3 and 4 game II's
+function levelOf(level, game){ return (Number(level) === 2 ? 2 : 1) + (Number(game) === 2 ? 2 : 0); }
+const gameOf = level => level > 2 ? 2 : 1;
+const shown = level => level > 2 ? level - 2 : level;      // the level as its own game numbers it
+const counter = (k, level) => gameOf(level) === 2 ? k + ':2' : k;
 
 // hearts are worth a thousand each; speed is worth up to 2,500 more; in level 2
 // every soul brought out is worth five hundred
@@ -67,10 +78,10 @@ function cleanName(s){
   return String(s || '').toUpperCase().replace(/[^A-Z0-9 .\-_'!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 }
 
-async function souls(db){
+async function souls(db, level){
   const { results } = await db.prepare('SELECT k, n FROM souls').all();
   const out = { plays: 0, stolen: 0, freed: 0, returned: 0 };
-  results.forEach(r => { out[r.k] = r.n; });
+  Object.keys(out).forEach(k => { const row = results.find(r => r.k === counter(k, level)); if (row) out[k] = row.n; });
   return out;
 }
 async function top(db, level){
@@ -86,13 +97,13 @@ async function rankOf(db, level, score){
 }
 
 async function start(db, request, body){
-  const now = Date.now(), me = await who(request), level = levelOf(body.level);
+  const now = Date.now(), me = await who(request), level = levelOf(body.level, body.game);
   const recent = await db.prepare('SELECT COUNT(*) AS c FROM runs WHERE who = ? AND started_at > ?').bind(me, now - 60e3).first();
   if (recent && recent.c >= STARTS_PER_MINUTE) return json({ error: 'slow down' }, 429);
   const run = crypto.randomUUID();
   const writes = [
     db.prepare('INSERT INTO runs (id, who, started_at, level) VALUES (?, ?, ?, ?)').bind(run, me, now, level),
-    db.prepare("UPDATE souls SET n = n + 1 WHERE k = 'plays'")
+    db.prepare('UPDATE souls SET n = n + 1 WHERE k = ?').bind(counter('plays', level))
   ];
   // now and then, forget runs that were started and never finished
   if (Math.random() < 0.02) writes.push(db.prepare('DELETE FROM runs WHERE ended_at IS NULL AND started_at < ?').bind(now - 86400e3));
@@ -107,9 +118,9 @@ async function end(db, body){
   if (!row) return json({ error: 'no such run' }, 404);
   if (row.ended_at != null) return json({ error: 'already ended' }, 409);
   if (now - row.started_at > MAX_RUN_MS) return json({ error: 'too old' }, 410);
-  const level = levelOf(row.level), seconds = Math.round((now - row.started_at) / 100) / 10;
+  const level = row.level, seconds = Math.round((now - row.started_at) / 100) / 10;
   let hearts = null, score = null, saved = null;
-  if (level === 2){
+  if (shown(level) === 2){
     saved = Math.round(Number(body.saved) || 0);
     if (!(saved >= 0 && saved <= SOULS)) return json({ error: 'bad saved' }, 400);
   }
@@ -122,10 +133,10 @@ async function end(db, body){
   const res = await db.prepare('UPDATE runs SET ended_at = ?, outcome = ?, hearts = ?, seconds = ?, score = ?, saved = ? WHERE id = ? AND ended_at IS NULL')
     .bind(now, outcome, hearts, seconds, score, saved, body.run).run();
   if (!res.meta || res.meta.changes !== 1) return json({ error: 'already ended' }, 409);
-  const counts = [db.prepare('UPDATE souls SET n = n + 1 WHERE k = ?').bind(outcome)];
-  if (saved) counts.push(db.prepare("UPDATE souls SET n = n + ? WHERE k = 'returned'").bind(saved));
+  const counts = [db.prepare('UPDATE souls SET n = n + 1 WHERE k = ?').bind(counter(outcome, level))];
+  if (saved) counts.push(db.prepare('UPDATE souls SET n = n + ? WHERE k = ?').bind(saved, counter('returned', level)));
   await db.batch(counts);
-  const out = { outcome, level, seconds, places: TOP, souls: await souls(db) };
+  const out = { outcome, level: shown(level), seconds, places: TOP, souls: await souls(db, level) };
   if (saved != null) out.saved = saved;
   if (score != null){ out.score = score; out.rank = await rankOf(db, level, score); out.qualifies = out.rank <= TOP; }
   return json(out);
@@ -138,21 +149,30 @@ async function setName(db, body){
   if (!row || row.outcome !== 'freed' || row.score == null) return json({ error: 'no such win' }, 404);
   if (row.name != null) return json({ error: 'already named' }, 409);
   if (Date.now() - row.ended_at > NAME_MS) return json({ error: 'too late' }, 410);
-  const level = levelOf(row.level), rank = await rankOf(db, level, row.score);
+  const level = row.level, rank = await rankOf(db, level, row.score);
   if (rank > TOP) return json({ error: 'off the board', rank }, 409);
   await db.prepare('UPDATE runs SET name = ? WHERE id = ? AND name IS NULL').bind(name, body.run).run();
-  return json({ rank, name, level, top: await top(db, level) });
+  return json({ rank, name, level: shown(level), top: await top(db, level) });
 }
 
+// game II is served from another address, so its browser asks first
 export async function onRequest(context){
+  const origin = context.request.headers.get('Origin') || '';
+  if (!ORIGINS.test(origin)) return answer(context);
+  const res = context.request.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await answer(context);
+  res.headers.set('access-control-allow-origin', origin); res.headers.set('vary', 'Origin');
+  res.headers.set('access-control-allow-methods', 'GET, POST'); res.headers.set('access-control-allow-headers', 'content-type'); res.headers.set('access-control-max-age', '86400');
+  return res;
+}
+async function answer(context){
   const { request, env, params } = context;
   const route = [].concat(params.route || []).join('/');
   if (!env.DB) return json({ error: 'no database bound (DB)' }, 503);
   try {
     await schema(env.DB);
     if (request.method === 'GET' && route === 'board'){
-      const level = levelOf(new URL(request.url).searchParams.get('level'));
-      return json({ level, top: await top(env.DB, level), souls: await souls(env.DB), places: TOP });
+      const q = new URL(request.url).searchParams, level = levelOf(q.get('level'), q.get('game'));
+      return json({ level: shown(level), top: await top(env.DB, level), souls: await souls(env.DB, level), places: TOP });
     }
     if (request.method !== 'POST') return json({ error: 'not found' }, 404);
     const body = await request.json().catch(() => ({}));
