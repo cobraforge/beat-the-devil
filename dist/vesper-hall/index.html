@@ -498,7 +498,7 @@ if(typeof module!=='undefined')module.exports=E;
 // ---------- Backup route: encrypted messages through public relays ----------
 // This site's own relay and two public MQTT brokers all carry every message;
 // duplicates are ignored, so any one of them is enough.
-// Used when two phones cannot reach each other directly (guest wifi, mobile data).
+// Used when the main route (WebRTC through a TURN server) does not open.
 // Every player has their own key with the host, so nobody else can read a role.
 const Relay=(()=>{
 const URLS=()=>self.VESPER_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -1074,7 +1074,9 @@ let rl=null,rlUp=false,rlN=0,peerUp=false,seenN=0,noRoom=false; // rl: the relay
 let peer=null,conn=null,heard=0,tried=0,gone=true,everIn=false,wantNew=false;
 const tx=(c,m)=>{try{if(c&&c.open)c.send(JSON.stringify(m))}catch{}};
 const rx=d=>{try{const m=JSON.parse(d);return m&&typeof m==='object'?m:{}}catch{return{}}};
-const opts=()=>self.VESPER_PEER||{};
+// Phones never connect to each other directly: that would show each player's
+// internet address to the other. WebRTC may only go through a TURN server.
+const opts=()=>self.VESPER_PEER||{config:{iceTransportPolicy:'relay',iceServers:[{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}};
 const getPeer=()=>lib('peerjs.min.js','Peer').catch(()=>lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','Peer')).catch(()=>lib('https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js','Peer'));
 function closeNet(){gone=true;for(const c of conns.values())try{c.close()}catch{}conns.clear();try{peer?.destroy()}catch{}try{rl?.close()}catch{}peer=conn=rl=null;rlUp=peerUp=false;rlN++}
 const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
@@ -1121,7 +1123,8 @@ function hostMsg(c,m){
   if(m.t==='bye'){conns.delete(c.tok);if(S.phase==='lobby')S.seats.splice(i,1);return changed()}
   if(m.t==='act'&&E.act(S,i,m.a))changed();
 }
-// Try the direct route and, if it is slow or has failed before, the relay. First to answer wins.
+// Try WebRTC (through its TURN server, never phone to phone) and, if it is slow or has failed
+// before, the message relay. First to answer wins.
 function knock(){
   gone=false;tried=now();noRoom=false;const k=++rlN;
   try{conn?.close()}catch{}conn=null;try{rl?.close()}catch{}rl=null;try{peer?.destroy()}catch{}peer=null;

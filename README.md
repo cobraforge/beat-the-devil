@@ -594,8 +594,10 @@ no build step, and `build.py` leaves it alone. Its pictures are in `art/`, music
 and sound effects in `snd/`, and fonts in `f/`. Beside it sit PeerJS 1.5.5 and
 qrcode-generator 1.4.4 (both MIT), so it does not depend on a CDN.
 The host's phone runs the game; the others connect to it over WebRTC, using
-the public PeerJS service to find it. Where phones cannot reach each other
-directly, messages go encrypted through public MQTT relays, and through this
+the public PeerJS service to find it. Phones never connect directly, which
+would show players each other's internet address: WebRTC is limited to PeerJS's
+TURN servers (`iceTransportPolicy: 'relay'`). Where that does not open, messages
+go encrypted through public MQTT relays, and through this
 site's own relay (`functions/vesper-hall/relay.js`) if it is set up: bind a D1
 database named `vesper-hall` as `VESPER` under **Settings → Bindings**, for
 Preview and Production, then redeploy. It uses none of this game's code,
