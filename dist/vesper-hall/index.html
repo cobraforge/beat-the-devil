@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vesper Hall</title>
-<meta name="claude:search" content="Vesper Hall is a hidden-role murder mystery party game for eight players, each on their own phone. Players elect an Inspector and Deputy, file genuine or forged evidence, read private clues and accuse a murderer. It has a solo practice game against bots. Looks like a miniature cut-paper theatre: a snowbound manor at night, eight paper suspects, burning evidence and a velvet curtain, with a recorded waltz score. Similar to social deduction games such as Secret Hitler, Mafia, Werewolf and Avalon.">
+<meta name="claude:search" content="Vesper Hall is a hidden-role murder mystery party game for 8 to 12 players, each on their own phone. Players elect an Inspector and Deputy, file genuine or forged evidence, read private clues and accuse a murderer. It has a solo practice game against bots. Looks like a miniature cut-paper theatre: a snowbound manor at night, twelve paper suspects, burning evidence and a velvet curtain, with a recorded waltz score. Similar to social deduction games such as Secret Hitler, Mafia, Werewolf and Avalon.">
 <meta name="theme-color" content="#2e0613">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="A murder mystery for eight phones. One host, seven guests, three liars.">
-<meta property="og:title" content="Vesper Hall"><meta property="og:description" content="A murder mystery for eight phones. Tap to take your seat."><meta property="og:type" content="website"><meta property="og:image" content="https://vesper-hall.beat-the-devil.pages.dev/vesper-hall/art/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A murder mystery for 8 to 12 phones. One host, a house full of guests, and a few liars.">
+<meta property="og:title" content="Vesper Hall"><meta property="og:description" content="A murder mystery for 8 to 12 phones. Tap to take your seat."><meta property="og:type" content="website"><meta property="og:image" content="https://vesper-hall.beat-the-devil.pages.dev/vesper-hall/art/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="art/icon-180.png"><link rel="apple-touch-icon" href="art/icon-180.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="f/figtree.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="f/limelight.woff2">
@@ -77,7 +77,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:22px;position:relat
 main>.col{position:relative;z-index:1;display:grid;gap:14px;align-content:start;padding-top:16px}
 .lob>.col{gap:16px}
 /* stage */
-#app{--h:clamp(84px,calc(100dvh - 698px),min(50vw,300px))}
+#app{--h:clamp(84px,calc(100dvh - 698px - var(--gx,0px)),min(50vw,300px))}
 #scene{position:relative;overflow:hidden;height:var(--h);background:#14020a;box-shadow:0 3px 0 var(--gold),0 5px 0 #1d040c,0 12px 20px #0008}
 #scene.off{height:0;box-shadow:none}
 #scene::after{content:"";position:absolute;inset:0;box-shadow:inset 0 10px 24px #000a,inset 0 0 40px #0006;pointer-events:none}
@@ -110,7 +110,7 @@ button.p.sel{transform:translateY(-6px) scale(1.05);box-shadow:0 0 0 4px var(--i
 .bal .bk{background:repeating-linear-gradient(45deg,#8e1228 0 4px,#7d1022 4px 8px);border:2px solid var(--gold)}
 .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 11%,#0b0508 11% 12%,#4a3f45 14%,#120a0e 17% 18%,#0000 18% 25%);filter:drop-shadow(2px 0 1px #0008)}
 .bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:8%;top:14%;background:linear-gradient(#564a51,#120a0e)}.bars::after{top:78%}
-.bals{display:flex;justify-content:center;gap:8px;padding-block:2px}.bals .bal{position:relative;right:auto;bottom:auto;width:33px}
+.bals{display:flex;justify-content:center;gap:8px;padding-block:2px}.bals .bal{position:relative;right:auto;bottom:auto;width:33px;flex:0 1 33px;min-width:0}
 .score{position:absolute;right:16px;top:17px;z-index:1;display:flex;align-items:center;gap:11px;font:400 1.6875rem/1 Limelight,Georgia,serif}
 .score span{display:flex;align-items:center;gap:6px}.score svg{width:28px;padding:4px;border-radius:7px;color:var(--deep);background:var(--ice)}.score .n svg{background:var(--coral)}
 .cards{display:flex;justify-content:center;gap:12px;padding-block:8px 2px}
@@ -147,7 +147,7 @@ button.card.sel img{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px var(--gol
 .log{display:grid;gap:7px;font-size:0.875rem;line-height:1.35;color:var(--dim);border-top:1px solid #ffffff1c;padding-top:12px}.log p{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:center}.log img{width:24px}
 .act{flex:none;position:relative;z-index:2;background:linear-gradient(#3a081700,#2a0611 16px);padding-block:14px 16px}.act .col{display:grid;gap:12px}
 .act:has(.col:empty){display:none}
-nav{flex:none;position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px max(6px,calc(50% - 300px)) env(safe-area-inset-bottom,0);background:#1d040c}
+nav{flex:none;position:relative;z-index:3;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px max(6px,calc(50% - 300px)) env(safe-area-inset-bottom,0);background:#1d040c}
 nav button{min-height:50px;font-weight:700;font-size:0.9375rem;color:var(--dim);border-radius:10px 10px 0 0;background:#4b0d20;transition:background .2s,color .2s}
 nav button[aria-current=true]{color:var(--deep);background:linear-gradient(#fff7,#fff0),var(--cream)}
 .offline{background:var(--coral);color:var(--deep);font-weight:800;text-align:center;padding:8px 16px;flex:none;position:relative;z-index:5}
@@ -193,30 +193,53 @@ dialog[open]{animation:dlg .32s var(--ease)}@keyframes dlg{from{transform:transl
 @media(min-width:760px){
  #app::before,#app::after{content:"";position:fixed;top:-2%;bottom:-2%;width:max(90px,calc(50% - var(--w)/2));background:#8e1428 url(art/curtain.webp) 100% 0/auto 100%;z-index:4;box-shadow:0 0 40px #000c}
  #app::before{left:0}#app::after{right:0;transform:scaleX(-1)}#app.title::before,#app.title::after{display:none}
- #app{--w:660px;--h:clamp(110px,calc(100dvh - 770px),330px)}#scene,header .col,main>.col,.act .col{max-width:var(--w);margin-inline:auto}#scene{width:100%}.sl{max-width:44px;width:100%;justify-self:center}h2{font-size:2rem}
+ #app{--w:660px;--h:clamp(110px,calc(100dvh - 770px - var(--gx,0px)),330px)}#scene,header .col,main>.col,.act .col{max-width:var(--w);margin-inline:auto}#scene{width:100%}.sl{max-width:44px;width:100%;justify-self:center}h2{font-size:2rem}
  .big-code{font-size:4.5rem}
 }
-@media(min-width:1000px){#app{--w:860px;--h:clamp(110px,calc(100dvh - 584px),400px)}main .grid{grid-template-columns:repeat(8,minmax(0,1fr))}.sus{width:100%}}
+@media(min-width:1000px){#app{--w:860px;--h:clamp(110px,calc(100dvh - 584px - var(--gx,0px)),400px)}main .grid{grid-template-columns:repeat(var(--n,8),minmax(0,1fr))}.big .grid{gap:10px 7px}.huge .p>.tk{font-size:0.625rem;padding-inline:5px}.sus{width:100%}}
 @media(min-width:900px) and (min-height:560px){
  #home{flex-direction:row}.poster::after{display:none}.poster{position:absolute;inset:0}.wide .dio{left:14%;right:-14%;inset-block:-1% auto;height:100%}.logo{left:clamp(28px,7vw,120px);top:7vh;width:min(400px,46vh);transform:none}
  .form{position:absolute;left:clamp(28px,7vw,120px);bottom:7vh;width:400px;padding:0;background:none}.form .col{padding:0}
  #home::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,#14020a 11.5%,#14020ab8 27%,#0000 56%);pointer-events:none}
 }
-@media(max-height:760px){h2{font-size:1.5rem}main{padding-bottom:12px}main>.col{gap:9px;padding-top:11px}#app{--h:clamp(60px,calc(100dvh - 570px),min(50vw,300px))}
+@media(max-height:760px){h2{font-size:1.5rem}main{padding-bottom:12px}main>.col{gap:9px;padding-top:11px}#app{--h:clamp(60px,calc(100dvh - 570px - var(--gx,0px)),min(50vw,300px))}
  header{padding-bottom:7px}.top button{min-height:38px}.top .ic{width:38px;height:38px}.tracks{margin-top:4px}nav button{min-height:44px}.act{padding-block:9px 11px}.b{min-height:48px;padding-block:9px}
  .p{padding-bottom:4px}.grid{gap:7px 8px}.score{top:12px;font-size:1.5625rem}main .dim{line-height:1.35}
  .role>span{gap:6px;padding:12px 14px}.role .fr img{width:19vh;height:19vh}.role .bk img{height:12.5vh}.role strong{font-size:min(23px,6.6vw)}.role .t+.t{padding-top:5px}.lore,.log{display:none}.role .t{font-size:0.875rem;line-height:1.3}.form .paper{gap:10px;padding:12px 14px 17px}}
-@media(max-width:759px){#app.hints{--h:clamp(84px,calc(100dvh - 722px),min(50vw,300px))}}
-@media(max-height:760px) and (max-width:759px){#app.hints{--h:clamp(54px,calc(100dvh - 588px),min(50vw,300px))}.ps{display:none}.tip{padding:7px 11px 8px;line-height:1.32}.brief{gap:9px}.brief>.dim{display:none}.bf{padding:12px 14px;gap:9px;font-size:0.9375rem;line-height:1.34}.bf .pair img{width:min(100%,11vh)}.st{gap:9px}.st img{width:38px;max-height:46px}.st li{grid-template-columns:38px 1fr}}
-@media(min-width:760px) and (max-width:1099px){#app.hints{--h:clamp(100px,calc(100dvh - 876px),330px)}}
-@media(min-width:1100px){#app.hints{--h:clamp(60px,calc(100dvh - 708px),400px)}}
+@media(max-width:759px){#app.hints{--h:clamp(84px,calc(100dvh - 722px - var(--gx,0px)),min(50vw,300px))}}
+@media(max-height:760px) and (max-width:759px){#app.hints{--h:clamp(54px,calc(100dvh - 588px - var(--gx,0px)),min(50vw,300px))}.ps{display:none}.tip{padding:7px 11px 8px;line-height:1.32}.brief{gap:9px}.brief>.dim{display:none}.bf{padding:12px 14px;gap:9px;font-size:0.9375rem;line-height:1.34}.bf .pair img{width:min(100%,11vh)}.st{gap:9px}.st img{width:38px;max-height:46px}.st li{grid-template-columns:38px 1fr}}
+@media(min-width:760px) and (max-width:1099px){#app.hints{--h:clamp(100px,calc(100dvh - 876px - var(--gx,0px)),330px)}}
+@media(min-width:1100px){#app.hints{--h:clamp(60px,calc(100dvh - 708px - var(--gx,0px)),400px)}}
 @media(min-width:1100px) and (max-height:860px){.hints .dock{width:19vh}.ps{display:none}}
-@media(min-width:560px) and (max-width:759px){#app.hints{--h:clamp(70px,calc(100dvh - 830px),300px)}}
+@media(min-width:560px) and (max-width:759px){#app.hints{--h:clamp(70px,calc(100dvh - 830px - var(--gx,0px)),300px)}}
 @media(max-height:760px){.coffee{padding:0 14px;margin:-5px auto -3px;font-size:0.8125rem}.bals{margin-block:-4px 4px;padding:0}.bals .bal{width:22px}.ps,.own~.nxt{display:none}}
 @media(max-width:375px){.tracks p{font-size:0.75rem}.tip{font-size:0.875rem}.say{font-size:0.8438rem;grid-template-columns:26px 1fr;gap:7px;padding-inline:11px 6px}.say img{width:26px;height:26px}.over .p{padding-inline:2px}.over .p small{font-size:0.7188rem}}
 @media(max-height:760px) and (max-width:759px){.p small{display:none}.over .p small{display:block}.poster{flex-basis:210px}}
 @media(min-width:760px){.l2{min-height:0}}
 @media(min-width:1000px) and (max-height:980px){.ev~.log{display:none}}
+/* ---- nine to twelve at the table ---- */
+.big .bals{gap:min(8px,1.4vw)}
+@media(max-width:759px){.big .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 7px}.big .p{padding:3px 3px 5px;font-size:0.75rem}.big .p>.tk{font-size:0.625rem;padding-inline:5px}.big:not(.huge) .p small{display:none}.big .mks b{padding:0 4px;font-size:0.625rem}
+ #app.huge.hints{--h:clamp(58px,calc(100dvh - 806px),220px)}
+ .huge .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.huge{--gx:84px}.huge .p small{display:none}.huge .p>span{padding-top:3px}.huge main>.col{gap:11px}}
+@media(max-height:760px) and (max-width:759px){#app.huge.hints{--h:clamp(54px,calc(100dvh - 588px),min(50vw,300px))}.huge{--gx:0px}.huge .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 5px}.huge .p{padding:2px 2px 4px;font-size:0.6875rem}.huge .p>.tk{font-size:0.5625rem;padding-inline:3px;top:-7px}.huge .mks b{padding:0 3px;line-height:14px}.huge .tag{font-size:0.625rem;padding:0 4px}}
+@media(min-width:1000px) and (min-height:860px){.big .grid{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,600px);margin-inline:auto}.big .p small{display:none}}
+@media(min-width:760px) and (max-width:999px){.big .grid{grid-template-columns:repeat(5,minmax(0,1fr))}.huge .grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.seats{display:grid;grid-template-columns:1fr 46px 38px 46px;align-items:center;gap:6px;padding:10px 12px 10px 15px;text-align:center}.seats span{text-align:left;line-height:1.25}.seats small{display:block;font-size:0.8125rem;color:#7c4c4a}.seats button{width:46px;min-height:46px;border-radius:50%;background:var(--deep);color:var(--ink);font-size:1.5rem;line-height:1}.seats button:disabled{opacity:.3}.seats output{font:400 1.75rem/1 Limelight,Georgia,serif}
+.sz{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sz .b{padding-inline:0;font:400 1.375rem Limelight,Georgia,serif}
+/* ---- whispers ---- */
+button.p.pk:not(:disabled){box-shadow:0 2px 0 var(--cream2),0 5px 9px #0008}button.p.pk.me{box-shadow:0 2px 0 #c98f45,0 5px 9px #0008}button.p.pk:active{transform:scale(.96)}
+.chat{position:absolute;right:3px;top:3px;width:40%;max-width:34px;z-index:2;color:var(--gold);filter:drop-shadow(0 1px 2px #000b)}.chat svg{display:block;width:100%}
+nav .num{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:4px;padding:0 4px;border-radius:9px;background:var(--coral);color:var(--deep);font-style:normal;font-size:0.6875rem;font-weight:800;vertical-align:1px}
+.say small{display:inline-block;font-weight:800;font-size:0.75rem;color:#7c4c4a;margin-right:3px}
+#news{position:relative;z-index:6;height:0}.news{position:absolute;left:50%;top:8px;width:min(calc(100% - 20px),460px);margin:0;translate:-50% 0;display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;text-align:left;padding:8px 13px 8px 9px;min-height:54px;font-size:0.9375rem;line-height:1.28;box-shadow:0 2px 0 var(--cream2),0 10px 26px #000c}
+.news .fs{display:flex}.news .face{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px var(--cream)}.news .face+.face{margin-left:-11px}.news>svg{width:25px;color:#8e1428;--dot:#fbeedd}.news small{display:block;font-weight:800;font-size:0.75rem;color:#7c4c4a}.news.mine{background:linear-gradient(165deg,#fff8,#fff0 45%),#ffd28a}.news.say2{grid-template-columns:auto 1fr}
+.wtop{display:grid;grid-template-columns:44px 58px 1fr auto;gap:11px;align-items:center}.wtop .b{width:44px;min-height:44px;padding:0;font-size:1.625rem;line-height:1}.wtop h2{font-size:1.5rem}.cnt{font-size:0.8125rem;color:var(--dim);text-align:center;line-height:1.1}.cnt b{display:block;font:400 1.5rem/1 Limelight,Georgia,serif;color:var(--gold)}
+.talk{display:grid;gap:7px;justify-items:start;min-height:60px;align-content:end}.talk p{max-width:82%;padding:8px 13px 9px;border-radius:14px 14px 14px 4px;background:linear-gradient(165deg,#fff8,#fff0 45%),var(--cream);color:var(--deep);font-weight:600;font-size:0.9375rem;line-height:1.3;box-shadow:0 2px 0 var(--cream2),0 4px 8px #0007}.talk .mine{justify-self:end;border-radius:14px 14px 4px 14px;background:linear-gradient(165deg,#fff6,#fff0 45%),var(--ice);box-shadow:0 2px 0 var(--ice2),0 4px 8px #0007}.talk .none{max-width:none;background:none;box-shadow:none;color:var(--dim);font-weight:400;padding:4px 0}
+.menu{display:grid;gap:9px}.menu>div+div{border-top:1px solid #ffffff1c;padding-top:10px}.menu .chips{gap:8px 7px}.menu .chips button{min-height:42px;padding:7px 12px;font-size:0.9062rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;border-radius:22px;background:linear-gradient(165deg,#fff8,#fff0 45%),var(--cream);color:var(--deep);font-weight:700;font-size:0.9375rem;line-height:1.15;box-shadow:0 2px 0 var(--cream2),0 4px 7px #0006}.chips button:active{transform:translateY(1px)}
+.ask{display:grid;gap:13px;padding:15px}.ask .chips button{background:#fff;box-shadow:0 2px 0 #d9bfa4}
+@media(max-width:430px){nav button{position:relative;font-size:0.8125rem;padding-inline:0}nav .num,nav .dot{position:absolute;right:4px;top:4px;margin:0}}
+@media(max-height:760px){.chips{gap:7px}.chips button{min-height:40px;padding:6px 12px;font-size:0.875rem}.menu{gap:7px}.menu>div+div{padding-top:7px}.menu .chips{gap:6px}.menu .chips button{min-height:38px;padding:5px 10px;font-size:0.8438rem}.talk p:nth-last-child(n+3){display:none}.news{top:5px;min-height:48px}}
 /* ---- motion ---- */
 @media(prefers-reduced-motion:no-preference){
 .rise{animation:rise .42s backwards var(--ease)}@keyframes rise{from{transform:translateY(12px);opacity:0}}
@@ -232,7 +255,7 @@ dialog[open]{animation:dlg .32s var(--ease)}@keyframes dlg{from{transform:transl
 .stampd{animation:stamp .3s backwards cubic-bezier(.5,0,.9,.6)}@keyframes stamp{from{transform:scale(2.6);opacity:0}70%{opacity:1}}
 .dock .bars{animation:drop .55s backwards cubic-bezier(.6,0,.9,.7)}@keyframes drop{from{transform:translateY(-112%)}}
 .dock.wait{animation:dread 2.1s ease-in}@keyframes dread{from{transform:scale(.88)}to{transform:none}}
-.bal.sh .bk{animation:b1 .5s backwards calc(var(--i)*.09s) ease-in-out}.bal.sh .y,.bal.sh .n{animation:b2 .5s backwards calc(var(--i)*.09s) ease-in-out}
+.bal.sh .bk{animation:b1 .5s backwards calc(var(--i)*.72s/max(8,var(--n,8))) ease-in-out}.bal.sh .y,.bal.sh .n{animation:b2 .5s backwards calc(var(--i)*.72s/max(8,var(--n,8))) ease-in-out}
 @keyframes b1{from{transform:none}to{transform:rotateY(180deg)}}@keyframes b2{from{transform:rotateY(-180deg)}}
 .bal:not(.sh){animation:pop .35s var(--ease)}.tk{animation:pop .45s var(--ease)}@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
 .score{animation:rise .5s backwards var(--ease)}
@@ -249,9 +272,10 @@ dialog[open]{animation:dlg .32s var(--ease)}@keyframes dlg{from{transform:transl
 @keyframes glow{0%{opacity:.72}38%{opacity:1}52%{opacity:.8}70%{opacity:.96}to{opacity:.86}}
 .logo{animation:logo 1.1s .1s backwards var(--ease)}@keyframes logo{from{translate:0 -120%}}
 .form{animation:rise .7s .25s backwards var(--ease)}
+#news.on .news{animation:news .42s var(--ease)}@keyframes news{from{transform:translateY(-26px);opacity:0}}.chat{animation:pop .45s var(--ease)}.talk p{animation:rise .34s backwards var(--ease)}
 .now{animation:nowp 2.2s infinite ease-in-out}@keyframes nowp{50%{box-shadow:inset 0 1px 0 #ffffffb0,0 5px 0 var(--e),0 0 0 6px #ffffff22,0 9px 14px #0007}}
 }
-@media(max-height:500px){main .grid{width:100%;grid-template-columns:repeat(8,1fr)}header .col{display:flex;align-items:center;gap:18px;padding-block:4px}.top{order:2;flex:none}.top em{display:none}.tracks{flex:1;margin-top:0}.tracks p{font-size:0.75rem;margin-bottom:3px}#scene{height:0!important;box-shadow:none}.verdict.stampd{top:8px}.flip{width:120px}.act{padding-block:6px 8px}}
+@media(max-height:500px){main .grid{width:100%;grid-template-columns:repeat(var(--n,8),1fr)}header .col{display:flex;align-items:center;gap:18px;padding-block:4px}.top{order:2;flex:none}.top em{display:none}.tracks{flex:1;margin-top:0}.tracks p{font-size:0.75rem;margin-bottom:3px}#scene{height:0!important;box-shadow:none}.verdict.stampd{top:8px}.flip{width:120px}.act{padding-block:6px 8px}}
 @media(orientation:landscape) and (max-height:450px) and (min-width:560px) and (pointer:coarse){body::after{content:"Turn your phone upright to play";position:fixed;inset:0;z-index:99;display:grid;place-items:center;font:400 1.75rem Limelight,Georgia,serif;background:#3a0817 url(art/damask.webp) 50% 0/150px 200px}}
 </style></head><body>
 <div id="app"></div>
@@ -277,35 +301,51 @@ const CH=[
  {n:'Mme Orlova',w:'the soprano',t:[1,0,0,1,0,1],s:'You can’t sing any more. A hidden gramophone does it for you.'},
  {n:'Col. Thorne',w:'the old soldier',t:[1,0,1,1,1,0],s:'Your medals came from a pawn shop.'},
  {n:'Miss Pike',w:'the governess',t:[1,1,0,0,0,0],s:'You were caught reading Lord Vesper’s private letters.'},
- {n:'Lady Voss',w:'the widow',t:[1,1,1,0,1,1],s:'You owed Lord Vesper more money than you could ever repay.'}];
-const BOTS=['Ash','Birdie','Cleo','Dex','Edie','Fitz','Gus','Hattie'];
+ {n:'Lady Voss',w:'the widow',t:[1,1,1,0,1,1],s:'You owed Lord Vesper more money than you could ever repay.'},
+ {n:'Mr Moss',w:'the gardener',t:[0,0,0,1,0,0],s:'Your prize-winning roses came from a shop in town.'},
+ {n:'Miss Okoro',w:'the painter',t:[0,1,1,0,1,0],s:'The portrait in the hall is your copy. You sold the real one.'},
+ {n:'M. Duval',w:'the gambler',t:[1,0,0,0,1,1],s:'You won your last three fortunes with marked cards.'},
+ {n:'Mrs Rao',w:'the mountaineer',t:[1,1,1,1,0,1],s:'You turned back a mile below the summit and never told anyone.'}];
+// Seats at the table, and how many of them are conspirators (one murderer, the rest accomplices).
+const MIN=8,MAX=12,CONS={8:3,9:3,10:4,11:4,12:4},cons=n=>CONS[n]||3;
+const sizeOf=S=>Math.max(MIN,Math.min(MAX,Math.max(S.size||MIN,S.seats.length)));
+// Ready-made whispers. {p} is a player, {t} is something you can see in a portrait.
+const SAY=['I’m a guest. Trust me.','I’m on your side.','Are you a guest?','Who do you suspect?','Who do you trust?','I suspect {p}.','I trust {p}.','Choose me as Deputy.','Vote yes.','Vote no.','What was your clue?','The murderer has {t}.','I have no clue yet.','Yes.','No.','I’m not sure.'];
+const W={guest:0,side:1,askGuest:2,askSus:3,askTrust:4,sus:5,trust:6,pickMe:7,yes:8,no:9,askClue:10,clue:11,noClue:12,Y:13,N:14,U:15},PER=6;
+const sayText=(w,name)=>SAY[w.m].replace('{p}',()=>name(w.x)).replace('{t}',()=>TRAITS[w.x>>1]?.[w.x&1]);
+const BOTS=['Ash','Birdie','Cleo','Dex','Edie','Fitz','Gus','Hattie','Ivy','Jonah','Kit','Lottie'];
 const POWER={2:'search',3:'lamp',4:'accuse',5:'accuse'};
 const AUTO={burned:7000,tally:6800,filed:10000,accused:8000};
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({phase:'lobby',seats:[],log:[],rec:[],round:0,gid:0});
+const fresh=()=>({phase:'lobby',size:MIN,wh:[],seats:[],log:[],rec:[],round:0,gid:0});
 const living=S=>S.seats.map((_,i)=>i).filter(i=>S.seats[i].alive);
 const nm=(S,i)=>S.seats[i].name;
-const log=(S,x,k)=>{S.log.push({r:S.round,x,k});if(S.log.length>80)S.log.shift()};
+const log=(S,x,k,r=S.round)=>{S.log.push({r,x,k,id:S.n=(S.n||0)+1});if(S.log.length>80)S.log.shift()};
 
 function addSeat(S,name,extra){
-  if(S.seats.length>=8)return -1;
+  if(S.seats.length>=MAX)return -1;
   name=String(name||'').replace(/\s+/g,' ').trim().slice(0,12)||'Guest';
   let n=name,k=2;while(S.seats.some(s=>s.name.toLowerCase()===n.toLowerCase()))n=name.slice(0,10)+' '+k++;
   S.seats.push({name:n,...extra});return S.seats.length-1;
 }
+// Who is in the house tonight: for fewer than 12, a mix in which no accessory is rare or everywhere.
+function cast(n){for(let k=0;;k++){const c=shuffle(CH.map((_,i)=>i)).slice(0,n);if(k>500||TRAITS.every((_,t)=>{const q=c.filter(i=>CH[i].t[t]).length;return q>2&&q<n-2}))return c}}
 function start(S){
-  for(const b of BOTS){if(S.seats.length>=8)break;if(!S.seats.some(s=>s.name===b))addSeat(S,b,{bot:true,fill:true})}
-  const roles=shuffle(['M','A','A','G','G','G','G','G']),chars=shuffle([0,1,2,3,4,5,6,7]);
+  const n=S.size=sizeOf(S);
+  for(const b of BOTS){if(S.seats.length>=n)break;if(!S.seats.some(s=>s.name===b))addSeat(S,b,{bot:true,fill:true})}
+  const k=cons(n),roles=shuffle(S.seats.map((_,i)=>i?i<k?'A':'G':'M')),chars=cast(n);
   S.seats.forEach((s,i)=>Object.assign(s,{role:roles[i],ch:chars[i],alive:true,clues:[],found:{},ready:!!s.bot,searched:false}));
-  Object.assign(S,{phase:'reveal',gid:Date.now(),round:0,genuine:0,forged:0,fails:0,turn:rnd(8),special:null,insp:null,dep:null,lastI:null,lastD:null,
-    votes:{},hand:[],deck:shuffle([...'GGGGGGFFFFFFFFFFF']),discard:[],log:[],rec:[],claims:[],filed:null,accused:null,win:null,why:'',noVeto:false});
+  Object.assign(S,{phase:'reveal',gid:Date.now(),round:0,genuine:0,forged:0,fails:0,turn:rnd(n),special:null,insp:null,dep:null,lastI:null,lastD:null,
+    votes:{},hand:[],deck:shuffle([...'GGGGGGFFFFFFFFFFF']),discard:[],log:[],rec:[],claims:[],wh:[],plan:null,filed:null,accused:null,win:null,why:'',noVeto:false});
   if(S.seats.every(s=>s.ready))round(S);
 }
 function round(S){
   if(S.special!=null){S.insp=S.special;S.special=null}
-  else{do S.turn=(S.turn+1)%8;while(!S.seats[S.turn].alive);S.insp=S.turn}
+  else{do S.turn=(S.turn+1)%S.seats.length;while(!S.seats[S.turn].alive);S.insp=S.turn}
   Object.assign(S,{phase:'nominate',round:S.round+1,dep:null,votes:{},hand:[],filed:null,accused:null,noVeto:false});
+  // now and then a bot has something to whisper to a person
+  const L=living(S),H=L.filter(i=>!S.seats[i].bot),B=L.filter(i=>S.seats[i].bot&&i!==S.insp);S.plan=H.length&&B.length&&Math.random()<.34?{by:pick(B),to:pick(H)}:null;
 }
 const eligible=S=>living(S).filter(j=>j!==S.insp&&j!==S.lastD&&(living(S).length<=5||j!==S.lastI));
 function targets(S){
@@ -335,8 +375,8 @@ function fail(S){
   if(S.fails>=3){S.fails=0;S.lastI=S.lastD=null;file(S,S.deck.pop(),true)}else round(S);
 }
 const was=(S,i)=>S.seats[i].name==='You'?'were':'was';
-function claimClue(S,i,c,v){
-  S.claims.push({by:i,c,v});log(S,`${nm(S,i)}: “The murderer has ${TRAITS[c][v?0:1]}.”`,'say');
+function claimClue(S,i,c,v,r){ // r: the round the clue was found in, which may be over by the time it is told
+  S.claims.push({by:i,c,v});log(S,`${nm(S,i)}: “The murderer has ${TRAITS[c][v?0:1]}.”`,'say',r);
 }
 function claimSearch(S,i,who,bad){
   S.claims.push({by:i,who,bad});log(S,`${nm(S,i)}: “I searched ${nm(S,who)}. They are a ${bad?'conspirator':'guest'}.”`,'say');
@@ -365,16 +405,25 @@ function tick(S){
   return false;
 }
 // A player's move. Returns true if it was legal and applied.
+const left=(S,i)=>PER-(S.wh??=[]).filter(w=>w.by===i&&w.r===S.round).length;
 function act(S,i,a){
   const s=S.seats[i];if(!s||!a||typeof a!=='object'||S.phase==='lobby'||S.phase==='over')return false;
   if(a.t==='claim'){
     const n=a.n;
-    if(a.k==='clue'){const c=s.clues[n];if(!c||c.told||!s.alive)return false;c.told=true;if(a.v===0||a.v===1)claimClue(S,i,c.c,a.v);return true}
+    if(a.k==='clue'){const c=s.clues[n];if(!c||c.told||!s.alive)return false;c.told=true;if(a.v===0||a.v===1)claimClue(S,i,c.c,a.v,c.r);return true}
     if(a.k==='search'){const f=s.found[n];if(!f||f.told||!s.alive)return false;f.told=true;if(a.v===0||a.v===1)claimSearch(S,i,+n,!!a.v);return true}
     return false;
   }
   if(S.phase==='reveal'){if(a.t!=='ready'||s.ready)return false;s.ready=true;if(S.seats.every(x=>x.ready))round(S);return true}
   if(!s.alive)return false;
+  if(a.t==='whisper'){ // a ready-made message to one person. Everyone learns who spoke to whom, never what was said
+    const o=S.seats[a.to],q=SAY[a.m];if(!Number.isInteger(a.to)||!Number.isInteger(a.m)||!o||!o.alive||a.to===i||!q||left(S,i)<1&&!s.bot)return false;
+    const w={id:S.n=(S.n||0)+1,r:S.round,by:i,to:a.to,m:a.m};
+    if(q.includes('{p}')){if(!Number.isInteger(a.x)||!S.seats[a.x])return false;w.x=a.x}
+    if(q.includes('{t}')){if(!Number.isInteger(a.x)||a.x<0||a.x>=TRAITS.length*2)return false;w.x=a.x}
+    if(s.bot){for(const k of S.wh)if(k.to===i&&k.by===a.to)k.re=true;if(S.plan?.by===i)S.plan=null}
+    S.wh.push(w);if(S.wh.length>240)S.wh.shift();return true;
+  }
   if(S.phase==='vote'){
     if(a.t!=='vote'||typeof a.yes!=='boolean'||i in S.votes)return false;
     S.votes[i]=a.yes;
@@ -425,7 +474,9 @@ function view(S,me,on){
     seats:S.seats.map((s,i)=>({name:s.name,bot:!!s.bot,fill:!!s.fill,ch:s.ch,alive:s.alive,on:!!s.bot||!on||on(i),
       done:S.phase==='reveal'?s.ready:S.phase==='vote'?i in S.votes:undefined,role:over?s.role:undefined})),
     bots:S.seats.some(s=>s.bot)};
+  v.ver=2;v.size=sizeOf(S);
   if(S.phase==='lobby')return v;
+  v.talk=(S.wh||[]).map(w=>({id:w.id,r:w.r,a:w.by,b:w.to}));v.wh=(S.wh||[]).filter(w=>w.by===me||w.to===me).map(({re,...w})=>w);v.left=left(S,me);
   v.role=m.role;v.clues=m.clues;v.found=m.found;
   if(m.role==='A')v.mates=S.seats.map((s,i)=>({i,role:s.role})).filter(x=>x.role!=='G'&&x.i!==me);
   if(S.phase==='vote')v.mine=S.votes[me];
@@ -441,23 +492,52 @@ function suspicion(S,me){
     const w=r.card==='F'?1:-.8;x[r.d]+=w;x[r.i]+=w*.75;
   }
   for(const c of S.claims)if('who' in c&&c.by!==me)x[c.who]+=(x[c.by]<.8?1.3:-.3)*(c.bad?1:-.7);
+  const seen=new Set();for(const w of S.wh||[])if(w.to===me&&(w.m===W.sus||w.m===W.trust)&&w.x!==me&&x[w.by]<.8){const k=w.by+'.'+w.m+'.'+w.x;if(!seen.has(k)){seen.add(k);x[w.x]+=w.m===W.sus?.4:-.3}}
   for(const j in s.found)x[j]=s.found[j].bad?9:-9;
   x[me]=-99;return x;
 }
 function murdererFit(S,me){
   const x=suspicion(S,me),t=x.slice();
+  const told=S.claims.concat((S.wh||[]).filter(w=>w.to===me&&w.m===W.clue).map(w=>({by:w.by,c:w.x>>1,v:w.x&1?0:1})).filter((w,i,L)=>L.findIndex(q=>q.by===w.by&&q.c===w.c)===i&&!S.claims.some(q=>q.by===w.by&&q.c===w.c)));
   S.seats.forEach((s,j)=>{
     const tr=CH[s.ch].t;
     for(const k of S.seats[me].clues)t[j]+=tr[k.c]===k.v?1:-20;
-    for(const c of S.claims)if('c' in c&&c.by!==me)t[j]+=(tr[c.c]===c.v?.8:-.8)*(x[c.by]<.6?1:-.2);
+    for(const c of told)if('c' in c&&c.by!==me)t[j]+=(tr[c.c]===c.v?.8:-.8)*(x[c.by]<.6?1:-.2);
     if(S.seats[me].found[j]&&!S.seats[me].found[j].bad||S.clear?.includes(j))t[j]-=50;
   });
   return t;
 }
+// What a bot whispers back. It knows only what its own seat knows, and it lies like anyone else.
+function answer(S,i,h,m,x){
+  const s=S.seats[i],good=s.role==='G',mate=s.role==='A'&&S.seats[h].role!=='G',f=suspicion(S,i),L=living(S).filter(j=>j!==i&&j!==h);
+  const most=L.slice().sort((a,b)=>f[b]-f[a])[0],least=L.slice().sort((a,b)=>f[a]-f[b])[0],clean=s.role==='A'?L.filter(j=>S.seats[j].role==='G'):L;
+  const w=(m,x)=>({t:'whisper',to:h,m,x}),sus=()=>good?f[most]>.5?w(W.sus,most):w(W.U):w(W.sus,clean.length?pick(clean):most);
+  const clue=()=>{const c=S.claims.filter(c=>c.by===i&&'c' in c).at(-1);return c?w(W.clue,c.c*2+(c.v?0:1)):w(W.noClue)};
+  if(m==null)return h===S.insp&&S.lastD!==i&&S.lastI!==i&&Math.random()<.6?w(W.pickMe):mate&&Math.random()<.7?w(W.side):pick([()=>w(W.guest),sus,()=>w(W.askSus),()=>w(W.askTrust),()=>s.clues.length?clue():w(W.askClue)])();
+  if(mate&&[W.guest,W.side,W.askGuest].includes(m))return w(W.side);
+  switch(m){
+    case W.guest:case W.side:return w(f[h]>1?W.U:W.guest);
+    case W.askGuest:return w(W.Y);
+    case W.askSus:return sus();
+    case W.askTrust:return w(W.trust,good?least:pick(L));
+    case W.sus:return w(x===i?W.N:!good&&S.seats[x]?.role!=='G'&&s.role==='A'?W.N:f[x]>.5?W.Y:f[x]<-.5?W.N:W.U);
+    case W.trust:return w(x===i?W.Y:f[x]>.5?W.N:f[x]<-.5?W.Y:W.U);
+    case W.pickMe:return w(f[h]>1?W.N:f[h]<.3?W.Y:W.U);
+    case W.yes:case W.no:return w(f[h]>1?W.U:W.Y);
+    case W.askClue:return clue();
+    case W.clue:{const c=s.clues.find(c=>c.c===x>>1);return w(good&&c?c.v===(x&1?0:1)?W.Y:W.N:W.U)}
+    default:return null;
+  }
+}
 function bot(S,i){
   const s=S.seats[i];if(!s||!s.bot)return null;
   if(S.phase==='reveal')return s.ready?null:{t:'ready'};
-  if(!s.alive)return null;
+  if(!s.alive||S.phase==='over')return null;
+  const ask=(S.wh||[]).filter(w=>w.to===i&&!w.re&&S.seats[w.by].alive&&!S.seats[w.by].bot).at(-1);
+  if(ask){const a=answer(S,i,ask.by,ask.m,ask.x);if(a)return a;for(const w of S.wh)if(w.to===i&&w.by===ask.by)w.re=true}
+  if(S.plan?.by===i&&S.phase==='nominate'){const h=S.seats[S.plan.to];if(h.alive&&!h.bot)return answer(S,i,S.plan.to)}
+  // requests whispered to this bot lately, as a nudge on its own judgement
+  const nudge=(m,j)=>(S.wh||[]).some(w=>w.to===i&&w.m===m&&w.r>=S.round-1&&(j==null||w.by===j)&&suspicion(S,i)[w.by]<1);
   const good=s.role==='G',knows=s.role==='A',low=(L,f)=>L.slice().sort((a,b)=>f[a]-f[b])[0];
   const noisy=k=>suspicion(S,i).map(v=>v+Math.random()*k),bad=j=>S.seats[j].role!=='G';
   if(S.phase==='vote'){
@@ -465,7 +545,8 @@ function bot(S,i){
     if(i===S.insp||i===S.dep)return{t:'vote',yes:true};
     if(knows){const e=bad(S.insp)||bad(S.dep);return{t:'vote',yes:Math.random()<(e?.9:.45)}}
     const x=suspicion(S,i),k=x[S.insp]*.8+x[S.dep]+(S.forged>=3?.4:0);
-    return{t:'vote',yes:k+Math.random()*1.2-.6<(S.fails===2?2.4:1.1)};
+    const kk=k+((S.wh||[]).some(w=>w.to===i&&w.r===S.round&&w.m===W.no&&x[w.by]<1)?.6:0)-((S.wh||[]).some(w=>w.to===i&&w.r===S.round&&w.m===W.yes&&x[w.by]<1)?.6:0);
+    return{t:'vote',yes:kk+Math.random()*1.2-.6<(S.fails===2?2.4:1.1)};
   }
   if(S.phase==='deputy'&&i===S.dep){
     const g=S.hand.indexOf('G'),f=S.hand.indexOf('F');
@@ -478,7 +559,7 @@ function bot(S,i){
     const L=eligible(S);
     if(knows){const m=L.find(j=>S.seats[j].role==='M'),mate=L.find(j=>S.seats[j].role==='A');
       if(S.forged>=3&&m!=null&&Math.random()<.6)return{t:'pick',n:m};if(mate!=null&&Math.random()<.35)return{t:'pick',n:mate}}
-    return{t:'pick',n:low(L,noisy(1.2))};
+    return{t:'pick',n:low(L,noisy(1.2).map((v,j)=>v-(nudge(W.pickMe,j)?1:0)))};
   }
   if(S.phase==='inspect'){
     const drop=good?'F':S.genuine>=4||S.forged>=3||Math.random()<(s.role==='M'?.4:.65)?'G':'F',n=S.hand.indexOf(drop);return{t:'card',n:n<0?0:n};
@@ -494,7 +575,7 @@ function bot(S,i){
   }
   return null;
 }
-return{TRAITS,CLUES,CH,AUTO,POWER,fresh,addSeat,start,act,tick,view,bot,living};
+return{MIN,MAX,CONS,cons,SAY,W,PER,sayText,TRAITS,CLUES,CH,AUTO,POWER,fresh,addSeat,start,act,tick,view,bot,living};
 })();
 if(typeof module!=='undefined')module.exports=E;
 </script>
@@ -655,6 +736,7 @@ const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toStrin
 
 // ---------- Pictures: paper sets built and lit in 3D, shown here as layered images ----------
 const ic={
+  chat:'<path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17h-8.5L6.500 21.500V17H4a1.5 1.500 0 0 1-1.500-1.500V6A1.500 1.500 0 0 1 4 4.500z" fill="currentColor"/><path d="M7.500 10.800h.01M12 10.800h.01M16.500 10.800h.01" stroke="var(--dot,#2a0611)" stroke-width="2.600" stroke-linecap="round"/>',
  tick:'<path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
  cross:'<path d="M5.500 5.500l13 13M18.500 5.500l-13 13" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
  on:'<path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
@@ -677,7 +759,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)');
 // fetch the artwork ahead of time so nothing pops in mid-scene
 let warmed=false;const kept=[];
 function warm(){if(warmed)return;warmed=true;
-  const L=[...Array.from({length:8},(_,i)=>'c'+i),'G','F','back','rG','rA','rM','sg','sf','lamp','quill','eye','key','lan','skull','curtain','damask'];
+  const L=[...Array.from({length:12},(_,i)=>'c'+i),'G','F','back','rG','rA','rM','sg','sf','lamp','quill','eye','key','lan','skull','curtain','damask'];
   for(const k in SETS)L.push('s-'+k,...SETS[k][0].map(l=>`s-${k}-${l.split(' ')[0]}`));
   let i=0;const next=()=>{if(i>=L.length)return;const m=new Image();m.onload=m.onerror=next;m.src=`art/${L[i++]}.webp`;kept.push(m)};for(let k=0;k<4;k++)next()}
 
@@ -754,14 +836,19 @@ let lastKey='',netUp=true,holdT=0;
 const notes=()=>store.get('notes.'+v.gid)||{};
 
 function say(h){dlg.innerHTML=`<div>${h}<button class="b" data-a="close">Close</button></div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
-const RULES=`<h2>How to play</h2>
-<p>Lord Vesper is dead in a snowed-in house. Among the eight of you are <b>five guests</b> and <b>three conspirators</b>: one murderer and two accomplices. The accomplices know who the murderer is. The murderer doesn’t know who is helping.</p>
-<div class="pair"><div>${cardImg('rG')}5 guests</div><div>${cardImg('rA')}2 accomplices</div><div>${cardImg('rM')}1 murderer</div></div>
+const NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const sz=()=>v?.seats?.length>7&&v.phase!=='lobby'?v.seats.length:v?.size||8,mob=()=>{const n=sz(),k=E.cons(n);return{n,k,g:n-k,a:k-1}};
+const trio=()=>{const m=mob();return`<div class="pair"><div>${cardImg('rG')}${m.g} guests</div><div>${cardImg('rA')}${m.a} accomplices</div><div>${cardImg('rM')}1 murderer</div></div>`};
+const RULES=()=>{const m=mob();return`<h2>How to play</h2>
+<p>Lord Vesper is dead in a snowed-in house. Among the ${NUM[m.n]} of you are <b>${NUM[m.g]} guests</b> and <b>${NUM[m.k]} conspirators</b>: one murderer and ${NUM[m.a]} accomplices. The accomplices know who the murderer is. The murderer doesn’t know who is helping.</p>
+${trio()}
+<p class="dim small">8 to 12 can play. With 8 or 9 there are 3 conspirators, with 10 or more there are 4. Bots fill any empty chairs.</p>
 <h3>How to win</h3><ul><li><b>Guests</b> win with 5 genuine evidence cards, or by accusing the murderer.</li><li><b>Conspirators</b> win with 6 forged cards. Once 3 are on file, they also win if the murderer is voted in as Deputy. Any other Deputy voted in after that is cleared: not the murderer, though perhaps an accomplice.</li></ul>
 <h3>Each round</h3><ol><li><b>Choose.</b> The Inspector picks a Deputy. The job of Inspector moves round the table each round. The last pair who served can’t be picked.</li><li><b>Vote.</b> Argue, then everyone votes in secret. The table sees the totals, never who voted which way. More than half must say yes. After three failed votes in a row, a random card goes on the board.</li><li><b>Evidence.</b> The Inspector secretly draws 3 cards, burns 1 and passes 2. The Deputy burns 1 and files the other.</li><li><b>Result.</b> Everyone sees the filed card. Ask both players what they held. Anyone may lie, but never show your screen.</li></ol>
-<h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about the murderer. Each clue is about one of six things you can see in the portraits: a hat, spectacles, a red scarf, a pipe, a white flower or a walking cane. Exactly four people have each one, so put a few clues together and one person is left. Any Deputy may lie about their clue.</p>
+<h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about the murderer. Each clue is about one of six things you can see in the portraits: a hat, spectacles, a red scarf, a pipe, a white flower or a walking cane. Roughly half the table has each one, so put a few clues together and one person is left. Any Deputy may lie about their clue.</p>
+<h3>Whispers</h3><p>In the Whisper tab you can send one player a ready-made message. Only they can read it, but everyone sees that the two of you are secretly talking.</p>
 <h3>When forgeries pile up</h3><ul><li><b>2nd:</b> the Inspector secretly learns one player’s side.</li><li><b>3rd:</b> the Inspector picks the next Inspector.</li><li><b>4th and 5th:</b> the Inspector must accuse someone, who is then out of the game.</li><li><b>After the 5th:</b> a Deputy may ask to burn both cards. If the Inspector agrees, it counts as a failed vote.</li></ul>
-<p class="dim">The deck holds 6 genuine cards and 11 forged ones, so honest pairs sometimes have no choice.</p>`;
+<p class="dim">The deck holds 6 genuine cards and 11 forged ones, so honest pairs sometimes have no choice.</p>`};
 
 // ---------- Title: seven planes of paper that slide against each other, with snow between ----------
 const sndOn=()=>store.get('sound')??(mode==='host'||mode==='solo');
@@ -794,7 +881,7 @@ function home(){
   const c=/^#[a-z]{4}$/i.test(location.hash)?location.hash.slice(1).toUpperCase():'',j=ui.joining||c;
   shell(`${err?`<p class="err" role="alert">${esc(err)}</p>`:''}
   <label for="name">Your name<input id="name" maxlength="12" autocomplete="off" value="${esc(myName)}"></label>
-  ${inClaude?`<button class="b red" data-a="solo">Play against seven bots</button><p class="small">Playing across eight phones needs this file on an ordinary web address. This preview runs the solo game only.</p>`
+  ${inClaude?`<button class="b red" data-a="solo">Play against bots</button><p class="small">Playing across phones needs this file on an ordinary web address. This preview runs the solo game only.</p>`
   :j?`<label for="code">Room code<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(c)}"></label><button class="b red" data-a="join">Join the game</button>`
   :`<button class="b red" data-a="host">Host a game</button><button class="b" data-a="showjoin">Join with a code</button>`}
   <div class="${inClaude?'':'two'}">${inClaude?'':j?'<button class="b low" data-a="back">Back</button>':'<button class="b low" data-a="solo">Practise solo</button>'}<button class="b low" data-a="rules">How to play</button></div>
@@ -820,9 +907,9 @@ function render(){
   draw(k);
 }
 function draw(k){
-  if(!v)return;v.clear??=[];
+  if(!v)return;v.clear??=[];v.log??=[];
   if(v.phase==='lobby'){lastKey=k;return lobby()}
-  if(k!==lastKey){lastKey=k;ui.sel=null;ui.small=false;if(v.phase==='reveal'){ui.tab='table';ui.peeked=false}
+  if(k!==lastKey){lastKey=k;ui.sel=null;ui.small=false;if(v.phase==='reveal'){ui.tab='table';ui.peeked=false;ui.to=ui.arg=null}
     if(myTurn()){if(ui.tab!=='table')ui.tab='table';try{navigator.vibrate?.(120)}catch{}}
     if(v.phase==='over')ui.tab='table';ui.top=true;
     // hold back the result for a moment, then show it with its sound
@@ -834,7 +921,7 @@ function draw(k){
           if(v.phase==='filed'&&(hints()||untold()))holdT=setTimeout(()=>{if(v?.phase==='filed')carry('.flip',()=>{ui.small=true;render()})},950*speed())},{tally:1080,filed:720,accused:560}[v.phase]*speed())},hold*speed())}
     else Snd.fx({nominate:'lamp',vote:'vote',inspect:'paper',deputy:'paper',veto:'burn',search:'door',lamp:'lamp',accuse:'turn',over:v.win}[v.phase]);
     Snd.mood(v.phase==='over'?'title':'game',v.forged)}
-  if(!$('#game')){app.className='';app.innerHTML='<h1 class="vh">Vesper Hall</h1><p id="live" class="vh" aria-live="polite"></p><div id="off"></div><header id="game"></header><main><div id="scene"></div><div class="col" id="body"></div></main><div class="act"><div class="col" id="acts"></div></div><nav id="tabs"></nav>';for(const k in was)delete was[k];warm()}
+  if(!$('#game')){app.className='';app.innerHTML='<h1 class="vh">Vesper Hall</h1><p id="live" class="vh" aria-live="polite"></p><div id="off"></div><header id="game"></header><div id="news" role="status"></div><main><div id="scene"></div><div class="col" id="body"></div></main><div class="act"><div class="col" id="acts"></div></div><nav id="tabs"></nav>';for(const k in was)delete was[k];warm()}
   put('#off',netUp?'':`<div class="offline" role="status">${mode==='join'?'Reconnecting. Is the host’s screen on?':'Reconnecting to the other phones…'}</div>`);
   const hid=v.phase==='filed'?v.filed.card:'',gN=v.genuine-(ui.late&&hid==='G'),fN=v.forged-(ui.late&&hid==='F'),F=['','eye','lan','key','key','skull'];
   const slot=(c,n,on,i)=>`<span class="sl" data-k="${c}${n}">${i&&!on?pic(i,'','data-k="i"'):''}${on?pic(c==='g'?'sg':'sf',`seal ${!ui.late&&hid===(c==='g'?'G':'F')&&n===on-1?'new':''}`,'data-k="s"'):''}</span>`;
@@ -843,9 +930,11 @@ function draw(k){
   const table=ui.tab==='table',mine=myTurn(),p=v.phase;app.classList.toggle('mine',table&&mine);app.classList.toggle('hints',hints());
   const SC={reveal:'hall',nominate:'hall',lamp:'hall',vote:'votes',tally:'votes',inspect:'study',deputy:'study',veto:'study',burned:'study',filed:'study',search:'door',searched:'door',accuse:'cellar',accused:'cellar',over:v.win}[p];
   setScene(table&&!(p==='reveal'&&!v.seats[v.me].done)?SC:'');
-  const t=table?stage():ui.tab==='suspects'?[suspects(),'']:ui.tab==='record'?[record(),'']:[role(),''];
+  const n=v.seats.length;app.style.setProperty('--n',n);app.classList.toggle('big',n>8);app.classList.toggle('huge',n>10);
+  news();if(ui.tab==='whisper'&&ui.to!=null&&canTalk()){const R=readTo(),top=Math.max(0,...v.wh.filter(w=>w.by===ui.to).map(w=>w.id));if(top>(R[ui.to]||0))store.set('read.'+v.gid,{...R,[ui.to]:top})}
+  const t=table?stage():ui.tab==='suspects'?[suspects(),'']:ui.tab==='whisper'?[whisper(),'']:ui.tab==='record'?[record(),'']:[role(),''];
   put('#body',t[0]);put('#acts',t[1]);
-  put('#tabs',[['table','Table'],['suspects','Suspects'],['record','Record'],['role','My role']].map(x=>`<button data-a="tab" data-n="${x[0]}" aria-current="${ui.tab===x[0]}">${x[1]}${x[0]==='suspects'&&v.bots&&alive()&&v.clues.some(c=>!c.told)?'<i class="dot" title="A clue you have not told"></i>':''}</button>`).join(''));
+  put('#tabs',[['table','Table'],['suspects','Suspects'],...(v.ver>1?[['whisper','Whisper']]:[]),['record','Record'],['role','My role']].map(x=>`<button data-a="tab" data-n="${x[0]}" aria-current="${ui.tab===x[0]}">${x[1]}${x[0]==='suspects'&&alive()&&v.clues.some(c=>!c.told)?'<i class="dot" title="A clue you have not told"></i>':x[0]==='whisper'&&unread()?`<i class="num">${unread()}</i>`:''}</button>`).join(''));
   if(ui.top){$('main').scrollTop=0;ui.top=false}
   // say what changed to a screen reader, and keep a keyboard player's place
   const hd=$('#body h2'),say=hd?hd.textContent+'. '+(hd.nextElementSibling?.textContent||'')+' '+($('#body .tip')?.textContent||''):'';if(hd&&table&&say!==$('#live').textContent)$('#live').textContent=say;
@@ -868,17 +957,18 @@ const next=()=>mode!=='join'&&!ui.late?`<button class="b ${mode==='solo'&&hints(
 function grid(targets){
   const over=v.phase==='over',lit=!over&&v.phase!=='reveal',nts=notes(),accs=v.phase==='accuse'&&my(v.insp);
   return `<div class="grid ${over?'over':''}" data-k="grid">${v.seats.map((s,i)=>{
-    const can=targets&&targets.includes(i),x=[];
+    const can=targets&&targets.includes(i),x=[],wh=!targets&&canTalk()&&!my(i)&&s.alive;
     if(lit&&s.alive&&i===v.insp)x.push('<span class="tk" data-k="lamp">Inspector</span>');if(lit&&s.alive&&i===v.dep)x.push('<span class="tk q" data-k="quill">Deputy</span>');
     if(!s.alive)x.push('<span class="bars" data-k="bars"></span>');
     if(v.phase==='vote'&&s.done&&s.alive)x.push('<span class="bal" data-k="bal"><span class="bk" data-k="b"></span></span>');
     if(s.on===false)x.push('<b class="tag x" data-k="tag">Away</b>');else if(!s.alive)x.push('<b class="tag" data-k="tag">Out</b>');else if(v.phase==='reveal'&&s.done)x.push('<b class="tag" data-k="tag">Ready</b>');
+    if(s.alive&&talking(i))x.push(`<span class="chat" data-k="chat" title="Secretly talking">${icon('chat')}</span>`);
     const nk=['✓','?','!'][nts[i]],ruled=accs&&(v.clear.includes(i)||v.clues.some(q=>E.CH[s.ch].t[q.c]!==q.v)),mk=!lit||!s.alive?'':ruled&&!my(i)?'<b>Ruled out</b>':(v.clear.includes(i)?'<b>Cleared</b>':'')+(nk&&!my(i)?`<b class="n${nts[i]}">${nk}</b>`:'');
     if(mk)x.push(`<span class="mks" data-k="mk">${mk}</span>`);
     const role=lit&&i===v.insp?', Inspector':lit&&i===v.dep?', Deputy':'';
     const h=`<div class="pic">${face(s.ch)}${x.filter(q=>!q.includes('tk')).join('')}</div>${x.filter(q=>q.includes('tk')).join('')}<span>${my(i)?'You':esc(s.name)}</span><small>${over?RN[s.role]:E.CH[s.ch].n}</small>${role?`<span class="vh">${role}</span>`:''}`;
     const cls=`p ${over?s.role==='M'?'mur':s.role==='A'?'acc':'':''} ${my(i)?'me':''} ${s.alive?'':'out'} ${targets&&!can?'no':''} ${ui.sel===i&&can?'sel':''}`;
-    return targets?`<button class="${cls}" data-k="p${i}" data-a="sel" data-n="${i}" ${can?'':'disabled'} aria-pressed="${ui.sel===i}">${h}</button>`:`<div class="${cls}" data-k="p${i}">${h}</div>`}).join('')}</div>`;
+    return targets?`<button class="${cls}" data-k="p${i}" data-a="sel" data-n="${i}" ${can?'':'disabled'} aria-pressed="${ui.sel===i}">${h}</button>`:wh?`<button class="${cls} pk" data-k="p${i}" data-a="wto" data-n="${i}" aria-label="${esc(s.name)}, ${E.CH[s.ch].n}${role}. Whisper to them">${h}</button>`:`<div class="${cls}" data-k="p${i}">${h}</div>`}).join('')}</div>`;
 }
 // the ballots come out of the urn in one sorted row, so their order says nothing about who cast them
 const ballots=(y,n)=>`<div class="bals" data-k="bals" aria-hidden="true">${Array.from({length:y+n},(_,i)=>`<span class="bal ${ui.hold?'':'sh'}" data-k="u${i}" style="--i:${i}"><span class="bk" data-k="b"></span>${ui.hold?'':`<span class="${i<y?'y':'n'}" data-k="v">${icon(i<y?'tick':'cross')}</span>`}</span>`).join('')}</div>`;
@@ -888,10 +978,14 @@ function hand(){return `<div class="cards deal" ${key().replace('="','="c')}>${v
 function clueNote(all){ // the freshest untold clue; on the Suspects page, any that has not been told
   const n=v.clues.length-1,c=v.clues[n];
   if(!c||!all&&(v.round!==c.r||c.told))return'';
-  return `<div class="note clue rise" data-k="clue${n}"><b>Only you know this. Hide your screen.</b><span>${E.CLUES[c.c][c.v?0:1]}</span>${v.bots&&alive()&&!c.told?`<span class="small">Say it aloud, or lie. To tell the bots too:</span><div class="two"><button class="b" data-a="claim" data-k="clue" data-n="${n}" data-v="1">“${E.TRAITS[c.c][0]}”</button><button class="b" data-a="claim" data-k="clue" data-n="${n}" data-v="0">“${E.TRAITS[c.c][1]}”</button></div>`:c.told?'':'<span class="small">Tell the table the truth, or lie. It stays in your Suspects tab.</span>'}</div>`;
+  return `<div class="note clue rise" data-k="clue${n}"><b>Only you know this. Hide your screen.</b><span>${E.CLUES[c.c][c.v?0:1]}</span>${alive()&&!c.told?`<span class="small">${c.r<v.round?`From round ${c.r}. `:''}Tell everyone now. The truth, or a lie:</span><div class="two"><button class="b" data-a="claim" data-k="clue" data-n="${n}" data-v="1">“${E.TRAITS[c.c][0]}”</button><button class="b" data-a="claim" data-k="clue" data-n="${n}" data-v="0">“${E.TRAITS[c.c][1]}”</button></div>`:''}</div>`;
 }
-function said(){const L=v.log.map((l,i)=>({...l,i})).filter(l=>l.k==='say'&&v.round-l.r<=1).slice(-1);return L.map(l=>{const w=v.seats.findIndex(s=>l.x.startsWith(s.name+': “'));return `<div class="note say rise d1" data-k="say${l.r}${esc(l.x)}">${w<0?'<span></span>':face(v.seats[w].ch)}<span>${esc(l.x)}</span></div>`}).join('')}
+const talker=l=>v.seats.findIndex(s=>l.x.startsWith(s.name+': “'));
+function said(){ // what was claimed this round. Between rounds, the last round's claim stays up, labelled as such
+  const old=v.phase==='nominate'||v.phase==='accuse',L=v.log.filter(l=>l.k==='say'&&(l.r===v.round||old&&v.round-l.r===1)).slice(-1);
+  return L.map(l=>{const w=talker(l);return `<div class="note say rise d1" data-k="say${l.r}${esc(l.x)}">${w<0?'<span></span>':face(v.seats[w].ch)}<span>${l.r===v.round?'':`<small>Round ${l.r}</small> `}${esc(l.x)}</span></div>`}).join('')}
 // the last few things on file, for whoever is waiting
+const list=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L.at(-1),few=L=>L.length>5?`${L.slice(0,4).join(', ')} and ${L.length-4} others`:L.join(', ');
 const LK={G:'sg',F:'sf',big:'lan'};
 function recent(){const L=v.log.filter(l=>l.k!=='say').slice(-2).reverse();return L.length?`<div class="log" data-k="log">${L.map(l=>`<p data-k="l${l.r}${esc(l.x)}">${pic(LK[l.k]||'lamp')}<span>${esc(l.x)}</span></p>`).join('')}</div>`:''}
 // ---------- Guidance: what is going on, what to do, and why. Nothing here may depend on a player's role, because neighbours can see it ----------
@@ -901,9 +995,9 @@ const H=(h,p,t,who)=>T(h,hints()&&t?'':p)+tip(t,who);
 const nth=n=>['','1st','2nd','3rd','4th','5th','6th'][n];
 const STEP={reveal:'Your secret role',nominate:'Step 1 of 4: choose',vote:'Step 2 of 4: secret vote',tally:'Step 2 of 4: secret vote',inspect:'Step 3 of 4: evidence',deputy:'Step 3 of 4: evidence',veto:'Step 3 of 4: evidence',burned:'Step 4 of 4: result',filed:'Step 4 of 4: result',search:'Extra step: a search',searched:'Extra step: a search',lamp:'Extra step: Inspector',accuse:'Extra step: accuse',accused:'Extra step: accuse',over:'The end'};
 const BRIEF=[
-  ()=>`<h2>Someone here is a murderer</h2><p class="dim">Lord Vesper is dead and the eight of you are snowed in.</p><div class="paper bf"><div class="pair"><div>${cardImg('rG')}5 guests</div><div>${cardImg('rA')}2 accomplices</div><div>${cardImg('rM')}1 murderer</div></div><p><b>Guests</b> must find the murderer, but don’t know who anyone is.</p><p><b>The murderer and accomplices</b> are the conspirators. They lie and try to get away with it.</p></div>`,
-  ()=>`<h2>Each round has four steps</h2><div class="paper bf"><ol class="st"><li>${pic('lamp')}<span><b>Choose.</b> The Inspector picks a Deputy. Everyone gets a turn as Inspector.</span></li><li>${pic('quill')}<span><b>Vote.</b> Everyone secretly says yes or no to the pair. If 3 votes in a row fail, a random card goes on the board.</span></li><li>${pic('back')}<span><b>Evidence.</b> The Inspector draws 3 cards and burns 1. The Deputy burns 1 of the 2 left.</span></li><li>${pic('G')}<span><b>Result.</b> The last card goes on the board. If it is genuine, the Deputy gets a secret clue.</span></li></ol></div>`,
-  ()=>`<h2>How it ends</h2><div class="paper bf"><div class="win">${cardImg('G')}<p><b>Guests win</b> with 5 genuine cards, or by accusing the murderer.</p></div><div class="win">${cardImg('F')}<p><b>Conspirators win</b> with 6 forged cards. After the 3rd, they also win if the murderer is voted in as Deputy.</p></div></div><p class="dim">Talk all the time. Anyone may lie, but never show your screen. Tap the board at the top to see what each space means.</p>`];
+  ()=>`<h2>Someone here is a murderer</h2><p class="dim">Lord Vesper is dead and the ${NUM[sz()]} of you are snowed in.</p><div class="paper bf">${trio()}<p><b>Guests</b> must find the murderer, but don’t know who anyone is.</p><p><b>The murderer and accomplices</b> are the conspirators. They lie and try to get away with it.</p></div>`,
+  ()=>`<h2>Each round has four steps</h2><div class="paper bf"><ol class="st"><li>${pic('lamp')}<span><b>Choose.</b> The Inspector picks a Deputy. The job then moves round the table.</span></li><li>${pic('quill')}<span><b>Vote.</b> Everyone secretly says yes or no to the pair. If 3 votes in a row fail, a random card goes on the board.</span></li><li>${pic('back')}<span><b>Evidence.</b> The Inspector draws 3 cards and burns 1. The Deputy burns 1 of the 2 left.</span></li><li>${pic('G')}<span><b>Result.</b> The last card goes on the board. If it is genuine, the Deputy gets a secret clue.</span></li></ol></div>`,
+  ()=>`<h2>How it ends</h2><div class="paper bf"><div class="win">${cardImg('G')}<p><b>Guests win</b> with 5 genuine cards, or by accusing the murderer.</p></div><div class="win">${cardImg('F')}<p><b>Conspirators win</b> with 6 forged cards. After the 3rd, they also win if the murderer is voted in as Deputy.</p></div></div><p class="dim">Talk all the time. Anyone may lie, but never show your screen. To say something to just one player, whisper: tap their picture or open the Whisper tab. The table sees who is whispering, but not what they say.</p>`];
 const briefing=()=>hints()?ui.brief??(store.get('briefed')?3:0):3;
 // what each space on the board means
 const legend=()=>{const f=v?.forged||0,r=(n,i,t)=>`<li class="${f+1===n?'nx':''}">${i?pic(i):'<i></i>'}<span><b>${nth(n)}</b> ${t}${f+1===n?' <em>Next</em>':''}</span></li>`;
@@ -924,7 +1018,7 @@ function stage(){
   if(p==='reveal'){
     const d=v.seats[v.me].done,w=v.seats.filter(s=>!s.done).map(s=>esc(s.name)),b=briefing();
     if(!d&&b<3)return[`<div class="brief rise" data-k="br${b}">${BRIEF[b]()}</div>`,`${b<2?`<div class="two"><button class="b low" data-a="brief" data-n="3">Skip</button><button class="b now" data-a="brief" data-n="${b+1}">Next (${b+1} of 3)</button></div>`:'<button class="b now" data-a="brief" data-n="3">Show me my role</button>'}`];
-    return[T(d?'Waiting for the others':'Read your secret role',d?'Still reading: '+w.join(', '):'Make sure nobody can see your screen. You can read it again at any time under My role.')+(d?grid():role()),
+    return[T(d?'Waiting for the others':'Read your secret role',d?'Still reading: '+few(w):'Make sure nobody can see your screen. You can read it again at any time under My role.')+(d?grid():role()),
       d?'':ui.peek?'<button class="b low" data-k="hold" data-hold="1">Let go to hide it</button>':ui.peeked?'<button class="b now" data-k="ready" data-a="ready">I know my role</button>':'<button class="b now" data-k="hold" data-hold="1">Press and hold to see your role</button>'];
   }
   const out='<p class="note red" data-k="out">You are out of the game, but you still win if your side wins. Please keep quiet until the end.</p>',
@@ -937,7 +1031,7 @@ function stage(){
     return[see(`${N(I)} is the Inspector`,`They are choosing a Deputy.${fl}`,`${N(I)} is choosing a Deputy. Say who you trust, or ask to be picked.`)+said()+grid()+past(),''];
   }
   if(p==='vote'){
-    const left=v.seats.filter(s=>s.alive&&!s.done).map(s=>esc(s.name)),h=my(I)?`You, with ${N(D)} as Deputy?`:my(D)?`${N(I)}, with you as Deputy?`:`${N(I)}, with ${N(D)} as Deputy?`,wait2=`Still to vote: ${left.join(', ')}`;
+    const left=v.seats.filter(s=>s.alive&&!s.done).map(s=>esc(s.name)),h=my(I)?`You, with ${N(D)} as Deputy?`:my(D)?`${N(I)}, with you as Deputy?`:`${N(I)}, with ${N(D)} as Deputy?`,wait2=`Still to vote: ${few(left)}`;
     if(v.mine!=null||!alive())return[see(h,wait2,`${wait2}. A red card means that player has voted. Nobody sees how.`)+grid(),''];
     const clr=v.clear.includes(D),blind=v.fails===2?' If it fails, a random card goes on the board.':'',mineP=my(I)||my(D),first=!v.rec.some(q=>q.card||q.auto);
     return[H(h,F3?`Careful. If ${W(D)} ${are(D)} the murderer and the vote passes, the conspirators win.`:v.fails===2?'Careful. If this vote fails, a random card goes on the board.':'Do you trust them with the evidence?',
@@ -985,7 +1079,7 @@ function stage(){
   if(p==='searched'){
     const x=v.accused;if(!my(I))return[see(`${N(I)} searched ${W(x)}`,'Ask what they found. Decide if you believe it.',my(x)?`${N(I)} now knows your side. Listen to what they tell the others.`:`${N(I)} now knows ${N(x)}’s side. Ask what they found, but remember they may lie.`)+said()+grid(),''];
     const f=v.found[x];
-    return[T(`${N(x)} is ${f.bad?'a conspirator':'a guest'}`,f.bad?'That could be an accomplice or the murderer.':'You can trust them with the evidence.')+`<div class="dock paper ${v.bots&&!f.told?'sm':''}" data-k="dock"><div class="pic">${face(v.seats[x].ch)}</div><span class="stampd ${f.bad?'bad':'ok'}">${f.bad?'Conspirator':'Guest'}</span></div><div class="note ${f.bad?'red':''}"><b>Only you know this. Hide your screen.</b><span class="small">Tell the table what you found, or lie.${v.bots&&!f.told?' To tell the bots too:':''}</span>${v.bots&&!f.told?`<div class="two"><button class="b" data-a="claim" data-k="search" data-n="${x}" data-v="0">“Guest”</button><button class="b" data-a="claim" data-k="search" data-n="${x}" data-v="1">“Conspirator”</button></div>`:''}</div>`,'<button class="b" data-a="done">Continue</button>'];
+    return[T(`${N(x)} is ${f.bad?'a conspirator':'a guest'}`,f.bad?'That could be an accomplice or the murderer.':'You can trust them with the evidence.')+`<div class="dock paper ${!f.told&&alive()?'sm':''}" data-k="dock"><div class="pic">${face(v.seats[x].ch)}</div><span class="stampd ${f.bad?'bad':'ok'}">${f.bad?'Conspirator':'Guest'}</span></div><div class="note ${f.bad?'red':''}"><b>Only you know this. Hide your screen.</b><span class="small">${!f.told&&alive()?'Tell everyone what you found, or lie:':'You have told the table.'}</span>${!f.told&&alive()?`<div class="two"><button class="b" data-a="claim" data-k="search" data-n="${x}" data-v="0">“Guest”</button><button class="b" data-a="claim" data-k="search" data-n="${x}" data-v="1">“Conspirator”</button></div>`:''}</div>`,'<button class="b" data-a="done">Continue</button>'];
   }
   if(p==='lamp')return my(I)?[H('Choose the next Inspector','They choose a Deputy next round.','The person you pick is Inspector next round. After that, turns carry on round the table.')+grid(v.targets),conf(sel==null?'Choose a player':`Make ${N(sel)} Inspector`)]
     :[see(`${N(I)} picks the next Inspector`,'They choose who leads the next round.',`${N(I)} chooses who is Inspector next round. Say who you would trust with it.`)+grid(),''];
@@ -1007,8 +1101,63 @@ function role(){ // every role is printed on the same card, so its colour gives 
   if(open)ui.shown=1;else if(ui.shown===1)ui.shown=Date.now();const full=open||Date.now()-(ui.shown||0)<560;if(!open&&full)setTimeout(()=>{if(v&&!ui.peek)render()},600);
   return `<button class="role ${open?'open':''}" data-k="role" data-hold="1" aria-label="${open?'':'Hold to see your secret role'}"><span class="fr paper" aria-hidden="${open}">${face(v.seats[v.me].ch)}<strong>${c.n}</strong><span class="t">You are ${c.w}.</span><span class="hint">Hold here to see your secret role</span></span>
   <span class="bk paper ${full?r:''}" aria-hidden="${!open}">${full?`${cardImg('r'+r)}<strong>${r==='M'?'You are the murderer':r==='A'?'You are an accomplice':'You are a guest'}</strong>
-  <span class="t">${r==='M'?'Two accomplices are helping you, but you don’t know who. Get 6 forgeries filed, or become Deputy once 3 are on file.':r==='A'?'Protect the murderer. Get 6 forgeries filed, or get the murderer made Deputy once 3 are on file.':'Find the murderer. File 5 genuine pieces of evidence, or accuse the right person.'}</span>
-  ${v.mates?`<span class="t">${v.mates.map(m=>`<b>${N(m.i)}</b> is ${m.role==='M'?'the murderer':'the other accomplice'}.`).join('<br>')}</span>`:''}<span class="t small">${v.phase==='reveal'||v.phase==='over'||!hints()?`Just for fun, your character’s secret: ${c.s}`:`<b>Advice for now:</b> ${advice()}`}</span>`:''}</span></button>`;
+  <span class="t">${r==='M'?`${cap(NUM[mob().a])} accomplices are helping you, but you don’t know who. Get 6 forgeries filed, or become Deputy once 3 are on file.`:r==='A'?'Protect the murderer. Get 6 forgeries filed, or get the murderer made Deputy once 3 are on file.':'Find the murderer. File 5 genuine pieces of evidence, or accuse the right person.'}</span>
+  ${v.mates?`<span class="t">${v.mates.filter(m=>m.role==='M').map(m=>`<b>${N(m.i)}</b> is the murderer.`).join('')}<br>${(L=>`<b>${list(L)}</b> ${L.length>1?'are the other accomplices':'is the other accomplice'}.`)(v.mates.filter(m=>m.role==='A').map(m=>N(m.i)))}</span>`:''}<span class="t small">${v.phase==='reveal'||v.phase==='over'||!hints()?`Just for fun, your character’s secret: ${c.s}`:`<b>Advice for now:</b> ${advice()}`}</span>`:''}</span></button>`;
+}
+// ---------- Whispers: ready-made messages to one player. The table sees who talks to whom, never the words ----------
+const canTalk=()=>v.ver>1&&!['lobby','reveal','over'].includes(v.phase)&&alive();
+const readTo=()=>store.get('read.'+v.gid)||{},unread=i=>(v.wh||[]).filter(w=>my(w.to)&&(i==null||w.by===i)&&w.id>(readTo()[w.by]||0)).length;
+const talking=i=>Object.values(ui.talk||{}).some(t=>t.p.includes(i)&&Date.now()-t.at<14000);
+const MENU=[['Ask',[2,4,3,10]],['Say',[0,1,5,6,11,12]],['The vote',[7,8,9]],['Answer',[13,14,15]]];
+const wtext=w=>esc(E.sayText(w,i=>i===v.me?(my(w.by)?'me':'you'):v.seats[i]?.name||'someone'));
+const label=m=>esc(E.SAY[m].replace(' {p}.','…').replace(' {t}.','…'));
+function whisper(){
+  const to=ui.to,live=canTalk();
+  if(!live)return`<div data-k="wh"><h2>Whisper</h2><p class="dim">${alive()?'You can whisper to other players once the first round starts.':'You are out of the game, so you can’t whisper any more.'}</p></div>`+chatter();
+  if(to==null||!v.seats[to]?.alive||my(to)){
+    ui.to=ui.arg=null;
+    return`<div data-k="wh"><h2>Whisper</h2><p class="dim">Pick someone and send them a ready-made message. Only they can read it, but everyone is told that you two are secretly talking.</p></div>
+    <div class="grid" data-k="wg">${v.seats.map((s,i)=>my(i)||!s.alive?'':`<button class="p pk" data-k="w${i}" data-a="wto" data-n="${i}"><div class="pic">${face(s.ch)}${unread(i)?`<b class="tag x" data-k="un">${unread(i)} new</b>`:''}</div><span>${esc(s.name)}</span></button>`).join('')}</div>`+chatter()}
+  const s=v.seats[to],L=v.wh.filter(w=>w.by===to||w.to===to).slice(-4),n=v.left;
+  let pick='';
+  if(ui.arg!=null){const q=E.SAY[ui.arg],P=q.includes('{p}');
+    pick=`<div class="ask paper" data-k="ask${ui.arg}"><b>${label(ui.arg)}</b><div class="chips">${P?v.seats.map((x,i)=>x.alive&&i!==to?`<button data-a="wsay" data-n="${ui.arg}" data-x="${i}">${my(i)?'me':esc(x.name)}</button>`:'').join(''):E.TRAITS.map((t,c)=>t.map((x,k)=>`<button data-a="wsay" data-n="${ui.arg}" data-x="${c*2+k}">${x}</button>`).join('')).join('')}</div><button class="b low" data-a="warg">Back</button></div>`}
+  else pick=n<1?`<p class="tip" data-k="none"><b>No whispers left</b> You can send ${E.PER} each round. You get more next round.</p>`:`<div class="menu" data-k="menu">${MENU.map(([h,M])=>`<div data-k="m${h}"><h3 class="vh">${h}</h3><div class="chips">${M.map(m=>`<button data-a="wsay" data-n="${m}">${label(m)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  return`<div class="wtop" data-k="wt"><button class="b low" data-a="wback" aria-label="Back to everyone">‹</button><div class="pic">${face(s.ch)}</div><div><h2>${esc(s.name)}</h2><p class="dim small">${E.CH[s.ch].n}. Hide your screen.</p></div><span class="cnt"><b>${n}</b> left</span></div>
+  <div class="talk" data-k="talk${to}">${L.length?L.map(w=>`<p class="${my(w.by)?'mine':''}" data-k="w${w.id}"><span class="vh">${my(w.by)?'You':esc(s.name)}: </span>${wtext(w)}</p>`).join(''):`<p class="none" data-k="no">Nothing yet. ${esc(s.name)} will read what you send, and everyone will see that you two are talking.</p>`}</div>`+pick;
+}
+function chatter(){ // who has been seen whispering: public, so it is the same on every phone
+  const M=new Map();for(const t of v.talk||[]){const a=Math.min(t.a,t.b),b=Math.max(t.a,t.b),k=t.r+'.'+a+'.'+b;M.set(k,{r:t.r,a,b,n:(M.get(k)?.n||0)+1})}
+  const L=[...M.values()].reverse().slice(0,12);
+  return L.length?`<div class="note" data-k="seen"><b>Seen whispering</b>${L.map(t=>`<span class="small" data-k="t${t.r}.${t.a}.${t.b}">Round ${t.r}: ${my(t.a)?'You':N(t.a)} and ${my(t.b)?'you':N(t.b)}${t.n>1?`, ${t.n} messages`:''}</span>`).join('')}</div>`:''}
+// ---------- News: a claim or a whisper is shown the moment it happens, on whatever page a player has open ----------
+let newsQ=[],newsT=0,newsNow=null;
+function news(){
+  const S0=store.get('seen')||{};let last=S0.g===v.gid?S0.n:null;
+  const ids=v.log.filter(l=>l.k==='say'&&l.id).concat(v.talk||[]),top=Math.max(0,...ids.map(x=>x.id));
+  if(last==null){last=v.round<=1?0:top;store.set('seen',{g:v.gid,n:last});ui.talk={};newsQ=[]}
+  // a result still face down must not be given away by what was said about it
+  if(ui.late||ui.curt)return;
+  if(top<=last)return;
+  store.set('seen',{g:v.gid,n:top});ui.talk??={};
+  for(const x of ids.filter(x=>x.id>last).sort((a,b)=>a.id-b.id)){
+    if(x.k==='say'){const w=talker(x);if(w===v.me||ui.tab==='table'&&x.r===v.round&&(v.phase==='filed'||v.phase==='searched'))continue;newsQ.push({k:'s'+x.id,f:w<0?null:v.seats[w].ch,h:`${x.r<v.round?`<small>About round ${x.r}</small>`:''}${esc(x.x)}`,t:5600,say:1});continue}
+    const p=[x.a,x.b].sort((a,b)=>a-b),key=p.join('.'),was=ui.talk[key],now=Date.now();ui.talk[key]={p,at:now};
+    if(my(x.a)||my(x.b)&&ui.tab==='whisper'&&ui.to===x.a)continue;
+    if(my(x.b)){newsQ=newsQ.filter(q=>q.k!=='me'+x.a);newsQ.unshift({k:'me'+x.a,f:v.seats[x.a].ch,h:`<b>${N(x.a)} whispered to you.</b> Tap to read it.`,t:6500,to:x.a,mine:1})}
+    else if(!was||now-was.at>20000)newsQ.push({k:'w'+key,f:v.seats[x.a].ch,g:v.seats[x.b].ch,h:`<b>${N(x.a)}</b> and <b>${N(x.b)}</b> are secretly talking.`,t:3800});
+  }
+  setTimeout(()=>{if(v&&mode)render()},14200);
+  // a whisper to this player goes first; a claim it interrupts comes back afterwards
+  if(newsQ[0]?.mine&&newsNow&&!newsNow.mine){if(newsNow.say)newsQ.splice(1,0,newsNow);nextNews()}else if(!newsT)nextNews();
+}
+function nextNews(){
+  clearTimeout(newsT);newsT=0;const e=$('#news');if(!e)return;
+  const q=newsNow=newsQ.shift()||null;if(!q||!v){e.className='';e.innerHTML='';return}
+  if(newsQ.length>5)newsQ=newsQ.filter(x=>x.mine||x.say).slice(-5);
+  e.innerHTML=`<button class="news paper ${q.mine?'mine':q.say?'say2':''}" data-a="news" ${q.to==null?'':`data-n="${q.to}"`}><span class="fs">${q.f==null?'':face(q.f)}${q.g==null?'':face(q.g)}</span><span>${q.h}</span>${q.say?'':icon('chat')}</button>`;e.className='on';
+  Snd.fx(q.mine?'join':'paper');if(q.mine)try{navigator.vibrate?.([40,50,40])}catch{}
+  newsT=setTimeout(nextNews,q.t);
 }
 function suspects(){
   const nt=notes();
@@ -1022,22 +1171,23 @@ function suspects(){
 }
 function record(){
   const L=v.rec.slice().reverse();
-  return `<div data-k="rh"><h2>Record</h2>${L.length?'':'<p class="dim">Nothing has happened yet. Every vote and filing will be listed here.</p>'}${L.length&&hints()?'<p class="dim">Look for names that keep turning up beside forged evidence. Votes are secret, so only the totals are shown.</p>':''}</div>`+L.map(r=>{
+  return `<div data-k="rh"><h2>Record</h2>${L.length?'':'<p class="dim">Nothing has happened yet. Every vote and filing will be listed here.</p>'}${L.length&&hints()?'<p class="dim">Look for names that keep turning up beside forged evidence. Votes are secret, so only the totals are shown.</p>':''}</div>`+chatter()+L.map(r=>{
     const c=r.card||r.auto;
     return `<div class="rec paper" data-k="r${r.r}"><div><em>Round ${r.r}</em><br><b>${N(r.i)}</b> with <b>${N(r.d)}</b><br><em>${r.auto?'Vote failed, random card':r.burned?'Both cards burned':r.ok?c?(c==='G'?'Filed genuine':'Filed forged'):'Vote passed':'Vote failed'}</em></div>${c?cardImg(c):'<span></span>'}${r.y==null?'':`<div class="vt"><span>${icon('tick')}${r.y} yes</span><span class="n">${icon('cross')}${r.n} no</span></div>`}</div>`}).join('')+(L.length?`<h3>What happened</h3><div class="small">${v.log.slice().reverse().map(l=>`<p style="margin-bottom:6px">${l.r}. ${esc(l.x)}</p>`).join('')}</div>`:'');
 }
 const joinURL=()=>location.href.split('#')[0]+'#'+code;
 function lobby(){
-  const host=mode!=='join',n=v.seats.length;
+  const host=mode!=='join',n=v.seats.length,z=Math.max(n,v.size||8);
   if(!$('#lob')){app.className='';for(const k in was)delete was[k];app.innerHTML='<div id="off"></div><main class="lob" id="lob"><div id="scene"></div><div class="col" id="body"></div></main><div class="act"><div class="col" id="acts"></div></div>';setScene('hall');warm();Snd.mood('title',0);ui.n=0}
   if(ui.n&&n>ui.n)Snd.fx('join');ui.n=n;
   put('#off',netUp?'':`<div class="offline" role="status">${mode==='host'?'Opening the room…':'Reconnecting. Is the host’s screen on?'}</div>`);
   put('#body',`<div class="room paper ${host?'':'solo'}" data-k="room"><div><h3>Room code</h3><div class="big-code">${esc(code)}</div>${host?'<p class="small dim">Scan to join, or open this page and type the code.</p>':'<p>You’re in. The host starts the game, and each step tells you what to do.</p>'}</div>${host?'<div class="qr" data-keep="1"></div>':''}</div>${host?`<button class="b low" data-k="copy" data-a="copy" data-keep="1">Copy the invite link</button>
   ${location.protocol==='file:'?'<p class="err">This page is open as a file, so other phones cannot reach it. Put it on a web host first.</p>':''}`:''}
-  <div data-k="hd"><h3>${n} of 8 seated</h3><p class="dim small">Turns pass round the table in this order.</p></div>
-  <div class="chairs" data-k="ch">${Array.from({length:8},(_,i)=>{const s=v.seats[i];return s?`<div class="li paper rise" data-k="c${esc(s.name)}"><i>${i+1}</i><span>${esc(s.name)}${i===v.me?' (you)':''}${s.on?'':'<small>away</small>'}</span>${host&&i!==v.me?`<button data-a="kick" data-n="${i}" aria-label="Remove ${esc(s.name)}">×</button>`:''}</div>`:`<div class="li empty" data-k="e${i}">${i+1}. Empty chair</div>`}).join('')}</div>
+  <div data-k="hd"><h3>${n} of ${z} seated</h3><p class="dim small">${host?'Bots take any empty chairs. ':''}Turns pass round the table in this order.</p></div>
+  ${host?`<div class="seats paper" data-k="sz"><span><b>Players at the table</b><small>${z-E.cons(z)} guests, ${E.cons(z)} conspirators</small></span><button data-a="size" data-n="-1" aria-label="Fewer players" ${z<=Math.max(8,n)?'disabled':''}>−</button><output>${z}</output><button data-a="size" data-n="1" aria-label="More players" ${z>=12?'disabled':''}>+</button></div>`:''}
+  <div class="chairs" data-k="ch">${Array.from({length:z},(_,i)=>{const s=v.seats[i];return s?`<div class="li paper rise" data-k="c${esc(s.name)}"><i>${i+1}</i><span>${esc(s.name)}${i===v.me?' (you)':''}${s.on?'':'<small>away</small>'}</span>${host&&i!==v.me?`<button data-a="kick" data-n="${i}" aria-label="Remove ${esc(s.name)}">×</button>`:''}</div>`:`<div class="li empty" data-k="e${i}">${i+1}. Empty chair</div>`}).join('')}</div>
   <div class="two" data-k="bt"><button class="b low" data-a="rules">How to play</button><button class="b low" data-a="leave">Leave</button></div>`);
-  put('#acts',host?`<p class="small dim">Keep this phone awake and this page open. It runs the game and plays the music, so turn it up.</p><button class="b red" data-a="start">${n===8?'Start the game':`Start with ${8-n} bot${n===7?'':'s'}`}</button>`:'');
+  put('#acts',host?`<p class="small dim">Keep this phone awake and this page open. It runs the game and plays the music, so turn it up.</p><button class="b red" data-a="start">${n>=z?'Start the game':`Start with ${z-n} bot${z-n===1?'':'s'}`}</button>`:'');
   if(host&&!$('.qr')?.firstChild)qr();
 }
 async function qr(){
@@ -1053,14 +1203,14 @@ const conns=new Map(); // seat token -> connection
 const isOn=i=>i===0||conns.has(S.seats[i].tok);
 // how long a result stays up: a clue in solo waits for its reader, and a deputy with a clue gets longer
 const wait4=()=>{const d=S.phase==='filed'&&S.filed.card==='G'&&!S.seats[S.dep].bot,h=hints();
-  return mode==='solo'?h?9e5:S.phase==='filed'?S.dep===0&&d?9e5:6500:E.AUTO[S.phase]-1200:E.AUTO[S.phase]+(d?5000:0)+(h?{tally:2200,filed:6000,accused:2000}[S.phase]:0)};
+  return mode==='solo'?h?9e5:S.phase==='filed'?S.dep===0&&d?9e5:6500:E.AUTO[S.phase]-1200:E.AUTO[S.phase]+(d&&S.genuine<5?14000:0)+(h?{tally:2200,filed:6000,accused:2000}[S.phase]:0)};
 function changed(){
   save();push();
-  const k=E.AUTO[S.phase]?S.gid+S.phase+S.round+S.genuine+S.forged:'';
-  if(k!==autoK){clearTimeout(autoT);autoK=k;if(k)autoT=setTimeout(()=>{autoK='';if(S&&E.tick(S))changed()},wait4()*speed())}
+  const dq=S.phase==='filed'&&S.filed.card==='G'&&S.filed.by!=null&&!S.seats[S.dep].bot&&S.seats[S.dep].clues.at(-1),told=dq&&dq.told&&dq.r===S.round,k=E.AUTO[S.phase]?S.gid+S.phase+S.round+S.genuine+S.forged+(told&&mode==='host'?'told':''):'';
+  if(k!==autoK){clearTimeout(autoT);autoK=k;if(k)autoT=setTimeout(()=>{autoK='';if(S&&E.tick(S))changed()},(told&&mode==='host'?8000:wait4())*speed())}
   if(!botT&&S.phase!=='lobby'&&S.phase!=='over'){
     const slow=S.phase==='vote'||S.phase==='reveal'?350+Math.random()*500:mode==='solo'?(hints()?S.phase==='searched'?5500:S.phase!=='nominate'?3000:1700:1700)+Math.random()*700:2600+Math.random()*1500;
-    if(S.seats.some((_,i)=>E.bot(S,i)))botT=setTimeout(()=>{botT=0;if(!S)return;for(let i=0;i<8;i++){const a=E.bot(S,i);if(a&&E.act(S,i,a))break}changed()},slow*(self.VESPER_SPEED||1));
+    if(S.seats.some((_,i)=>E.bot(S,i)))botT=setTimeout(()=>{botT=0;if(!S)return;for(let i=0;i<S.seats.length;i++){const a=E.bot(S,i);if(a&&E.act(S,i,a))break}changed()},slow*(self.VESPER_SPEED||1));
   }
 }
 let pushN=Date.now();
@@ -1073,7 +1223,7 @@ function push(){
 const snap=()=>mode==='join'?{mode,code,at:Date.now()}:S?{mode,code,S,at:Date.now()}:null;
 const save=()=>store.set('save',snap());
 function stopAll(){clearTimeout(holdT);Snd.mood('title',0);clearTimeout(autoT);clearTimeout(botT);autoK='';botT=0;closeNet();mode=S=v=null;netUp=true;code='';ui={tab:'table',sel:null,peek:false,peeked:false,joining:false};lastKey='';curt++;const c=$('#cur');if(c)c.style.visibility='hidden';for(const k in was)delete was[k];store.set('save',null)}
-function solo(){stopAll();mode='solo';S=E.fresh();E.addSeat(S,myName||'You',{tok:'me'});E.start(S);ui.enter=true;changed()}
+function solo(n){stopAll();mode='solo';S=E.fresh();S.size=n||8;E.addSeat(S,myName||'You',{tok:'me'});E.start(S);ui.enter=true;changed()}
 
 // ---------- Phone-to-phone networking (PeerJS / WebRTC) ----------
 const PRE='vesper-hall-v1-';
@@ -1118,7 +1268,9 @@ function hostMsg(c,m){
   if(m.t==='hello'){
     const t=typeof m.tok==='string'?m.tok.slice(0,64):'';if(t.length<16)return;
     let i=S.seats.findIndex(s=>s.tok===t);
-    if(i<0&&S.phase==='lobby'){i=E.addSeat(S,m.name,{tok:t});if(i<0)return tx(c,{t:'no',why:'All eight seats are taken.'})}
+    // a phone still on last week’s page could not draw the new faces
+    if(m.ver!==2&&(S.phase==='lobby'||S.seats.some(s=>s.ch>7)))return tx(c,{t:'no',why:'This phone has an older version of the game. Refresh the page, then join again.'});
+    if(i<0&&S.phase==='lobby'){i=E.addSeat(S,m.name,{tok:t});if(i>=0)S.size=Math.max(S.size||8,S.seats.length);if(i<0)return tx(c,{t:'no',why:'All twelve seats are taken.'})}
     // someone who lost their browser data can reclaim their own empty chair by name
     if(i<0){i=S.seats.findIndex((s,k)=>k>0&&!s.fill&&!conns.has(s.tok)&&s.name.toLowerCase()===String(m.name||'').trim().toLowerCase());if(i>0)S.seats[i].tok=t}
     if(i<1)return tx(c,{t:'no',why:'That game has already started without you.'});
@@ -1143,7 +1295,7 @@ function knock(){
     if(m.t==='no')return fail(String(m.why));
     if(m.t==='view'&&m.v){if(seenN>m.n&&m.v.gid===v?.gid&&everIn)return;seenN=m.n;everIn=true;netUp=true;v=m.v;render()}else if(!netUp){netUp=true;render()}
   };
-  const opened=c=>{if(!live()||conn){try{c.close()}catch{}return}conn=c;heard=now();store.set('via',c.relay?'relay':'direct');tx(c,{t:'hello',tok,name:myName})};
+  const opened=c=>{if(!live()||conn){try{c.close()}catch{}return}conn=c;heard=now();store.set('via',c.relay?'relay':'direct');tx(c,{t:'hello',tok,name:myName,ver:2})};
   const lost=c=>{if(live()&&c===conn&&everIn){heard=0;setTimeout(()=>{if(live()&&c===conn)knock()},now()-tried>4000?500:3000);setTimeout(()=>{if(!gone&&!heard&&netUp){netUp=false;render()}},2500)}};
   const relay=async()=>{if(!live()||conn||rl)return;try{const x=await Relay.join(code,{open:opened,data:d=>got(conn,d),lost:()=>lost(conn)});if(live()&&!(conn&&!conn.relay))rl=x;else x.close()}catch{}};
   const direct=async()=>{
@@ -1179,17 +1331,25 @@ function send(a){if(mode==='join')tx(conn,{t:'act',a});else if(E.act(S,0,a))chan
 const name=()=>{const e=$('#name');if(e){myName=e.value.trim().slice(0,12);store.set('name',myName)}return myName};
 const need=()=>{if(name())return true;err='Type your name first.';home();$('#name').focus();return false};
 const A={
-  close:()=>dlg.close(),rules:()=>say(RULES),
+  close:()=>dlg.close(),rules:()=>say(RULES()),
   showjoin(){name();err='';ui.joining=true;home();$('#code').focus()},
   back(){name();err='';ui.joining=false;if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);home()},
-  solo(){name();err='';solo();wake()},
+  solo(){name();say(`<h2>Practise solo</h2><p>You and a table of bots. How many players in all?</p><div class="sz">${[8,9,10,11,12].map(n=>`<button class="b" data-a="deal" data-n="${n}">${n}</button>`).join('')}</div>`)},
+  deal(d){dlg.close();err='';solo(+d.n);wake()},
+  size(d){S.size=Math.max(E.MIN,S.seats.length,Math.min(E.MAX,(S.size||8)+ +d.n));Snd.fx('tap');changed()},
   host(){if(!need())return;err='';stopAll();mode='host';code=newCode();wantNew=true;S=E.fresh();E.addSeat(S,myName,{tok:'host'});changed();openRoom();wake()},
   join(){const c=$('#code').value.trim().toUpperCase();if(!need())return;if(!/^[A-Z]{4}$/.test(c)){err='The room code is four letters.';ui.joining=true;home();return}join(c);wake()},
   leave(){if(mode==='join')tx(conn,{t:'bye'});const m=mode;dlg.open&&dlg.close();setTimeout(()=>{stopAll();err='';if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);home()},m==='join'?150:0)},
   start(){E.start(S);changed()},
   again(){S.seats=S.seats.filter(s=>!s.fill);if(mode==='solo'){E.start(S);return changed()}
-    const old=S.seats.map(s=>({name:s.name,tok:s.tok})).filter((s,i)=>i===0||conns.has(s.tok));S=E.fresh();S.seats=old;ui.tab='table';changed()},
+    const old=S.seats.map(s=>({name:s.name,tok:s.tok})).filter((s,i)=>i===0||conns.has(s.tok)),z=S.size;S=E.fresh();S.seats=old;S.size=z;ui.tab='table';changed()},
   kick(d){const s=S.seats[+d.n],c=conns.get(s.tok);S.seats.splice(+d.n,1);if(c){tx(c,{t:'no',why:'The host removed you from the room.'});conns.delete(s.tok)}changed()},
+  wto(d){if(ui.busy)return;ui.to=+d.n;ui.arg=null;ui.tab='whisper';ui.top=true;Snd.fx('tap');render()},
+  wback(){ui.to=ui.arg=null;ui.top=true;render()},
+  warg(){ui.arg=null;render()},
+  wsay(d){const m=+d.n;if(/[{]/.test(E.SAY[m])&&d.x==null){ui.arg=m;Snd.fx('tap');return render()}
+    if(Date.now()-(ui.sent||0)<400)return;ui.sent=Date.now();ui.arg=null;ui.top=true;Snd.fx('paper');send({t:'whisper',to:ui.to,m,...(d.x==null?{}:{x:+d.x})});render()},
+  news(d){if(d.n!=null&&canTalk())A.wto(d);nextNews()},
   async copy(d,b){try{await navigator.clipboard.writeText(joinURL());b.textContent='Copied'}catch{b.textContent=joinURL()}},
   tab(d){ui.tab=d.n;ui.top=true;ui.peek=false;render()},
   next(){if(S&&mode!=='join'&&!ui.late&&E.AUTO[S.phase]){clearTimeout(autoT);autoK='';if(E.tick(S))changed()}},
@@ -1204,7 +1364,7 @@ const A={
   note(d){const n=notes(),k=+d.v;n[d.n]===k?delete n[d.n]:n[d.n]=k;store.set('notes.'+v.gid,n);render()},
   hints(d,b){store.set('hints',!hints());b.textContent='Step-by-step help: '+(hints()?'on':'off');if(mode)render()},
   brief(d){ui.brief=+d.n;ui.top=true;if(ui.brief>2)store.set('briefed',1);Snd.fx('paper');render()},
-  board(){say(legend())},help(){say(helpNow()+(v?legend():'')+RULES)},
+  board(){say(legend())},help(){say(helpNow()+(v?legend():'')+RULES())},
   menu(){
     const away=mode==='host'?S.seats.map((s,i)=>[s,i]).filter(([s,i])=>!s.bot&&!isOn(i)):[];
     say(`<h2>Menu</h2>${code?`<p>Room code <b>${esc(code)}</b>. Anyone who drops out can open the page and join again with the same name.</p>`:''}
