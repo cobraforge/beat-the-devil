@@ -260,21 +260,24 @@ dialog[open]{animation:dlg .32s var(--ease)}@keyframes dlg{from{transform:transl
 <script id="engine">
 // ---------- Rules engine: pure game logic, no page or network code ----------
 const E=(()=>{
-const TRAITS=[['a hat','no hat'],['spectacles','no spectacles'],['a red scarf','no scarf']];
+const TRAITS=[['a hat','no hat'],['spectacles','no spectacles'],['a red scarf','no scarf'],['a pipe','no pipe'],['a white flower','no flower'],['a walking cane','no cane']];
 const CLUES=[
- ['A felt brim was crushed against the curtain. The murderer wears a hat.','A single hair snagged on the low beam. The murderer wears no hat.'],
- ['There is a sliver of lens glass on the carpet. The murderer wears spectacles.','The maid saw bare eyes at the keyhole. The murderer wears no spectacles.'],
- ['Red wool is caught on the decanter. The murderer wears a red scarf.','The mirror showed an open collar. The murderer wears no scarf.']];
-// t = hat, spectacles, scarf. All eight combinations appear once, so three true clues name one person.
+ ['A felt brim was crushed against the curtain. The murderer has a hat.','A single hair snagged on the low beam. The murderer has no hat.'],
+ ['There is a sliver of lens glass on the carpet. The murderer has spectacles.','The maid saw bare eyes at the keyhole. The murderer has no spectacles.'],
+ ['Red wool is caught on the decanter. The murderer has a red scarf.','The mirror showed an open collar. The murderer has no scarf.'],
+ ['Warm pipe ash was tipped into the fern. The murderer has a pipe.','The body lay in clean air, with no trace of tobacco. The murderer has no pipe.'],
+ ['A white petal lay under the body. The murderer has a white flower.','The buttonhole brushed past the candle was empty. The murderer has no flower.'],
+ ['Round dents in the snow beside the footprints. The murderer has a walking cane.','Two plain lines of footprints, and no third mark. The murderer has no cane.']];
+// t = hat, spectacles, scarf, pipe, flower, cane. No two people share all of the first three, and every one of the six splits the cast four and four.
 const CH=[
- {n:'Mr Sable',w:'the butler',t:[0,0,0],s:'You have been selling the silver, one spoon at a time.'},
- {n:'Capt. Rook',w:'the aviator',t:[0,0,1],s:'You said your plane was stolen. In fact you crashed it.'},
- {n:'Prof. Quill',w:'the historian',t:[0,1,0],s:'Your famous book was really written by Lord Vesper.'},
- {n:'Dr Finch',w:'the physician',t:[0,1,1],s:'You lost your doctor’s licence years ago and never told a soul.'},
- {n:'Mme Orlova',w:'the soprano',t:[1,0,0],s:'You can’t sing any more. A hidden gramophone does it for you.'},
- {n:'Col. Thorne',w:'the old soldier',t:[1,0,1],s:'Your medals came from a pawn shop.'},
- {n:'Miss Pike',w:'the governess',t:[1,1,0],s:'You were caught reading Lord Vesper’s private letters.'},
- {n:'Lady Voss',w:'the widow',t:[1,1,1],s:'You owed Lord Vesper more money than you could ever repay.'}];
+ {n:'Mr Sable',w:'the butler',t:[0,0,0,0,1,0],s:'You have been selling the silver, one spoon at a time.'},
+ {n:'Capt. Rook',w:'the aviator',t:[0,0,1,0,0,1],s:'You said your plane was stolen. In fact you crashed it.'},
+ {n:'Prof. Quill',w:'the historian',t:[0,1,0,1,1,1],s:'Your famous book was really written by Lord Vesper.'},
+ {n:'Dr Finch',w:'the physician',t:[0,1,1,1,0,0],s:'You lost your doctor’s licence years ago and never told a soul.'},
+ {n:'Mme Orlova',w:'the soprano',t:[1,0,0,1,0,1],s:'You can’t sing any more. A hidden gramophone does it for you.'},
+ {n:'Col. Thorne',w:'the old soldier',t:[1,0,1,1,1,0],s:'Your medals came from a pawn shop.'},
+ {n:'Miss Pike',w:'the governess',t:[1,1,0,0,0,0],s:'You were caught reading Lord Vesper’s private letters.'},
+ {n:'Lady Voss',w:'the widow',t:[1,1,1,0,1,1],s:'You owed Lord Vesper more money than you could ever repay.'}];
 const BOTS=['Ash','Birdie','Cleo','Dex','Edie','Fitz','Gus','Hattie'];
 const POWER={2:'search',3:'lamp',4:'accuse',5:'accuse'};
 const AUTO={burned:7000,tally:6800,filed:10000,accused:8000};
@@ -320,7 +323,7 @@ function file(S,card,auto){
   const t=card==='G'?'genuine':'forged';
   log(S,auto?`Nobody could agree, so a random card was filed: ${t} evidence.`:`${nm(S,S.insp)} and ${nm(S,S.dep)} filed ${t} evidence.`,card);
   if(!auto&&card==='G'&&S.genuine<5){
-    const d=S.seats[S.dep],left=[0,1,2].filter(c=>!d.clues.some(k=>k.c===c)),c=pick(left.length?left:[0,1,2]);
+    const d=S.seats[S.dep],all=TRAITS.map((_,c)=>c),left=all.filter(c=>!d.clues.some(k=>k.c===c)),c=pick(left.length?left:all);
     const m=S.seats.find(s=>s.role==='M');
     d.clues.push({c,v:CH[m.ch].t[c],r:S.round});
     if(d.bot){const v=d.clues.at(-1).v;claimClue(S,S.dep,c,d.role==='G'?v:(Math.random()<.75?1-v:v))}
@@ -333,7 +336,7 @@ function fail(S){
 }
 const was=(S,i)=>S.seats[i].name==='You'?'were':'was';
 function claimClue(S,i,c,v){
-  S.claims.push({by:i,c,v});log(S,`${nm(S,i)}: “The murderer wears ${TRAITS[c][v?0:1]}.”`,'say');
+  S.claims.push({by:i,c,v});log(S,`${nm(S,i)}: “The murderer has ${TRAITS[c][v?0:1]}.”`,'say');
 }
 function claimSearch(S,i,who,bad){
   S.claims.push({by:i,who,bad});log(S,`${nm(S,i)}: “I searched ${nm(S,who)}. They are a ${bad?'conspirator':'guest'}.”`,'say');
@@ -756,7 +759,7 @@ const RULES=`<h2>How to play</h2>
 <div class="pair"><div>${cardImg('rG')}5 guests</div><div>${cardImg('rA')}2 accomplices</div><div>${cardImg('rM')}1 murderer</div></div>
 <h3>How to win</h3><ul><li><b>Guests</b> win with 5 genuine evidence cards, or by accusing the murderer.</li><li><b>Conspirators</b> win with 6 forged cards. Once 3 are on file, they also win if the murderer is voted in as Deputy. Any other Deputy voted in after that is cleared: not the murderer, though perhaps an accomplice.</li></ul>
 <h3>Each round</h3><ol><li><b>Choose.</b> The Inspector picks a Deputy. The job of Inspector moves round the table each round. The last pair who served can’t be picked.</li><li><b>Vote.</b> Argue, then everyone votes in secret. The table sees the totals, never who voted which way. More than half must say yes. After three failed votes in a row, a random card goes on the board.</li><li><b>Evidence.</b> The Inspector secretly draws 3 cards, burns 1 and passes 2. The Deputy burns 1 and files the other.</li><li><b>Result.</b> Everyone sees the filed card. Ask both players what they held. Anyone may lie, but never show your screen.</li></ol>
-<h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about what the murderer wears: hat, spectacles or scarf. No two people match on all three, so all three facts name one person. Two Deputies can learn the same fact, and any of them may lie about it.</p>
+<h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about the murderer. Each clue is about one of six things you can see in the portraits: a hat, spectacles, a red scarf, a pipe, a white flower or a walking cane. Exactly four people have each one, so put a few clues together and one person is left. Any Deputy may lie about their clue.</p>
 <h3>When forgeries pile up</h3><ul><li><b>2nd:</b> the Inspector secretly learns one player’s side.</li><li><b>3rd:</b> the Inspector picks the next Inspector.</li><li><b>4th and 5th:</b> the Inspector must accuse someone, who is then out of the game.</li><li><b>After the 5th:</b> a Deputy may ask to burn both cards. If the Inspector agrees, it counts as a failed vote.</li></ul>
 <p class="dim">The deck holds 6 genuine cards and 11 forged ones, so honest pairs sometimes have no choice.</p>`;
 
@@ -904,7 +907,7 @@ const BRIEF=[
 const briefing=()=>hints()?ui.brief??(store.get('briefed')?3:0):3;
 // what each space on the board means
 const legend=()=>{const f=v?.forged||0,r=(n,i,t)=>`<li class="${f+1===n?'nx':''}">${i?pic(i):'<i></i>'}<span><b>${nth(n)}</b> ${t}${f+1===n?' <em>Next</em>':''}</span></li>`;
-  return `<h2>The board</h2><p><b>Genuine evidence:</b> the guests win at 5. Each one gives its Deputy a private clue about what the murderer wears.</p><p><b>Forged evidence:</b> the conspirators win at 6. On the way there:</p><ul class="lg">${r(1,'','Nothing happens yet.')}${r(2,'eye','The Inspector secretly learns one player’s side.')}${r(3,'lan','The Inspector picks the next Inspector. From now on, the murderer wins if voted in as Deputy.')}${r(4,'key','The Inspector must accuse someone.')}${r(5,'key','Another accusation. From now on, a Deputy may ask to burn both cards.')}${r(6,'skull','The conspirators win.')}</ul>`};
+  return `<h2>The board</h2><p><b>Genuine evidence:</b> the guests win at 5. Each one gives its Deputy a private clue about the murderer, such as “has a pipe” or “has no hat”.</p><p><b>Forged evidence:</b> the conspirators win at 6. On the way there:</p><ul class="lg">${r(1,'','Nothing happens yet.')}${r(2,'eye','The Inspector secretly learns one player’s side.')}${r(3,'lan','The Inspector picks the next Inspector. From now on, the murderer wins if voted in as Deputy.')}${r(4,'key','The Inspector must accuse someone.')}${r(5,'key','Another accusation. From now on, a Deputy may ask to burn both cards.')}${r(6,'skull','The conspirators win.')}</ul>`};
 const helpNow=()=>{const t=v&&v.phase!=='lobby'&&$('#body .tip');return t?`<h2>Right now</h2><p>${t.innerHTML}</p>`:''};
 // private advice, printed only on the back of the held card
 function advice(){
@@ -1010,10 +1013,10 @@ function role(){ // every role is printed on the same card, so its colour gives 
 function suspects(){
   const nt=notes();
   const told=v.log.filter(l=>l.k==='say').slice(-6).reverse(),old=v.clues.slice(0,-1);
-  return `<div data-k="sh"><h2>Suspects</h2><p class="dim">${hints()?v.clues.length?'Your own clues are always true. Anyone crossed out doesn’t match, so they are not the murderer. They could still be an accomplice.':'You have no clues yet. File genuine evidence as Deputy and you learn one thing the murderer wears. Mark who you trust as you go.':'Your notes are private to this phone.'}</p></div>`+clueNote(1)+(old.length?`<div class="note" data-k="cl"><b>Your earlier clues</b>${old.map(c=>`<span>${E.CLUES[c.c][c.v?0:1]}</span>`).join('')}</div>`:'')+
+  return `<div data-k="sh"><h2>Suspects</h2><p class="dim">${hints()?v.clues.length?'Your own clues are always true. Anyone crossed out doesn’t match, so they are not the murderer. They could still be an accomplice.':'You have no clues yet. File genuine evidence as Deputy and you learn one thing about the murderer, such as whether they have a hat or a pipe. Mark who you trust as you go.':'Your notes are private to this phone.'}</p></div>`+clueNote(1)+(old.length?`<div class="note" data-k="cl"><b>Your earlier clues</b>${old.map(c=>`<span>${E.CLUES[c.c][c.v?0:1]}</span>`).join('')}</div>`:'')+
   (told.length?`<div class="note" data-k="td"><b>What people say (may be lies)</b>${told.map(l=>`<span class="small">${esc(l.x)}</span>`).join('')}</div>`:'')+
   v.seats.map((s,i)=>{const c=E.CH[s.ch],miss=!my(i)&&v.clues.some(k=>c.t[k.c]!==k.v),clr=v.clear.includes(i),f=v.found[i],kn=k=>v.clues.find(q=>q.c===k);
-    return `<div class="sus paper ${s.alive?'':'no'} ${miss||clr?'ruled':''}" data-k="s${i}"><div class="pic">${face(s.ch)}${s.alive?'':'<span class="bars"></span>'}</div><div><p><b>${my(i)?'You':esc(s.name)}</b>, ${c.n}</p><div class="tr">${['Hat','Spectacles','Scarf'].map((x,k)=>{const q=kn(k),has=c.t[k];return `<span class="${q&&!my(i)?(q.v===has?'hit':has?'miss':''):has?'on':''}">${has?x:'No '+x.toLowerCase()}</span>`}).join('')}</div>
+    return `<div class="sus paper ${s.alive?'':'no'} ${miss||clr?'ruled':''}" data-k="s${i}"><div class="pic">${face(s.ch)}${s.alive?'':'<span class="bars"></span>'}</div><div><p><b>${my(i)?'You':esc(s.name)}</b>, ${c.n}</p><div class="tr">${E.TRAITS.map(([,x],k)=>{const q=kn(k),has=c.t[k],l=x.slice(3);return!has&&!q?'':`<span class="${q&&!my(i)?(q.v===has?'hit':has?'miss':''):has?'on':''}">${has?l.replace(/^./,m=>m.toUpperCase()):x.replace('no','No')}</span>`}).join('')}</div>
     ${f?`<p class="small"><b>You searched them: ${f.bad?'conspirator':'guest'}.</b></p>`:''}${!s.alive?'<p class="small"><b>In the cellar. Not the murderer.</b></p>':clr?`<p class="small"><b>Cleared: not the murderer.</b> ${my(i)?'You were':'They were'} made Deputy after 3 forgeries and the game went on.</p>`:miss?'<p class="small"><b>Not the murderer: doesn’t fit your clues.</b></p>':''}
     ${my(i)?'':`<div class="seg">${['Trust','Unsure','Suspect'].map((x,k)=>`<button class="${k===2?'x':''}" data-a="note" data-n="${i}" data-v="${k}" aria-pressed="${nt[i]===k}">${x}</button>`).join('')}</div>`}</div></div>`}).join('');
 }
