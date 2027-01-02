@@ -302,28 +302,28 @@ details.all{border-top:1px solid #0002;padding-top:4px}.all>summary{min-height:4
 <script id="engine">
 // ---------- Rules engine: pure game logic, no page or network code ----------
 const E=(()=>{
-const TRAITS=[['a hat','no hat'],['spectacles','no spectacles'],['a red scarf','no scarf'],['a pipe','no pipe'],['a white flower','no flower'],['a walking cane','no cane']];
+const TRAITS=[['a hat','no hat'],['spectacles','no spectacles'],['a red scarf','no scarf'],['a pipe','no pipe'],['a white flower','no flower'],['a gold watch','no watch']];
 const CLUES=[
  ['A felt brim was crushed against the curtain. The murderer has a hat.','A single hair snagged on the low beam. The murderer has no hat.'],
  ['There is a sliver of lens glass on the carpet. The murderer has spectacles.','The maid saw bare eyes at the keyhole. The murderer has no spectacles.'],
  ['Red wool is caught on the decanter. The murderer has a red scarf.','The mirror showed an open collar. The murderer has no scarf.'],
  ['Warm pipe ash was tipped into the fern. The murderer has a pipe.','The body lay in clean air, with no trace of tobacco. The murderer has no pipe.'],
  ['A white petal lay under the body. The murderer has a white flower.','The buttonhole brushed past the candle was empty. The murderer has no flower.'],
- ['Round dents in the snow beside the footprints. The murderer has a walking cane.','Two plain lines of footprints, and no third mark. The murderer has no cane.']];
-// t = hat, spectacles, scarf, pipe, flower, cane. No two people share all of the first three, and every one of the six splits the cast four and four.
+ ['A broken link of gold chain glints on the rug. The murderer has a gold watch.','Someone had to ask a servant for the time. The murderer has no watch.']];
+// t = hat, spectacles, scarf, pipe, flower, watch. No two people share all of the first three, and every one of the six splits the cast four and four.
 const CH=[
  {n:'Mr Sable',w:'the butler',t:[0,0,0,0,1,0],s:'You have been selling the silver, one spoon at a time.'},
  {n:'Capt. Rook',w:'the aviator',t:[0,0,1,0,0,1],s:'You said your plane was stolen. In fact you crashed it.'},
  {n:'Prof. Quill',w:'the historian',t:[0,1,0,1,1,1],s:'Your famous book was really written by Lord Vesper.'},
  {n:'Dr Finch',w:'the physician',t:[0,1,1,1,0,0],s:'You lost your doctor’s licence years ago and never told a soul.'},
- {n:'Mme Orlova',w:'the soprano',t:[1,0,0,1,0,1],s:'You can’t sing any more. A hidden gramophone does it for you.'},
+ {n:'Mme Orlova',w:'the soprano',t:[1,0,0,0,0,1],s:'You can’t sing any more. A hidden gramophone does it for you.'},
  {n:'Col. Thorne',w:'the old soldier',t:[1,0,1,1,1,0],s:'Your medals came from a pawn shop.'},
  {n:'Miss Pike',w:'the governess',t:[1,1,0,0,0,0],s:'You were caught reading Lord Vesper’s private letters.'},
  {n:'Lady Voss',w:'the widow',t:[1,1,1,0,1,1],s:'You owed Lord Vesper more money than you could ever repay.'},
  {n:'Mr Moss',w:'the gardener',t:[0,0,0,1,0,0],s:'Your prize-winning roses came from a shop in town.'},
  {n:'Miss Okoro',w:'the painter',t:[0,1,1,0,1,0],s:'The portrait in the hall is your copy. You sold the real one.'},
- {n:'M. Duval',w:'the gambler',t:[1,0,0,0,1,1],s:'You won your last three fortunes with marked cards.'},
- {n:'Mrs Rao',w:'the mountaineer',t:[1,1,1,1,0,1],s:'You turned back a mile below the summit and never told anyone.'}];
+ {n:'M. Duval',w:'the gambler',t:[1,0,0,1,1,1],s:'You won your last three fortunes with marked cards.'},
+ {n:'Mrs Rao',w:'the mountaineer',t:[1,1,1,0,0,1],s:'You turned back a mile below the summit and never told anyone.'}];
 // Seats at the table, and how many of them are conspirators (one murderer, the rest accomplices).
 const MIN=8,MAX=12,CONS={8:3,9:3,10:4,11:4,12:4},cons=n=>CONS[n]||3;
 const sizeOf=S=>Math.max(MIN,Math.min(MAX,Math.max(S.size||MIN,S.seats.length)));
@@ -492,7 +492,7 @@ function view(S,me,on){
     seats:S.seats.map((s,i)=>({name:s.name,bot:!!s.bot,fill:!!s.fill,ch:s.ch,alive:s.alive,on:!!s.bot||!on||on(i),
       done:S.phase==='reveal'?s.ready:S.phase==='vote'?i in S.votes:undefined,role:over?s.role:undefined})),
     bots:S.seats.some(s=>s.bot)};
-  v.ver=2;v.size=sizeOf(S);
+  v.ver=3;v.size=sizeOf(S);
   if(S.phase==='lobby')return v;
   v.talk=(S.wh||[]).map(w=>({id:w.id,r:w.r,a:w.by,b:w.to}));v.wh=(S.wh||[]).filter(w=>w.by===me||w.to===me).map(({re,...w})=>w);v.left=left(S,me);
   v.role=m.role;v.clues=m.clues;v.found=m.found;
@@ -866,7 +866,7 @@ ${trio()}
 <p class="dim small">8 to 12 can play. With 8 or 9 there are 3 conspirators, with 10 or more there are 4. Bots fill any empty chairs.</p>
 <h3>How to win</h3><ul><li><b>Guests</b> win with 5 genuine evidence cards, or by accusing the murderer.</li><li><b>Conspirators</b> win with 6 forged cards. Once 3 are on file, they also win if the murderer is voted in as Deputy. Any other Deputy voted in after that is cleared: not the murderer, though perhaps an accomplice.</li></ul>
 <h3>Each round</h3><ol><li><b>Choose.</b> The Inspector picks a Deputy. The job of Inspector moves round the table each round. The last pair who served can’t be picked.</li><li><b>Vote.</b> Argue, then everyone votes in secret. The table sees the totals, never who voted which way. More than half must say yes. After three failed votes in a row, a random card goes on the board.</li><li><b>Evidence.</b> The Inspector secretly draws 3 cards, burns 1 and passes 2. The Deputy burns 1 and files the other.</li><li><b>Result.</b> Everyone sees the filed card. Ask both players what they held. Anyone may lie, but never show your screen.</li></ol>
-<h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about the murderer. Each clue is about one of six things you can see in the portraits: a hat, spectacles, a red scarf, a pipe, a white flower or a walking cane. Roughly half the table has each one, so put a few clues together and one person is left. Any Deputy may lie about their clue.</p>
+<h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about the murderer. Each clue is about one of six things you can see in the portraits: a hat, spectacles, a red scarf, a pipe, a white flower or a gold watch. Roughly half the table has each one, so put a few clues together and one person is left. Any Deputy may lie about their clue.</p>
 <h3>Whispers</h3><p>In the Whisper tab you can send one player a ready-made message. Only they can read it, but everyone sees that the two of you are secretly talking.</p>
 <h3>When forgeries pile up</h3><ul><li><b>2nd:</b> the Inspector secretly learns one player’s side.</li><li><b>3rd:</b> the Inspector picks the next Inspector.</li><li><b>4th and 5th:</b> the Inspector must accuse someone, who is then out of the game.</li><li><b>After the 5th:</b> a Deputy may ask to burn both cards. If the Inspector agrees, it counts as a failed vote.</li></ul>
 <p class="dim">The deck holds 6 genuine cards and 11 forged ones, so honest pairs sometimes have no choice.</p>`};
@@ -1261,7 +1261,7 @@ function push(){
   pushN++;for(const[t,c]of conns)tell(t,c)
   render();
 }
-const snap=()=>mode==='join'?{mode,code,at:Date.now()}:S?{mode,code,S,at:Date.now()}:null;
+const snap=()=>mode==='join'?{mode,code,ver:3,at:Date.now()}:S?{mode,code,S,ver:3,at:Date.now()}:null;
 const save=()=>store.set('save',snap());
 function stopAll(){clearTimeout(holdT);Snd.mood('title',0);clearTimeout(autoT);clearTimeout(botT);autoK='';botT=0;closeNet();mode=S=v=null;netUp=true;code='';ui={tab:'table',sel:null,peek:false,peeked:false,joining:false};lastKey='';curt++;const c=$('#cur');if(c)c.style.visibility='hidden';for(const k in was)delete was[k];store.set('save',null)}
 function solo(n){stopAll();mode='solo';S=E.fresh();S.size=n||8;E.addSeat(S,myName||'You',{tok:'me'});E.start(S);ui.enter=true;changed()}
@@ -1309,8 +1309,8 @@ function hostMsg(c,m){
   if(m.t==='hello'){
     const t=typeof m.tok==='string'?m.tok.slice(0,64):'';if(t.length<16)return;
     let i=S.seats.findIndex(s=>s.tok===t);
-    // a phone still on last week’s page could not draw the new faces
-    if(m.ver!==2&&(S.phase==='lobby'||S.seats.some(s=>s.ch>7)))return tx(c,{t:'no',why:'This phone has an older version of the game. Refresh the page, then join again.'});
+    // a phone still on an older page would show other traits than the clues speak of
+    if(m.ver!==3)return tx(c,{t:'no',why:'This phone has an older version of the game. Refresh the page, then join again.',ver:3});
     if(i<0&&S.phase==='lobby'){i=E.addSeat(S,m.name,{tok:t});if(i>=0)S.size=Math.max(S.size||8,S.seats.length);if(i<0)return tx(c,{t:'no',why:'All twelve seats are taken.'})}
     // someone who lost their browser data can reclaim their own empty chair by name
     if(i<0){i=S.seats.findIndex((s,k)=>k>0&&!s.fill&&!conns.has(s.tok)&&s.name.toLowerCase()===String(m.name||'').trim().toLowerCase());if(i>0)S.seats[i].tok=t}
@@ -1333,10 +1333,12 @@ function knock(){
   const live=()=>k===rlN&&!gone&&mode==='join';
   const got=(c,d)=>{
     if(!live()||c!==conn&&conn)return;const m=rx(d);heard=now();
-    if(m.t==='no')return fail(String(m.why));
+    const oldHost='The host’s phone has an older version of the game. Ask them to refresh the page and open a new room, then join again.';
+    if(m.t==='no')return fail(!m.ver&&/older version/.test(m.why)?oldHost:String(m.why));
+    if(m.t==='view'&&m.v&&m.v.ver!==3)return fail(oldHost);
     if(m.t==='view'&&m.v){if(seenN>m.n&&m.v.gid===v?.gid&&everIn)return;seenN=m.n;everIn=true;netUp=true;v=m.v;render()}else if(!netUp){netUp=true;render()}
   };
-  const opened=c=>{if(!live()||conn){try{c.close()}catch{}return}conn=c;heard=now();store.set('via',c.relay?'relay':'direct');tx(c,{t:'hello',tok,name:myName,ver:2})};
+  const opened=c=>{if(!live()||conn){try{c.close()}catch{}return}conn=c;heard=now();store.set('via',c.relay?'relay':'direct');tx(c,{t:'hello',tok,name:myName,ver:3})};
   const lost=c=>{if(live()&&c===conn&&everIn){heard=0;setTimeout(()=>{if(live()&&c===conn)knock()},now()-tried>4000?500:3000);setTimeout(()=>{if(!gone&&!heard&&netUp){netUp=false;render()}},2500)}};
   const relay=async()=>{if(!live()||conn||rl)return;try{const x=await Relay.join(code,{open:opened,data:d=>got(conn,d),lost:()=>lost(conn)});if(live()&&!(conn&&!conn.relay))rl=x;else x.close()}catch{}};
   const direct=async()=>{
@@ -1434,7 +1436,8 @@ function boot(d){
   const s=d?.save||store.get('save'),h=location.hash.slice(1).toUpperCase();
   if(s&&Date.now()-s.at<6*36e5&&!(s.mode==='join'&&h&&h!==s.code)&&!(inClaude&&s.mode!=='solo')){
     if(s.mode==='join')return join(s.code)
-    if(s.S){mode=s.mode;code=s.code;S=s.S;changed();if(mode==='host')openRoom();return}
+    // a game saved by an older page has clues about things people no longer carry
+    if(s.S&&s.ver===3){mode=s.mode;code=s.code;S=s.S;changed();if(mode==='host')openRoom();return}
   }
   home();
 }
