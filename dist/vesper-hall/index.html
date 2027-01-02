@@ -110,6 +110,7 @@ button.p.sel{transform:translateY(-6px) scale(1.05);box-shadow:0 0 0 4px var(--i
 .bal .bk{background:repeating-linear-gradient(45deg,#8e1228 0 4px,#7d1022 4px 8px);border:2px solid var(--gold)}
 .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 11%,#0b0508 11% 12%,#4a3f45 14%,#120a0e 17% 18%,#0000 18% 25%);filter:drop-shadow(2px 0 1px #0008)}
 .bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:8%;top:14%;background:linear-gradient(#564a51,#120a0e)}.bars::after{top:78%}
+.bals{display:flex;justify-content:center;gap:8px;padding-block:2px}.bals .bal{position:relative;right:auto;bottom:auto;width:33px}
 .score{position:absolute;right:16px;top:17px;z-index:1;display:flex;align-items:center;gap:11px;font:400 1.6875rem/1 Limelight,Georgia,serif}
 .score span{display:flex;align-items:center;gap:6px}.score svg{width:28px;padding:4px;border-radius:7px;color:var(--deep);background:var(--ice)}.score .n svg{background:var(--coral)}
 .cards{display:flex;justify-content:center;gap:12px;padding-block:8px 2px}
@@ -167,7 +168,7 @@ nav button[aria-current=true]{color:var(--deep);background:linear-gradient(#fff7
 .seg button[aria-pressed=true]{background:#1f6e57;color:#fff}.seg button:nth-child(2)[aria-pressed=true]{background:var(--deep);color:var(--ink)}.seg button.x[aria-pressed=true]{background:#c22a20;color:#fff}
 .rec{padding:11px 13px;display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;font-size:0.9375rem}
 .rec>img{width:46px;height:auto;margin:-6px -4px -6px 0;align-self:start}.rec em{font-style:normal;font-weight:800;font-size:0.875rem;color:#7c4c4a}
-.vt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}.vt img{width:31px;height:31px;border-radius:50%;box-shadow:0 0 0 3px #4aa3c0}.vt .n{box-shadow:0 0 0 3px #e0492f;margin-left:3px}.vt b{font-size:0.8125rem;margin-right:2px}.vt b+*{margin-left:2px}
+.vt{grid-column:1/-1;display:flex;gap:16px;font-weight:700;font-size:0.9375rem}.vt span{display:flex;align-items:center;gap:7px}.vt svg{width:22px;padding:3px;border-radius:5px;color:var(--deep);background:var(--ice2)}.vt .n svg{background:var(--coral)}
 .big-code{font:400 clamp(44px,14vw,68px)/1 Limelight,Georgia,serif;letter-spacing:.05em;color:var(--deep)}
 .room{display:grid;grid-template-columns:1fr 132px;gap:14px;align-items:center;padding:16px}.room.solo{grid-template-columns:1fr;text-align:center}
 .qr{width:132px;height:132px;border-radius:8px;background:#fff;padding:7px}.qr svg{width:100%;height:auto}
@@ -207,11 +208,11 @@ dialog[open]{animation:dlg .32s var(--ease)}@keyframes dlg{from{transform:transl
  .role>span{gap:6px;padding:12px 14px}.role .fr img{width:19vh;height:19vh}.role .bk img{height:12.5vh}.role strong{font-size:min(23px,6.6vw)}.role .t+.t{padding-top:5px}.lore,.log{display:none}.role .t{font-size:0.875rem;line-height:1.3}.form .paper{gap:10px;padding:12px 14px 17px}}
 @media(max-width:759px){#app.hints{--h:clamp(84px,calc(100dvh - 722px),min(50vw,300px))}}
 @media(max-height:760px) and (max-width:759px){#app.hints{--h:clamp(54px,calc(100dvh - 588px),min(50vw,300px))}.ps{display:none}.tip{padding:7px 11px 8px;line-height:1.32}.brief{gap:9px}.brief>.dim{display:none}.bf{padding:12px 14px;gap:9px;font-size:0.9375rem;line-height:1.34}.bf .pair img{width:min(100%,11vh)}.st{gap:9px}.st img{width:38px;max-height:46px}.st li{grid-template-columns:38px 1fr}}
-@media(min-width:760px) and (max-width:1099px){#app.hints{--h:clamp(100px,calc(100dvh - 850px),330px)}}
+@media(min-width:760px) and (max-width:1099px){#app.hints{--h:clamp(100px,calc(100dvh - 876px),330px)}}
 @media(min-width:1100px){#app.hints{--h:clamp(60px,calc(100dvh - 708px),400px)}}
 @media(min-width:1100px) and (max-height:860px){.hints .dock{width:19vh}.ps{display:none}}
 @media(min-width:560px) and (max-width:759px){#app.hints{--h:clamp(70px,calc(100dvh - 830px),300px)}}
-@media(max-height:760px){.ps,.own~.nxt{display:none}}
+@media(max-height:760px){.coffee{padding:0 14px;margin:-5px auto -3px;font-size:0.8125rem}.bals{margin-block:-4px 4px;padding:0}.bals .bal{width:22px}.ps,.own~.nxt{display:none}}
 @media(max-width:375px){.tracks p{font-size:0.75rem}.tip{font-size:0.875rem}.say{font-size:0.8438rem;grid-template-columns:26px 1fr;gap:7px;padding-inline:11px 6px}.say img{width:26px;height:26px}.over .p{padding-inline:2px}.over .p small{font-size:0.7188rem}}
 @media(max-height:760px) and (max-width:759px){.p small{display:none}.over .p small{display:block}.poster{flex-basis:210px}}
 @media(min-width:760px){.l2{min-height:0}}
@@ -413,12 +414,13 @@ function act(S,i,a){
   return false;
 }
 // What one seat is allowed to see. Nothing else ever leaves the host phone.
+const count=o=>{const L=Object.values(o||{}),y=L.filter(Boolean).length;return{y,n:L.length-y}};
 function view(S,me,on){
   const over=S.phase==='over',m=S.seats[me]||{};
-  const v={phase:S.phase,me,round:S.round,gid:S.gid,log:S.log,rec:S.rec,genuine:S.genuine,forged:S.forged,fails:S.fails,insp:S.insp,dep:S.dep,
+  const v={phase:S.phase,me,round:S.round,gid:S.gid,log:S.log,rec:S.rec.map(({votes,...r})=>({...r,...count(votes)})),tally:S.phase==='tally'?count(S.votes):undefined,genuine:S.genuine,forged:S.forged,fails:S.fails,insp:S.insp,dep:S.dep,
     filed:S.filed,accused:S.phase==='accused'||S.phase==='searched'?S.accused:null,passed:S.phase==='tally'?S.passed:null,win:S.win,why:S.why,clear:S.clear||[],deck:S.deck?.length,
     seats:S.seats.map((s,i)=>({name:s.name,bot:!!s.bot,fill:!!s.fill,ch:s.ch,alive:s.alive,on:!!s.bot||!on||on(i),
-      done:S.phase==='reveal'?s.ready:S.phase==='vote'?i in S.votes:undefined,vote:S.phase==='tally'?S.votes[i]:undefined,role:over?s.role:undefined})),
+      done:S.phase==='reveal'?s.ready:S.phase==='vote'?i in S.votes:undefined,role:over?s.role:undefined})),
     bots:S.seats.some(s=>s.bot)};
   if(S.phase==='lobby')return v;
   v.role=m.role;v.clues=m.clues;v.found=m.found;
@@ -434,7 +436,6 @@ function suspicion(S,me){
   const s=S.seats[me],x=S.seats.map(()=>0);
   for(const r of S.rec)if(r.card){
     const w=r.card==='F'?1:-.8;x[r.d]+=w;x[r.i]+=w*.75;
-    for(const j in r.votes)if(r.votes[j])x[j]+=w*.12;
   }
   for(const c of S.claims)if('who' in c&&c.by!==me)x[c.who]+=(x[c.by]<.8?1.3:-.3)*(c.bad?1:-.7);
   for(const j in s.found)x[j]=s.found[j].bad?9:-9;
@@ -754,7 +755,7 @@ const RULES=`<h2>How to play</h2>
 <p>Lord Vesper is dead in a snowed-in house. Among the eight of you are <b>five guests</b> and <b>three conspirators</b>: one murderer and two accomplices. The accomplices know who the murderer is. The murderer doesn’t know who is helping.</p>
 <div class="pair"><div>${cardImg('rG')}5 guests</div><div>${cardImg('rA')}2 accomplices</div><div>${cardImg('rM')}1 murderer</div></div>
 <h3>How to win</h3><ul><li><b>Guests</b> win with 5 genuine evidence cards, or by accusing the murderer.</li><li><b>Conspirators</b> win with 6 forged cards. Once 3 are on file, they also win if the murderer is voted in as Deputy. Any other Deputy voted in after that is cleared: not the murderer, though perhaps an accomplice.</li></ul>
-<h3>Each round</h3><ol><li><b>Choose.</b> The Inspector picks a Deputy. The job of Inspector moves round the table each round. The last pair who served can’t be picked.</li><li><b>Vote.</b> Argue, then everyone votes at once. More than half must say yes. After three failed votes in a row, a random card goes on the board.</li><li><b>Evidence.</b> The Inspector secretly draws 3 cards, burns 1 and passes 2. The Deputy burns 1 and files the other.</li><li><b>Result.</b> Everyone sees the filed card. Ask both players what they held. Anyone may lie, but never show your screen.</li></ol>
+<h3>Each round</h3><ol><li><b>Choose.</b> The Inspector picks a Deputy. The job of Inspector moves round the table each round. The last pair who served can’t be picked.</li><li><b>Vote.</b> Argue, then everyone votes in secret. The table sees the totals, never who voted which way. More than half must say yes. After three failed votes in a row, a random card goes on the board.</li><li><b>Evidence.</b> The Inspector secretly draws 3 cards, burns 1 and passes 2. The Deputy burns 1 and files the other.</li><li><b>Result.</b> Everyone sees the filed card. Ask both players what they held. Anyone may lie, but never show your screen.</li></ol>
 <h3>Clues</h3><p>A Deputy who files genuine evidence reads one true clue about what the murderer wears: hat, spectacles or scarf. No two people match on all three, so all three facts name one person. Two Deputies can learn the same fact, and any of them may lie about it.</p>
 <h3>When forgeries pile up</h3><ul><li><b>2nd:</b> the Inspector secretly learns one player’s side.</li><li><b>3rd:</b> the Inspector picks the next Inspector.</li><li><b>4th and 5th:</b> the Inspector must accuse someone, who is then out of the game.</li><li><b>After the 5th:</b> a Deputy may ask to burn both cards. If the Inspector agrees, it counts as a failed vote.</li></ul>
 <p class="dim">The deck holds 6 genuine cards and 11 forged ones, so honest pairs sometimes have no choice.</p>`;
@@ -867,16 +868,17 @@ function grid(targets){
     const can=targets&&targets.includes(i),x=[];
     if(lit&&s.alive&&i===v.insp)x.push('<span class="tk" data-k="lamp">Inspector</span>');if(lit&&s.alive&&i===v.dep)x.push('<span class="tk q" data-k="quill">Deputy</span>');
     if(!s.alive)x.push('<span class="bars" data-k="bars"></span>');
-    const voted=v.phase==='vote'?s.done&&s.alive:s.vote!=null,show=s.vote!=null&&!ui.hold;
-    if(voted)x.push(`<span class="bal ${show?'sh':''}" data-k="bal" style="--i:${i}"><span class="bk" data-k="b"></span>${show?`<span class="${s.vote?'y':'n'}" data-k="v">${icon(s.vote?'tick':'cross')}</span>`:''}</span>`);
+    if(v.phase==='vote'&&s.done&&s.alive)x.push('<span class="bal" data-k="bal"><span class="bk" data-k="b"></span></span>');
     if(s.on===false)x.push('<b class="tag x" data-k="tag">Away</b>');else if(!s.alive)x.push('<b class="tag" data-k="tag">Out</b>');else if(v.phase==='reveal'&&s.done)x.push('<b class="tag" data-k="tag">Ready</b>');
     const nk=['✓','?','!'][nts[i]],ruled=accs&&(v.clear.includes(i)||v.clues.some(q=>E.CH[s.ch].t[q.c]!==q.v)),mk=!lit||!s.alive?'':ruled&&!my(i)?'<b>Ruled out</b>':(v.clear.includes(i)?'<b>Cleared</b>':'')+(nk&&!my(i)?`<b class="n${nts[i]}">${nk}</b>`:'');
     if(mk)x.push(`<span class="mks" data-k="mk">${mk}</span>`);
-    const role=lit&&i===v.insp?', Inspector':lit&&i===v.dep?', Deputy':'',vt=show?s.vote?', voted yes':', voted no':'';
-    const h=`<div class="pic">${face(s.ch)}${x.filter(q=>!q.includes('tk')).join('')}</div>${x.filter(q=>q.includes('tk')).join('')}<span>${my(i)?'You':esc(s.name)}</span><small>${over?RN[s.role]:E.CH[s.ch].n}</small>${role||vt?`<span class="vh">${role}${vt}</span>`:''}`;
+    const role=lit&&i===v.insp?', Inspector':lit&&i===v.dep?', Deputy':'';
+    const h=`<div class="pic">${face(s.ch)}${x.filter(q=>!q.includes('tk')).join('')}</div>${x.filter(q=>q.includes('tk')).join('')}<span>${my(i)?'You':esc(s.name)}</span><small>${over?RN[s.role]:E.CH[s.ch].n}</small>${role?`<span class="vh">${role}</span>`:''}`;
     const cls=`p ${over?s.role==='M'?'mur':s.role==='A'?'acc':'':''} ${my(i)?'me':''} ${s.alive?'':'out'} ${targets&&!can?'no':''} ${ui.sel===i&&can?'sel':''}`;
     return targets?`<button class="${cls}" data-k="p${i}" data-a="sel" data-n="${i}" ${can?'':'disabled'} aria-pressed="${ui.sel===i}">${h}</button>`:`<div class="${cls}" data-k="p${i}">${h}</div>`}).join('')}</div>`;
 }
+// the ballots come out of the urn in one sorted row, so their order says nothing about who cast them
+const ballots=(y,n)=>`<div class="bals" data-k="bals" aria-hidden="true">${Array.from({length:y+n},(_,i)=>`<span class="bal ${ui.hold?'':'sh'}" data-k="u${i}" style="--i:${i}"><span class="bk" data-k="b"></span>${ui.hold?'':`<span class="${i<y?'y':'n'}" data-k="v">${icon(i<y?'tick':'cross')}</span>`}</span>`).join('')}</div>`;
 const T=(h,p)=>`<div class="rise" ${key()}><h2>${h}</h2>${p?`<p class="dim">${p}</p>`:''}</div>`;
 const conf=(label,cls='')=>`<button class="b ${cls} ${ui.sel==null?'':'now'}" data-k="ok" data-a="ok" ${ui.sel==null?'disabled':''}>${label}</button>`;
 function hand(){return `<div class="cards deal" ${key().replace('="','="c')}>${v.hand.map((c,n)=>`<button class="card ${c} ${ui.sel===n?'sel':''}" data-k="h${n}" data-a="sel" data-n="${n}" aria-pressed="${ui.sel===n}">${cardH(c)}</button>`).join('')}</div>`}
@@ -894,10 +896,10 @@ const hints=()=>store.get('hints')??true;
 const tip=(t,who='Your turn')=>hints()&&t?`<p class="tip rise ${who==='Your turn'?'go':''}" data-k="tip${v.phase}${v.round}"><b>${who}</b> ${t}</p>`:'';
 const H=(h,p,t,who)=>T(h,hints()&&t?'':p)+tip(t,who);
 const nth=n=>['','1st','2nd','3rd','4th','5th','6th'][n];
-const STEP={reveal:'Your secret role',nominate:'Step 1 of 4: choose',vote:'Step 2 of 4: vote',tally:'Step 2 of 4: vote',inspect:'Step 3 of 4: evidence',deputy:'Step 3 of 4: evidence',veto:'Step 3 of 4: evidence',burned:'Step 4 of 4: result',filed:'Step 4 of 4: result',search:'Extra step: a search',searched:'Extra step: a search',lamp:'Extra step: Inspector',accuse:'Extra step: accuse',accused:'Extra step: accuse',over:'The end'};
+const STEP={reveal:'Your secret role',nominate:'Step 1 of 4: choose',vote:'Step 2 of 4: secret vote',tally:'Step 2 of 4: secret vote',inspect:'Step 3 of 4: evidence',deputy:'Step 3 of 4: evidence',veto:'Step 3 of 4: evidence',burned:'Step 4 of 4: result',filed:'Step 4 of 4: result',search:'Extra step: a search',searched:'Extra step: a search',lamp:'Extra step: Inspector',accuse:'Extra step: accuse',accused:'Extra step: accuse',over:'The end'};
 const BRIEF=[
   ()=>`<h2>Someone here is a murderer</h2><p class="dim">Lord Vesper is dead and the eight of you are snowed in.</p><div class="paper bf"><div class="pair"><div>${cardImg('rG')}5 guests</div><div>${cardImg('rA')}2 accomplices</div><div>${cardImg('rM')}1 murderer</div></div><p><b>Guests</b> must find the murderer, but don’t know who anyone is.</p><p><b>The murderer and accomplices</b> are the conspirators. They lie and try to get away with it.</p></div>`,
-  ()=>`<h2>Each round has four steps</h2><div class="paper bf"><ol class="st"><li>${pic('lamp')}<span><b>Choose.</b> The Inspector picks a Deputy. Everyone gets a turn as Inspector.</span></li><li>${pic('quill')}<span><b>Vote.</b> Everyone says yes or no to the pair. If 3 votes in a row fail, a random card goes on the board.</span></li><li>${pic('back')}<span><b>Evidence.</b> The Inspector draws 3 cards and burns 1. The Deputy burns 1 of the 2 left.</span></li><li>${pic('G')}<span><b>Result.</b> The last card goes on the board. If it is genuine, the Deputy gets a secret clue.</span></li></ol></div>`,
+  ()=>`<h2>Each round has four steps</h2><div class="paper bf"><ol class="st"><li>${pic('lamp')}<span><b>Choose.</b> The Inspector picks a Deputy. Everyone gets a turn as Inspector.</span></li><li>${pic('quill')}<span><b>Vote.</b> Everyone secretly says yes or no to the pair. If 3 votes in a row fail, a random card goes on the board.</span></li><li>${pic('back')}<span><b>Evidence.</b> The Inspector draws 3 cards and burns 1. The Deputy burns 1 of the 2 left.</span></li><li>${pic('G')}<span><b>Result.</b> The last card goes on the board. If it is genuine, the Deputy gets a secret clue.</span></li></ol></div>`,
   ()=>`<h2>How it ends</h2><div class="paper bf"><div class="win">${cardImg('G')}<p><b>Guests win</b> with 5 genuine cards, or by accusing the murderer.</p></div><div class="win">${cardImg('F')}<p><b>Conspirators win</b> with 6 forged cards. After the 3rd, they also win if the murderer is voted in as Deputy.</p></div></div><p class="dim">Talk all the time. Anyone may lie, but never show your screen. Tap the board at the top to see what each space means.</p>`];
 const briefing=()=>hints()?ui.brief??(store.get('briefed')?3:0):3;
 // what each space on the board means
@@ -933,7 +935,7 @@ function stage(){
   }
   if(p==='vote'){
     const left=v.seats.filter(s=>s.alive&&!s.done).map(s=>esc(s.name)),h=my(I)?`You, with ${N(D)} as Deputy?`:my(D)?`${N(I)}, with you as Deputy?`:`${N(I)}, with ${N(D)} as Deputy?`,wait2=`Still to vote: ${left.join(', ')}`;
-    if(v.mine!=null||!alive())return[see(h,wait2,`${wait2}. A red card means that player has voted.`)+grid(),''];
+    if(v.mine!=null||!alive())return[see(h,wait2,`${wait2}. A red card means that player has voted. Nobody sees how.`)+grid(),''];
     const clr=v.clear.includes(D),blind=v.fails===2?' If it fails, a random card goes on the board.':'',mineP=my(I)||my(D),first=!v.rec.some(q=>q.card||q.auto);
     return[H(h,F3?`Careful. If ${W(D)} ${are(D)} the murderer and the vote passes, the conspirators win.`:v.fails===2?'Careful. If this vote fails, a random card goes on the board.':'Do you trust them with the evidence?',
       F3&&clr?`${cap(W(D))} ${are(D)} cleared: not the murderer, though maybe an accomplice.${blind}`
@@ -943,10 +945,10 @@ function stage(){
       `<div class="two"><button class="b" data-a="vote" data-n="1">Yes, ${mineP?'go ahead':'trust them'}</button><button class="b red" data-a="vote" data-n="0">No, refuse</button></div>`];
   }
   if(p==='tally'){
-    const y=v.seats.filter(s=>s.vote===true).length,n=v.seats.filter(s=>s.vote===false).length;
-    if(ui.late)return[T('The votes are in',hints()?'':`${cap(W(I))} and ${W(D)} wait outside the study.`)+grid(),''];
-    const t=v.passed&&F3&&!v.clear.includes(D)?`${v.forged} forgeries are filed, so first we find out: ${are(D)} ${W(D)} the murderer? If so, the conspirators win now.`:v.passed?`${cap(W(I))} draw${s_(I)} 3 evidence cards, burn${s_(I)} 1 in secret and pass${my(I)?'':'es'} 2 to ${W(D)}.`:v.fails===2?'That is 3 failed votes in a row, so a random card goes on the board.':`The next player becomes Inspector. After ${2-v.fails===1?'one more failure':'two more failures'} in a row, a random card goes on the board.`;
-    return[T(v.passed?'The vote passes':'The vote fails',hints()?'':v.passed?`${cap(W(I))} and ${W(D)} go into the study.`:v.fails===2?'Third failure in a row. The top evidence card will be filed blind.':'The next player becomes Inspector.')+`<div class="score" data-k="score"><span aria-label="${y} yes">${icon('tick')}${y}</span><span class="n" aria-label="${n} no">${icon('cross')}${n}</span></div>`+grid()+tip(t,'What happens next'),next()]}
+    const{y,n}=v.tally||{y:0,n:0};
+    if(ui.late)return[T('The votes are in',hints()?'':`${cap(W(I))} and ${W(D)} wait outside the study.`)+ballots(y,n)+grid(),''];
+    const t=v.passed&&F3&&!v.clear.includes(D)?`${v.forged} forgeries are filed. If ${W(D)} ${are(D)} the murderer, the conspirators win now.`:v.passed?`${cap(W(I))} draw${s_(I)} 3 evidence cards, burn${s_(I)} 1 in secret and pass${my(I)?'':'es'} 2 to ${W(D)}.`:v.fails===2?'That is 3 failed votes in a row, so a random card goes on the board.':`The next player becomes Inspector. That was failed vote ${v.fails+1} of 3.`;
+    return[T(v.passed?'The vote passes':'The vote fails',hints()?'':v.passed?`${cap(W(I))} and ${W(D)} go into the study.`:v.fails===2?'Third failure in a row. The top evidence card will be filed blind.':'The next player becomes Inspector.')+`<div class="score" data-k="score"><span aria-label="${y} yes">${icon('tick')}${y}</span><span class="n" aria-label="${n} no">${icon('cross')}${n}</span></div>`+ballots(y,n)+grid()+tip(t,'What happens next'),next()]}
   const safe=F3&&v.clear.at(-1)===D?`${cap(W(D))} ${are(D)} not the murderer, or the game would be over. `:'';
   if(p==='inspect'){
     if(my(I)){const same=v.hand.every(c=>c===v.hand[0]);
@@ -1017,9 +1019,9 @@ function suspects(){
 }
 function record(){
   const L=v.rec.slice().reverse();
-  return `<div data-k="rh"><h2>Record</h2>${L.length?'':'<p class="dim">Nothing has happened yet. Every vote and filing will be listed here.</p>'}${L.length&&hints()?'<p class="dim">Look for names that keep turning up beside forged evidence, and who votes for them.</p>':''}</div>`+L.map(r=>{
-    const by=y=>Object.keys(r.votes).filter(j=>r.votes[j]===y),c=r.card||r.auto,V=(y,n)=>{const q=by(y);return q.length?`<b>${y?'Yes':'No'}</b>${q.map(j=>`<img src="art/c${v.seats[j].ch}.webp" class="${y?'':'n'}" alt="${N(j)}" title="${N(j)}">`).join('')}`:''};
-    return `<div class="rec paper" data-k="r${r.r}"><div><em>Round ${r.r}</em><br><b>${N(r.i)}</b> with <b>${N(r.d)}</b><br><em>${r.auto?'Vote failed, random card':r.burned?'Both cards burned':r.ok?c?(c==='G'?'Filed genuine':'Filed forged'):'Vote passed':'Vote failed'}</em></div>${c?cardImg(c):'<span></span>'}<div class="vt" style="grid-column:1/-1">${V(true)}</div>${by(false).length?`<div class="vt" style="grid-column:1/-1">${V(false)}</div>`:''}</div>`}).join('')+(L.length?`<h3>What happened</h3><div class="small">${v.log.slice().reverse().map(l=>`<p style="margin-bottom:6px">${l.r}. ${esc(l.x)}</p>`).join('')}</div>`:'');
+  return `<div data-k="rh"><h2>Record</h2>${L.length?'':'<p class="dim">Nothing has happened yet. Every vote and filing will be listed here.</p>'}${L.length&&hints()?'<p class="dim">Look for names that keep turning up beside forged evidence. Votes are secret, so only the totals are shown.</p>':''}</div>`+L.map(r=>{
+    const c=r.card||r.auto;
+    return `<div class="rec paper" data-k="r${r.r}"><div><em>Round ${r.r}</em><br><b>${N(r.i)}</b> with <b>${N(r.d)}</b><br><em>${r.auto?'Vote failed, random card':r.burned?'Both cards burned':r.ok?c?(c==='G'?'Filed genuine':'Filed forged'):'Vote passed':'Vote failed'}</em></div>${c?cardImg(c):'<span></span>'}${r.y==null?'':`<div class="vt"><span>${icon('tick')}${r.y} yes</span><span class="n">${icon('cross')}${r.n} no</span></div>`}</div>`}).join('')+(L.length?`<h3>What happened</h3><div class="small">${v.log.slice().reverse().map(l=>`<p style="margin-bottom:6px">${l.r}. ${esc(l.x)}</p>`).join('')}</div>`:'');
 }
 const joinURL=()=>location.href.split('#')[0]+'#'+code;
 function lobby(){
